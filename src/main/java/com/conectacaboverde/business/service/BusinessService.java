@@ -87,6 +87,23 @@ public class BusinessService {
                 .toList();
     }
 
+    public List<BusinessResponseDTO> getPendingBusinesses() {
+        return businessRepository.findByStatus(BusinessStatus.PENDING).stream().map(business -> {
+            BusinessResponseDTO response = new BusinessResponseDTO();
+            response.setId(business.getId());
+            response.setName(business.getName());
+            response.setDescription(business.getDescription());
+            response.setPhone(business.getPhone());
+            response.setEmail(business.getEmail());
+            response.setAddress(business.getAddress());
+            response.setStatus(business.getStatus());
+            response.setOwnerId(business.getOwner().getId());
+            response.setCreatedAt(business.getCreatedAt());
+            response.setUpdatedAt(business.getUpdatedAt());
+            return response;
+        }).toList();
+    }
+
     public BusinessResponseDTO approveBusiness(Long businessId) {
         Business business = businessRepository.findById(businessId)
                 .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
