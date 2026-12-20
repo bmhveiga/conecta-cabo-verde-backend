@@ -35,3 +35,40 @@
 .business-card .eyebrow{text-transform:uppercase;line-height:1.4;letter-spacing:1.3px}
 @media(max-width:800px){.filter-grid{grid-template-columns:1fr;gap:12px}}
 @media(max-width:480px){.catalog-pair{grid-template-columns:1fr}}
+
+/* Business media, matching the existing directory palette. */
+.business-card-media{position:relative;display:block;margin:-28px -28px 26px;border-radius:12px 12px 0 0;overflow:hidden;min-height:150px}
+.card-cover{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.media-placeholder{display:grid;place-items:center;background:linear-gradient(135deg,#dce8df,#f5e9ce);color:var(--green);font-weight:700}
+.card-cover.media-placeholder{font:700 48px Outfit,sans-serif}
+.card-logo{position:absolute;bottom:10px;left:16px;width:58px;height:58px;border:3px solid white;background:white;border-radius:10px;object-fit:contain}
+.business-photos{position:relative;margin-bottom:25px}
+.business-cover{width:100%;aspect-ratio:3/1;max-height:400px;border-radius:12px;overflow:hidden}
+.business-cover img{width:100%;height:100%;object-fit:cover;display:block}
+.business-cover.media-placeholder{font:700 clamp(50px,10vw,100px) Outfit,sans-serif}
+.media-open{display:block;padding:0;border:0;background:none;cursor:zoom-in}
+.media-open:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+.profile-logo{position:relative;margin:-45px 0 20px 22px;width:96px;height:96px;border:4px solid white;border-radius:12px;background:white;overflow:hidden;box-shadow:0 2px 8px #152c2933}
+.profile-logo img{width:100%;height:100%;object-fit:contain}
+.public-gallery{margin-top:24px}
+.photo-grid,.manager-gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.photo-grid button{border-radius:8px;overflow:hidden}
+.photo-grid img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+.photo-dialog{border:0;border-radius:12px;padding:14px;background:white;max-width:95vw;max-height:95vh}
+.photo-dialog::backdrop{background:#152c29dd}
+.photo-dialog-inner{display:grid;gap:12px;justify-items:end}
+.photo-dialog img{max-width:88vw;max-height:78vh;object-fit:contain;display:block}
+.media-panel{margin-top:30px}
+.image-manager{margin-top:22px}
+.image-manager-featured{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+.image-slot{border:1px solid var(--line);padding:12px;border-radius:10px;min-width:0}
+.media-slot{width:100%;height:150px;object-fit:cover;display:grid;border-radius:7px;margin-bottom:10px;font-size:13px;text-align:center}
+.media-slot-logo{object-fit:contain;background:var(--light)}
+.upload-zone{border:1px dashed #9db5a8;border-radius:8px;padding:14px;display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin-top:12px;font-size:13px}
+.upload-zone-active{background:#e6eee4;border-color:var(--green)}
+.upload-zone button{padding:8px 12px;font-size:13px}
+.upload-progress{display:flex;align-items:center;gap:12px;margin-top:16px;overflow-wrap:anywhere}
+.upload-progress div{flex:1;min-width:0;display:grid;gap:6px}
+.upload-progress progress{width:100%;accent-color:var(--green)}
+.media-preview{width:70px;height:70px;object-fit:cover;border-radius:6px}
+@media(max-width:560px){.image-manager-featured{grid-template-columns:1fr}.business-cover{aspect-ratio:16/9}.photo-grid,.manager-gallery{grid-template-columns:repeat(2,minmax(0,1fr))}.media-panel{padding:16px}}

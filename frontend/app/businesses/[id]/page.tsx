@@ -1,3 +1,4 @@
+import { BusinessPhotos } from "@/components/business-photos";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getApprovedBusiness, businessCategory, businessLocation } from "@/lib/business";
@@ -15,6 +16,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
         <h1>{business.name}</h1>
         <p className="detail-address">{businessLocation(business)}</p>
       </div>
+      <BusinessPhotos name={business.name} images={business.images ?? []} />
       <div className="detail-grid">
         <section className="detail-panel"><h2>About this business</h2>
           <p>{business.description || "This business has not added a description yet."}</p>

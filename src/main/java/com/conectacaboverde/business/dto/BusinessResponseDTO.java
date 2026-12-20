@@ -6,6 +6,10 @@ import java.time.LocalDateTime;
 
 public class BusinessResponseDTO {
 
+    private java.util.List<com.conectacaboverde.business.image.BusinessImageDTO> images = java.util.List.of();
+    public java.util.List<com.conectacaboverde.business.image.BusinessImageDTO> getImages() { return images; }
+    public void setImages(java.util.List<com.conectacaboverde.business.image.BusinessImageDTO> images) { this.images = images; }
+
     private Long id;
     private String name;
     private String description;

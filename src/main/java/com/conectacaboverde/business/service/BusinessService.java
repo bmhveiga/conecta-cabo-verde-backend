@@ -3,6 +3,7 @@ package com.conectacaboverde.business.service;
 import com.conectacaboverde.business.dto.BusinessRequestDTO;
 import com.conectacaboverde.business.dto.BusinessResponseDTO;
 import com.conectacaboverde.business.entity.Business;
+import com.conectacaboverde.business.image.BusinessImageService;
 import com.conectacaboverde.business.entity.BusinessStatus;
 import com.conectacaboverde.business.repository.BusinessRepository;
 import com.conectacaboverde.catalog.service.CatalogService;
@@ -20,10 +21,12 @@ public class BusinessService {
 
     private final BusinessRepository businessRepository;
     private final CatalogService catalog;
+    private final BusinessImageService imageService;
 
-    public BusinessService(BusinessRepository businessRepository, CatalogService catalog) {
+    public BusinessService(BusinessRepository businessRepository, CatalogService catalog, BusinessImageService imageService) {
         this.businessRepository = businessRepository;
         this.catalog = catalog;
+        this.imageService = imageService;
     }
 
     public BusinessResponseDTO createBusiness(BusinessRequestDTO requestDTO, User owner) {
@@ -49,6 +52,11 @@ public class BusinessService {
         return businessRepository.findByStatus(BusinessStatus.PENDING).stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
+    public List<BusinessResponseDTO> getAllBusinesses() {
+        return businessRepository.findAll().stream().map(this::toResponse).toList();
+    }
+
     public BusinessResponseDTO approveBusiness(Long businessId) {
         return changeStatus(businessId, BusinessStatus.APPROVED);
     }
@@ -70,7 +78,12 @@ public class BusinessService {
     }
 
     public void deleteBusiness(Long businessId, User currentUser) {
-        businessRepository.delete(findOwnedBusiness(businessId, currentUser));
+        Business business = businessRepository.lockById(businessId)
+                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+        if (!business.getOwner().getId().equals(currentUser.getId()))
+            throw new UnauthorizedBusinessAccessException("You are not allowed to access this business");
+        imageService.deleteAll(businessId);
+        businessRepository.delete(business);
     }
 
     private Business findBusiness(Long id) {
@@ -124,6 +137,7 @@ public class BusinessService {
             response.setIslandId(municipality.getIsland().getId());
             response.setIslandName(municipality.getIsland().getName());
         }
+        response.setImages(imageService.metadata(business.getId()));
         return response;
     }
 }

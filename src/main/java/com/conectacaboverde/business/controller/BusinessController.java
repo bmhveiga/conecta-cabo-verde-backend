@@ -51,6 +51,11 @@ public class BusinessController {
         return businessService.getApprovedBusinesses();
     }
 
+    @GetMapping("/admin")
+    public List<BusinessResponseDTO> getAllBusinesses() {
+        return businessService.getAllBusinesses();
+    }
+
     @GetMapping("/pending")
     public List<BusinessResponseDTO> getPendingBusinesses() {
         return businessService.getPendingBusinesses();

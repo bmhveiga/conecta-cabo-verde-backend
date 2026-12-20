@@ -2,28 +2,47 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
-const allowed = /^businesses(?:\/(?:my|pending|[0-9]+(?:\/(?:approve|reject))?))?$|^users(?:\/[0-9]+)?$|^catalog$/;
+const allowed = /^businesses(?:\/(?:my|pending|admin|[0-9]+(?:\/(?:approve|reject))?))?$|^users(?:\/[0-9]+)?$|^catalog$/;
+const media = /^businesses\/[0-9]+\/images(?:\/(LOGO|COVER|GALLERY|order|[0-9a-f-]{36})(\/thumbnail)?)?$/;
 
 async function proxy(request: Request, context: { params: Promise<{ segments: string[] }> }) {
   const path = (await context.params).segments.join("/");
-  if (!allowed.test(path) || (path === "catalog" && request.method !== "GET")) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  const match = media.exec(path);
+  const tail = match?.[1];
+  const id = tail && /^[0-9a-f-]{36}$/.test(tail);
+  const mediaAllowed = match && (
+    (request.method === "GET" && (!tail || id)) ||
+    (request.method === "POST" && ["LOGO", "COVER", "GALLERY"].includes(tail ?? "") && !match[2]) ||
+    (request.method === "PUT" && tail === "order" && !match[2]) ||
+    (request.method === "DELETE" && id && !match[2])
+  );
+  if ((!allowed.test(path) && !mediaAllowed) || (path === "catalog" && request.method !== "GET"))
+    return NextResponse.json({ error: "Not found" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const headers: Record<string, string> = {};
+  const contentType = request.headers.get("content-type");
+  if (contentType) headers["Content-Type"] = contentType;
   if (token) headers.Authorization = `Bearer ${token}`;
+  const hasBody = ["POST", "PUT"].includes(request.method);
   try {
-    const response = await fetch(`${apiUrl}/api/${path}`, {
-      method: request.method, headers,
-      body: ["POST", "PUT"].includes(request.method) ? await request.text() : undefined,
-      cache: "no-store"
-    });
-    const content = await response.text();
-    return new Response(content, { status: response.status, headers: {
-      "Content-Type": response.headers.get("Content-Type") ?? "application/json"
-    } });
+    if (match && request.method === "POST" && !contentType?.startsWith("multipart/form-data;"))
+      return NextResponse.json({ error: "Choose an image to upload." }, { status: 400 });
+    // Forward the original multipart body and boundary, without converting binary bytes into text.
+    const options: RequestInit & { duplex?: "half" } = {
+      method: request.method, headers, body: hasBody ? request.body : undefined, cache: "no-store",
+      ...(hasBody ? { duplex: "half" as const } : {})
+    };
+    const response = await fetch(`${apiUrl}/api/${path}`, options);
+    const responseHeaders = new Headers();
+    for (const name of ["content-type", "cache-control", "x-content-type-options"]) {
+      const value = response.headers.get(name);
+      if (value) responseHeaders.set(name, value);
+    }
+    if (match) responseHeaders.set("Cache-Control", "no-store");
+    return new Response(response.body, { status: response.status, headers: responseHeaders });
   } catch { return NextResponse.json({ error: "API unavailable" }, { status: 503 }); }
 }
 export const GET = proxy;
 export const POST = proxy;
 export const PUT = proxy;
 export const DELETE = proxy;
-

@@ -44,3 +44,5 @@ Thumbs.db
 # Local demo database
 conecta-demo.mv.db
 conecta-demo.trace.db
+
+/media-data/

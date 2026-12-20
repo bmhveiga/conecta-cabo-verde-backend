@@ -54,3 +54,40 @@ The public `GET /api/catalog` endpoint serves the directory's category/subcatego
 Business create/update requests require `categoryId`, `subcategoryId`, `islandId`, and `municipalityId`. For example: `food-drink`, `cafes-bakeries`, `santiago`, `praia`. The API validates parent/child relationships, stores the subcategory and municipality foreign keys, and derives the parent IDs and display names for responses. `address` is now optional street/neighborhood/landmark detail.
 
 Existing businesses remain intact and visible according to their prior status, with nullable classification fields until their owner edits them. Original sample listings are classified automatically only in the demo profile. Hibernate's existing update mode adds tables and nullable foreign keys to the existing database; always back up your database before updating. The frontend supports dependent selectors in the owner form, directory filtering, and category/location labels on business details.
+
+## Business images
+
+Business owners and administrators can upload a logo, a cover image and up to 15 ordered gallery photos per business. Save a new business first; the owner dashboard then opens its image manager. Existing listings have an **Images** action. The admin dashboard also exposes image management for pending, approved and rejected listings. The directory and business details use thumbnail/full-size variants and placeholders.
+
+### Configuration and storage
+
+- `MEDIA_DIRECTORY` — local persistent private directory (default `./media-data`, relative to the backend working directory). Mount it on a persistent volume and back it up with the database. Do not expose it as a static web directory.
+- `conecta.media.cleanup-delay-ms` — interval for retrying committed file deletions, default 60000 ms.
+- Multipart limits: 10 MiB per file, 11 MiB per request. The application also rejects files above 24 megapixels or 12,000 pixels per axis.
+- JPEG, PNG and WebP are decoded from actual content using ImageIO (WebP reader provided by TwelveMonkeys). Images are re-encoded as JPEG or PNG when transparency is needed, with longest sides limited to 1600 px (display) and 480 px (thumbnail), no original metadata retained. Animated images use the first frame; EXIF orientation is not applied.
+- The database holds IDs, business relationships, types, positions, storage keys, dimensions, byte count and upload timestamps. The filesystem stores the optimized variants only. `MediaStorage` is the interface to replace with a future cloud storage adapter; keep the same keys and migrate the existing objects.
+- Replacements create new objects before committing metadata. Failed transactions delete new objects; old objects are queued for removal in the same database transaction as replacement/deletion, and a scheduled job retries deletion. A business deletion queues all its assets. A hard process crash during an uncommitted upload or an unavailable disk during rollback can leave unreferenced files; stop writers and compare the directory to the `business_images` and `media_deletions` tables before manually removing such files.
+- Approval behavior is preserved: pending/rejected images are visible only to the owner and admins; approved images are public. Image editing does not change the existing listing's approval status. Responses use no-store for image content so approval status is rechecked.
+
+### Database upgrade
+
+The existing application uses Hibernate `ddl-auto=update`. This change adds `business_images` (foreign key to businesses and unique business/type/slot) and `media_deletions`; no existing columns or rows need to change. As with the preceding catalog update, back up the database and test the additive schema update on a copy before deploying to production.
+
+### Image endpoints
+
+Base path: `/api/businesses/{businessId}/images`.
+
+| Method | Path suffix | Behavior |
+|---|---|---|
+| GET | (none) | Image metadata within the business visibility rules |
+| POST | /LOGO, /COVER, /GALLERY | Multipart field `file`; logo/cover replace; gallery appends; returns 201 |
+| GET | /{imageId} | Optimized display image |
+| GET | /{imageId}/thumbnail | Thumbnail |
+| PUT | /order | JSON `{"ids":["uuid1","uuid2"]}` with every gallery ID once |
+| DELETE | /{imageId} | Removes metadata and queues storage cleanup; returns 204 |
+
+The existing business response adds an `images` array. Admin-only `GET /api/businesses/admin` lists businesses of all statuses for image management. The Next.js same-origin proxy forwards multipart requests and binary responses without exposing the JWT to browser JavaScript.
+
+### Local verification
+
+Run `./mvnw test` (or `mvnw.cmd test` on Windows) for Java tests, including upload formats, actual decoding, thumbnail sizing, permissions, visibility, gallery limit, ordering, replacement and deletion. Start the backend with `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo`, then `cd frontend && npm ci && npm run dev`. In another terminal run `node frontend/scripts/smoke-flow.mjs` from the repository root to exercise the connected frontend and backend. Run `npm run build` inside `frontend` to verify the production frontend.

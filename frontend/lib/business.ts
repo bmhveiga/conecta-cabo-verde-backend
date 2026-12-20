@@ -1,7 +1,9 @@
+import type { BusinessImage } from "./media";
 import type { Classification } from "./catalog";
 
 export type Business = {
   id: number;
+  images?: BusinessImage[];
   name: string;
   description: string | null;
   phone: string;
