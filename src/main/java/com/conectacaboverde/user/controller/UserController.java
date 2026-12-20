@@ -4,7 +4,6 @@ import com.conectacaboverde.user.dto.LoginRequestDTO;
 import com.conectacaboverde.user.dto.LoginResponseDTO;
 import com.conectacaboverde.user.dto.UserRequestDTO;
 import com.conectacaboverde.user.dto.UserResponseDTO;
-import com.conectacaboverde.user.entity.User;
 import com.conectacaboverde.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
@@ -30,11 +29,6 @@ public class UserController {
     @GetMapping
     public List<UserResponseDTO> getAllUsers() {
         return userService.getAllUsers();
-    }
-
-    @GetMapping("/{id}")
-    public Optional<User> getUserById(@PathVariable Long id) {
-        return userService.getUserById(id);
     }
 
     @DeleteMapping("/{id}")
