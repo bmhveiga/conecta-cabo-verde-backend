@@ -29,6 +29,11 @@ assert.equal(catalog.islands.length, 10);
 assert.equal(catalog.islands.flatMap(i => i.municipalities).length, 22);
 assert.ok(catalog.islands.find(i => i.id === "santiago").municipalities.some(m => m.id === "praia"));
 const directory = (await request("/")).text;
+for (const text of ["Discover.", "Belong.", "Discover by category", "Explore the islands", "Planned for the future", "Digital School", "Marketplace"]) assert.ok(directory.includes(text), text);
+const homepageAsset = await fetch(base + "/images/cabo-verde-hero.webp");
+assert.equal(homepageAsset.status, 200);
+assert.match(homepageAsset.headers.get("content-type") ?? "", /image\/webp/);
+
 for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(directory.includes(`name="${name}"`));
 await request("/api/backend/users", { method: "POST", body: { fullName: "Test Owner", email, password, role: "BUSINESS_OWNER" } });
 const owner = await login(email, password, "BUSINESS_OWNER");
@@ -99,4 +104,4 @@ const detail = (await request(`/api/backend/users/${account.id}`, { cookie: admi
 assert.equal(detail.email, email);
 assert.ok(!("password" in detail));
 await request(`/api/backend/users/${account.id}`, { method: "DELETE", cookie: admin });
-console.log("Connected demo passed: registration, both roles, owner CRUD, approve/reject, public visibility, user management, catalog, classification, locations, image uploads/visibility and Business Profile 2.0 fields.");
+console.log("Connected demo passed: registration, both roles, owner CRUD, approve/reject, public visibility, user management, catalog, classification, locations, image uploads/visibility and Business Profile 2.0 fields and homepage discovery content.");

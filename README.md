@@ -99,3 +99,9 @@ Public profiles now present a responsive mini-website with a cover, logo or init
 The existing owner create/update API accepts these optional strings: `tagline`, `services`, `openingHours`, `website`, `whatsapp`, `facebook`, `instagram`, `linkedin`. The response includes them. Missing or null values leave the existing optional fields unchanged; an empty string clears them. External URLs must use HTTP(S), and WhatsApp must be an international number starting with +. The existing Hibernate additive schema update creates nullable columns on the businesses table; no old data is removed. Back up the database before upgrading. The media files and image records from the earlier release remain in place.
 
 The connected demo smoke test now verifies profile field persistence, URL and phone validation, public rendering, and compatibility with older update requests.
+
+## Homepage redesign
+
+The homepage now provides a new Conecta visual identity, a search-led introduction, category and island discovery, the existing directory with all dependent filters, and a roadmap for future features. Category and island shortcuts use the existing catalog and approved business records; listing counts are calculated from the actual results. The homepage's hero search and shortcut buttons set the directory filters directly. Unavailable services remain informational future plans; no empty routes or placeholder modules were introduced.
+
+The locally bundled WebP hero is AI-generated illustrative imagery inspired by Cabo Verde's coast, not a photograph of a specific location. It does not require a third-party image service. The directory, profile pages, user accounts and existing media remain unchanged. No new database migration is needed for this release.
