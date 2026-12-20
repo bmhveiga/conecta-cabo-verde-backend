@@ -1,10 +1,20 @@
+import type { Classification } from "./catalog";
+
 export type Business = {
   id: number;
   name: string;
   description: string | null;
   phone: string;
   email: string | null;
-  address: string;
+  address: string | null;
+  categoryId: string | null;
+  categoryName: string | null;
+  subcategoryId: string | null;
+  subcategoryName: string | null;
+  islandId: string | null;
+  islandName: string | null;
+  municipalityId: string | null;
+  municipalityName: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
   ownerId: number;
   createdAt: string;
@@ -23,4 +33,35 @@ export async function getApprovedBusiness(id: number): Promise<Business | undefi
   if (!Number.isSafeInteger(id) || id < 1) return undefined;
   const businesses = await getApprovedBusinesses();
   return businesses.find((business) => business.id === id);
+}
+
+
+
+// Include the specific address, municipality and island without repeating existing address parts.
+export function businessLocation(business: Business): string {
+  const parts = (business.address ?? "").split(",").map(part => part.trim()).filter(Boolean);
+  for (const label of [business.municipalityName, business.islandName]) {
+    if (label && !parts.some(part => normalizeSearch(part) === normalizeSearch(label))) parts.push(label);
+  }
+  return parts.join(", ") || "Location not specified";
+}
+
+export function businessCategory(business: Business): string {
+  return [business.categoryName, business.subcategoryName].filter(Boolean).join(" · ");
+}
+
+export function normalizeSearch(value: string): string {
+  return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
+}
+
+export function filterBusinesses(businesses: Business[], filters: Classification, query: string): Business[] {
+  const term = normalizeSearch(query);
+  return businesses.filter(business => {
+    const matchesFilters = (Object.keys(filters) as (keyof Classification)[])
+      .every(key => !filters[key] || business[key] === filters[key]);
+    const matchesSearch = !term || [business.name, business.description, business.address, business.categoryName,
+      business.subcategoryName, business.islandName, business.municipalityName]
+      .some(value => value && normalizeSearch(value).includes(term));
+    return matchesFilters && matchesSearch;
+  });
 }

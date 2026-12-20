@@ -4,6 +4,9 @@ import com.conectacaboverde.business.entity.Business;
 import com.conectacaboverde.business.entity.BusinessStatus;
 import com.conectacaboverde.business.repository.BusinessRepository;
 import com.conectacaboverde.user.entity.Role;
+import com.conectacaboverde.catalog.repository.BusinessSubcategoryRepository;
+import com.conectacaboverde.catalog.repository.MunicipalityRepository;
+import org.springframework.core.annotation.Order;
 import com.conectacaboverde.user.entity.User;
 import com.conectacaboverde.user.repository.UserRepository;
 import org.springframework.boot.CommandLineRunner;
@@ -16,7 +19,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Profile("demo")
 public class DemoData {
     @Bean
-    CommandLineRunner seedDemo(UserRepository users, BusinessRepository businesses, PasswordEncoder encoder) {
+    @Order(10)
+    CommandLineRunner seedDemo(UserRepository users, BusinessRepository businesses, PasswordEncoder encoder,
+                               BusinessSubcategoryRepository subcategories, MunicipalityRepository municipalities) {
         return args -> {
             User owner = users.findByEmail("demo.owner@example.test").orElseGet(() -> {
                 User user = new User();
@@ -40,6 +45,32 @@ public class DemoData {
                 add(businesses, owner, "Terra Verde Market", "Fresh local produce and everyday essentials.", "+238 260 0003", "market@terra.example.test", "Assomada, Santiago", BusinessStatus.APPROVED);
                 add(businesses, owner, "New Local Business", "A submission waiting for review.", "+238 260 0004", "new@example.test", "Praia, Santiago", BusinessStatus.PENDING);
             }
+            // Backfill only our original sample rows, never guess at user-created listings.
+            for (Business business : businesses.findByOwnerId(owner.getId())) {
+                String subcategory = null, municipality = null;
+                if ("Ilha Café".equals(business.getName()) && "Plateau, Praia".equals(business.getAddress())
+                        && "hello@ilha.example.test".equals(business.getEmail())) {
+                    subcategory = "cafes-bakeries"; municipality = "praia";
+                } else if ("Morabeza Studio".equals(business.getName()) && "Mindelo, São Vicente".equals(business.getAddress())
+                        && "contact@morabeza.example.test".equals(business.getEmail())) {
+                    subcategory = "creative-studios"; municipality = "sao-vicente";
+                } else if ("Terra Verde Market".equals(business.getName()) && "Assomada, Santiago".equals(business.getAddress())
+                        && "market@terra.example.test".equals(business.getEmail())) {
+                    subcategory = "groceries"; municipality = "santa-catarina";
+                } else if ("New Local Business".equals(business.getName()) && "Praia, Santiago".equals(business.getAddress())
+                        && "new@example.test".equals(business.getEmail())) {
+                    subcategory = "other-business"; municipality = "praia";
+                }
+                if (subcategory == null) continue;
+                boolean changed = false;
+                if (business.getSubcategory() == null) {
+                    business.setSubcategory(subcategories.findById(subcategory).orElseThrow()); changed = true;
+                }
+                if (business.getMunicipality() == null) {
+                    business.setMunicipality(municipalities.findById(municipality).orElseThrow()); changed = true;
+                }
+                if (changed) businesses.save(business);
+            }
         };
     }
 
@@ -56,3 +87,4 @@ public class DemoData {
         businesses.save(business);
     }
 }
+

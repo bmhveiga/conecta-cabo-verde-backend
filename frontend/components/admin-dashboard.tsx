@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Business } from "@/lib/business";
+import { businessCategory, businessLocation, type Business } from "@/lib/business";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 
 export function AdminDashboard() {
@@ -35,7 +35,7 @@ export function AdminDashboard() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-notice" role="status">{notice}</p>}
     {loading ? <p className="muted">Loading submissions…</p> : pending.length ? pending.map(b => <article className="review-card" key={b.id}>
-      <h2>{b.name}</h2><p>{b.description}</p><p className="muted">{b.address} · {b.phone}{b.email && ` · ${b.email}`}</p>
+      <h2>{b.name}</h2><p className="muted">{businessCategory(b) || "Category not selected"}</p><p>{b.description}</p><p className="muted">{businessLocation(b)} · {b.phone}{b.email && ` · ${b.email}`}</p>
       <div className="review-actions"><button className="button" disabled={busy !== null} onClick={() => decide(b.id, "approve")}>Approve</button>
       <button className="secondary-button" disabled={busy !== null} onClick={() => decide(b.id, "reject")}>Reject</button></div>
     </article>) : !error && <p className="muted">No submissions waiting for review.</p>}

@@ -23,12 +23,25 @@ async function login(email, password, role) {
   return cookie;
 }
 
+const catalog = (await request("/api/backend/catalog")).json();
+assert.equal(catalog.categories.length, 18);
+assert.equal(catalog.islands.length, 10);
+assert.equal(catalog.islands.flatMap(i => i.municipalities).length, 22);
+assert.ok(catalog.islands.find(i => i.id === "santiago").municipalities.some(m => m.id === "praia"));
+const directory = (await request("/")).text;
+for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(directory.includes(`name="${name}"`));
 await request("/api/backend/users", { method: "POST", body: { fullName: "Test Owner", email, password, role: "BUSINESS_OWNER" } });
 const owner = await login(email, password, "BUSINESS_OWNER");
-assert.match((await request("/owner", { cookie: owner })).text, /My businesses/);
-const fields = { name: listingName, description: "Temporary test business", phone: "000", email, address: "Praia" };
+const ownerPage = (await request("/owner", { cookie: owner })).text;
+assert.match(ownerPage, /My businesses/);
+assert.match(ownerPage, /Street, neighborhood or landmark/);
+for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(ownerPage.includes(`name="${name}"`));
+const fields = { name: listingName, description: "Temporary test business", phone: "000", email, address: "Plateau", categoryId: "food-drink", subcategoryId: "cafes-bakeries", islandId: "santiago", municipalityId: "praia" };
+await request("/api/backend/businesses", { method: "POST", body: { ...fields, islandId: "sal" }, cookie: owner, status: 400 });
 const submitted = (await request("/api/backend/businesses", { method: "POST", body: fields, cookie: owner })).json();
 assert.equal(submitted.status, "PENDING");
+assert.equal(submitted.categoryName, "Food & Drink");
+assert.equal(submitted.municipalityName, "Praia");
 const path = `/api/backend/businesses/${submitted.id}`;
 assert.ok((await request("/api/backend/businesses/my", { cookie: owner })).json().some(b => b.id === submitted.id));
 assert.ok(!(await request("/")).text.includes(listingName));
@@ -39,9 +52,13 @@ assert.match((await request("/admin", { cookie: admin })).text, /Review submissi
 assert.ok((await request("/api/backend/businesses/pending", { cookie: admin })).json().some(b => b.id === submitted.id));
 await request(path + "/approve", { method: "PUT", cookie: admin });
 assert.ok((await request("/")).text.includes(listingName));
-assert.ok((await request(`/businesses/${submitted.id}`)).text.includes(listingName));
-await request(path, { method: "PUT", cookie: owner, body: { ...fields, name: listingName + " edited" } });
+const businessPage = (await request(`/businesses/${submitted.id}`)).text;
+assert.ok(businessPage.includes(listingName));
+assert.ok(businessPage.includes("Plateau, Praia, Santiago"));
+assert.ok(businessPage.includes("Cafés &amp; bakeries"));
+await request(path, { method: "PUT", cookie: owner, body: { ...fields, name: listingName + " edited", categoryId: "retail", subcategoryId: "groceries", islandId: "sal", municipalityId: "sal", address: null } });
 assert.ok((await request("/")).text.includes(listingName + " edited"));
+assert.ok((await request(`/businesses/${submitted.id}`)).text.includes("Groceries &amp; markets"));
 await request(path + "/reject", { method: "PUT", cookie: admin });
 assert.ok(!(await request("/")).text.includes(listingName));
 await request(path, { method: "DELETE", cookie: owner });
@@ -53,4 +70,4 @@ const detail = (await request(`/api/backend/users/${account.id}`, { cookie: admi
 assert.equal(detail.email, email);
 assert.ok(!("password" in detail));
 await request(`/api/backend/users/${account.id}`, { method: "DELETE", cookie: admin });
-console.log("Connected demo passed: registration, both roles, owner CRUD, approve/reject, public visibility, user management.");
+console.log("Connected demo passed: registration, both roles, owner CRUD, approve/reject, public visibility, user management, catalog, classification and locations.");

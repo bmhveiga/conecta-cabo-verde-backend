@@ -1,10 +1,12 @@
 import { BusinessSearch } from "@/components/business-search";
 import { getApprovedBusinesses, type Business } from "@/lib/business";
+import { getCatalog, type Catalog } from "@/lib/catalog";
 
 export default async function Home() {
-  let businesses: Business[];
+  let businesses: Business[] = [];
+  let catalog: Catalog = { categories: [], islands: [] };
   let error = false;
-  try { businesses = await getApprovedBusinesses(); }
+  try { [businesses, catalog] = await Promise.all([getApprovedBusinesses(), getCatalog()]); }
   catch { businesses = []; error = true; }
 
   return (
@@ -19,7 +21,7 @@ export default async function Home() {
         </div>
       </section>
       <div className="container">
-        {error ? <div id="directory" role="alert" className="error-state">The directory is temporarily unavailable. Please try again when the API is running.</div> : <BusinessSearch businesses={businesses} />}
+        {error ? <div id="directory" role="alert" className="error-state">The directory is temporarily unavailable. Please try again when the API is running.</div> : <BusinessSearch businesses={businesses} catalog={catalog} />}
       </div>
     </>
   );

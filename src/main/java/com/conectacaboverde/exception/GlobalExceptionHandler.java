@@ -66,4 +66,9 @@ public class GlobalExceptionHandler {
 
         return new ResponseEntity<>(error, HttpStatus.FORBIDDEN);
     }
+    @ExceptionHandler(InvalidClassificationException.class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    public Map<String, String> handleInvalidClassification(InvalidClassificationException ex) {
+        return Map.of("error", ex.getMessage());
+    }
 }

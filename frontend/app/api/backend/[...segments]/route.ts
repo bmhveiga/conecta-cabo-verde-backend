@@ -2,11 +2,11 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
-const allowed = /^businesses(?:\/(?:my|pending|[0-9]+(?:\/(?:approve|reject))?))?$|^users(?:\/[0-9]+)?$/;
+const allowed = /^businesses(?:\/(?:my|pending|[0-9]+(?:\/(?:approve|reject))?))?$|^users(?:\/[0-9]+)?$|^catalog$/;
 
 async function proxy(request: Request, context: { params: Promise<{ segments: string[] }> }) {
   const path = (await context.params).segments.join("/");
-  if (!allowed.test(path)) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!allowed.test(path) || (path === "catalog" && request.method !== "GET")) return NextResponse.json({ error: "Not found" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;

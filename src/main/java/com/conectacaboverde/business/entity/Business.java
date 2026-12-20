@@ -1,6 +1,8 @@
 package com.conectacaboverde.business.entity;
 
 import com.conectacaboverde.user.entity.User;
+import com.conectacaboverde.catalog.entity.BusinessSubcategory;
+import com.conectacaboverde.catalog.entity.Municipality;
 import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
@@ -104,6 +106,21 @@ public class Business {
     private String email;
 
     private String address;
+
+    // Parent categories and islands are derived from these two foreign keys.
+    // Nullable for listings created before the catalog was introduced.
+    @ManyToOne
+    @JoinColumn(name = "subcategory_id")
+    private BusinessSubcategory subcategory;
+
+    @ManyToOne
+    @JoinColumn(name = "municipality_id")
+    private Municipality municipality;
+
+    public BusinessSubcategory getSubcategory() { return subcategory; }
+    public void setSubcategory(BusinessSubcategory subcategory) { this.subcategory = subcategory; }
+    public Municipality getMunicipality() { return municipality; }
+    public void setMunicipality(Municipality municipality) { this.municipality = municipality; }
 
     // Status (approval workflow later)
     @Enumerated(EnumType.STRING)

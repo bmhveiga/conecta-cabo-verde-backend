@@ -2,11 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Business } from "@/lib/business";
+import { businessCategory, businessLocation, type Business } from "@/lib/business";
+import type { Catalog } from "@/lib/catalog";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 import { BusinessForm, type BusinessFields } from "./business-form";
 
-export function OwnerDashboard() {
+export function OwnerDashboard({ catalog }: { catalog: Catalog }) {
   const router = useRouter();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [editing, setEditing] = useState<Business>();
@@ -50,11 +51,11 @@ export function OwnerDashboard() {
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-notice" role="status">{notice}</p>}
     <div className="dashboard-grid">
-      <BusinessForm key={editing?.id ?? "new"} business={editing} busy={busy} onSave={save} onCancel={() => setEditing(undefined)} />
+      <BusinessForm key={editing?.id ?? "new"} business={editing} catalog={catalog} busy={busy} onSave={save} onCancel={() => setEditing(undefined)} />
       <section><h2>Submitted listings</h2>
         {loading ? <p className="muted">Loading your businesses…</p> :
           businesses.length ? businesses.map(b => <article className="listing-row" key={b.id}>
-            <div><strong>{b.name}</strong><p className="muted">{b.address}</p><span className={`status status-${b.status.toLowerCase()}`}>{b.status}</span></div>
+            <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><p className="muted">{businessCategory(b) || "Category not selected"}{!b.municipalityId && " · Select location in Edit"}</p><span className={`status status-${b.status.toLowerCase()}`}>{b.status}</span></div>
             <div className="inline-actions">
               <button className="secondary-button" disabled={busy} onClick={() => setEditing(b)}>Edit</button>
               <button className="danger-button" disabled={busy} onClick={() => remove(b)}>Delete</button>

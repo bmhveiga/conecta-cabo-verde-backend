@@ -18,8 +18,21 @@ public class BusinessRequestDTO {
     @Email(message = "Email must be valid")
     private String email;
 
-    @NotBlank(message = "Address is required")
+    @Size(max = 255, message = "Address must not exceed 255 characters")
     private String address;
+
+    @NotBlank(message = "Category is required")
+    private String categoryId;
+
+    @NotBlank(message = "Subcategory is required")
+    private String subcategoryId;
+
+    @NotBlank(message = "Island is required")
+    private String islandId;
+
+    @NotBlank(message = "Municipality is required")
+    private String municipalityId;
+
 
     public String getName() {
         return name;
@@ -60,4 +73,12 @@ public class BusinessRequestDTO {
     public void setAddress(String address) {
         this.address = address;
     }
+    public String getCategoryId() { return categoryId; }
+    public void setCategoryId(String categoryId) { this.categoryId = categoryId; }
+    public String getSubcategoryId() { return subcategoryId; }
+    public void setSubcategoryId(String subcategoryId) { this.subcategoryId = subcategoryId; }
+    public String getIslandId() { return islandId; }
+    public void setIslandId(String islandId) { this.islandId = islandId; }
+    public String getMunicipalityId() { return municipalityId; }
+    public void setMunicipalityId(String municipalityId) { this.municipalityId = municipalityId; }
 }

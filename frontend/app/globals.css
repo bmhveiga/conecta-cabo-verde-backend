@@ -20,3 +20,18 @@
 .users-table th{background:#eff2ec}.users-table tbody tr:last-child td{border:0}
 .user-detail{margin-top:24px}.user-detail dl{display:grid;grid-template-columns:120px 1fr;gap:12px}.user-detail dt{font-weight:700}.user-detail dd{margin:0;overflow-wrap:anywhere}
 @media(max-width:560px){.site-header nav a:nth-child(1),.site-header nav a:nth-child(4){display:inline}.site-header nav{justify-content:flex-end}.brand{font-size:22px}.listing-row{flex-wrap:wrap}.users-table td,.users-table th{padding:12px}}
+
+/* Shared category and location controls */
+.directory-filters{margin-bottom:22px}
+.directory-filters .search-input{max-width:100%}
+.filter-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:18px}
+.catalog-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.catalog-field{display:grid;gap:8px;min-width:0;font-weight:700;font-size:14px}
+.catalog-field select{width:100%;min-width:0;font:inherit;font-weight:500;padding:13px 30px 13px 12px;color:var(--ink);border:1px solid #cbd7ce;background:#fff;border-radius:8px;outline-color:var(--green)}
+.catalog-field select:disabled{color:var(--muted);background:#eff2ec;cursor:not-allowed}
+.filter-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:49px}
+.filter-footer .result-count{margin:13px 0}
+.clear-filters{border:0;background:none;color:var(--green);font:inherit;font-size:14px;font-weight:700;text-decoration:underline;cursor:pointer;padding:8px 0}
+.business-card .eyebrow{text-transform:uppercase;line-height:1.4;letter-spacing:1.3px}
+@media(max-width:800px){.filter-grid{grid-template-columns:1fr;gap:12px}}
+@media(max-width:480px){.catalog-pair{grid-template-columns:1fr}}

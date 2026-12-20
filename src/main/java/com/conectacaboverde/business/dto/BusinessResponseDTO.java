@@ -12,6 +12,14 @@ public class BusinessResponseDTO {
     private String phone;
     private String email;
     private String address;
+    private String categoryId;
+    private String categoryName;
+    private String subcategoryId;
+    private String subcategoryName;
+    private String islandId;
+    private String islandName;
+    private String municipalityId;
+    private String municipalityName;
     private BusinessStatus status;
     private Long ownerId;
     private LocalDateTime createdAt;
@@ -96,4 +104,20 @@ public class BusinessResponseDTO {
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
     }
+    public String getCategoryId() { return categoryId; }
+    public void setCategoryId(String categoryId) { this.categoryId = categoryId; }
+    public String getCategoryName() { return categoryName; }
+    public void setCategoryName(String categoryName) { this.categoryName = categoryName; }
+    public String getSubcategoryId() { return subcategoryId; }
+    public void setSubcategoryId(String subcategoryId) { this.subcategoryId = subcategoryId; }
+    public String getSubcategoryName() { return subcategoryName; }
+    public void setSubcategoryName(String subcategoryName) { this.subcategoryName = subcategoryName; }
+    public String getIslandId() { return islandId; }
+    public void setIslandId(String islandId) { this.islandId = islandId; }
+    public String getIslandName() { return islandName; }
+    public void setIslandName(String islandName) { this.islandName = islandName; }
+    public String getMunicipalityId() { return municipalityId; }
+    public void setMunicipalityId(String municipalityId) { this.municipalityId = municipalityId; }
+    public String getMunicipalityName() { return municipalityName; }
+    public void setMunicipalityName(String municipalityName) { this.municipalityName = municipalityName; }
 }

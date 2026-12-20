@@ -5,190 +5,125 @@ import com.conectacaboverde.business.dto.BusinessResponseDTO;
 import com.conectacaboverde.business.entity.Business;
 import com.conectacaboverde.business.entity.BusinessStatus;
 import com.conectacaboverde.business.repository.BusinessRepository;
+import com.conectacaboverde.catalog.service.CatalogService;
 import com.conectacaboverde.exception.BusinessNotFoundException;
 import com.conectacaboverde.exception.UnauthorizedBusinessAccessException;
 import com.conectacaboverde.user.entity.User;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 @Service
+@Transactional
 public class BusinessService {
 
     private final BusinessRepository businessRepository;
+    private final CatalogService catalog;
 
-    public BusinessService(BusinessRepository businessRepository) {
+    public BusinessService(BusinessRepository businessRepository, CatalogService catalog) {
         this.businessRepository = businessRepository;
+        this.catalog = catalog;
     }
 
     public BusinessResponseDTO createBusiness(BusinessRequestDTO requestDTO, User owner) {
         Business business = new Business();
-
-        business.setName(requestDTO.getName());
-        business.setDescription(requestDTO.getDescription());
-        business.setPhone(requestDTO.getPhone());
-        business.setEmail(requestDTO.getEmail());
-        business.setAddress(requestDTO.getAddress());
-
+        applyFields(business, requestDTO);
         business.setStatus(BusinessStatus.PENDING);
         business.setOwner(owner);
-
-        Business savedBusiness = businessRepository.save(business);
-
-        BusinessResponseDTO responseDTO = new BusinessResponseDTO();
-        responseDTO.setId(savedBusiness.getId());
-        responseDTO.setName(savedBusiness.getName());
-        responseDTO.setDescription(savedBusiness.getDescription());
-        responseDTO.setPhone(savedBusiness.getPhone());
-        responseDTO.setEmail(savedBusiness.getEmail());
-        responseDTO.setAddress(savedBusiness.getAddress());
-        responseDTO.setStatus(savedBusiness.getStatus());
-        responseDTO.setOwnerId(savedBusiness.getOwner().getId());
-        responseDTO.setCreatedAt(savedBusiness.getCreatedAt());
-        responseDTO.setUpdatedAt(savedBusiness.getUpdatedAt());
-
-        return responseDTO;
+        return toResponse(businessRepository.saveAndFlush(business));
     }
 
+    @Transactional(readOnly = true)
     public List<BusinessResponseDTO> getMyBusinesses(Long ownerId) {
-        return businessRepository.findByOwnerId(ownerId).stream().map(business -> {
-            BusinessResponseDTO responseDTO = new BusinessResponseDTO();
-            responseDTO.setId(business.getId());
-            responseDTO.setName(business.getName());
-            responseDTO.setDescription(business.getDescription());
-            responseDTO.setPhone(business.getPhone());
-            responseDTO.setEmail(business.getEmail());
-            responseDTO.setAddress(business.getAddress());
-            responseDTO.setStatus(business.getStatus());
-            responseDTO.setOwnerId(business.getOwner().getId());
-            responseDTO.setCreatedAt(business.getCreatedAt());
-            responseDTO.setUpdatedAt(business.getUpdatedAt());
-            return responseDTO;
-        }).toList();
+        return businessRepository.findByOwnerId(ownerId).stream().map(this::toResponse).toList();
     }
 
-    public List<BusinessResponseDTO> getApprovedBusinesses(){
-        return businessRepository.findByStatus(BusinessStatus.APPROVED)
-                .stream()
-                .map(business -> {
-                    BusinessResponseDTO responseDTO = new BusinessResponseDTO();
-                    responseDTO.setId(business.getId());
-                    responseDTO.setName(business.getName());
-                    responseDTO.setDescription(business.getDescription());
-                    responseDTO.setPhone(business.getPhone());
-                    responseDTO.setEmail(business.getEmail());
-                    responseDTO.setAddress(business.getAddress());
-                    responseDTO.setStatus(business.getStatus());
-                    responseDTO.setOwnerId(business.getOwner().getId());
-                    responseDTO.setCreatedAt(business.getCreatedAt());
-                    responseDTO.setUpdatedAt(business.getUpdatedAt());
-                    return responseDTO;
-                })
-                .toList();
+    @Transactional(readOnly = true)
+    public List<BusinessResponseDTO> getApprovedBusinesses() {
+        return businessRepository.findByStatus(BusinessStatus.APPROVED).stream().map(this::toResponse).toList();
     }
 
+    @Transactional(readOnly = true)
     public List<BusinessResponseDTO> getPendingBusinesses() {
-        return businessRepository.findByStatus(BusinessStatus.PENDING).stream().map(business -> {
-            BusinessResponseDTO response = new BusinessResponseDTO();
-            response.setId(business.getId());
-            response.setName(business.getName());
-            response.setDescription(business.getDescription());
-            response.setPhone(business.getPhone());
-            response.setEmail(business.getEmail());
-            response.setAddress(business.getAddress());
-            response.setStatus(business.getStatus());
-            response.setOwnerId(business.getOwner().getId());
-            response.setCreatedAt(business.getCreatedAt());
-            response.setUpdatedAt(business.getUpdatedAt());
-            return response;
-        }).toList();
+        return businessRepository.findByStatus(BusinessStatus.PENDING).stream().map(this::toResponse).toList();
     }
 
     public BusinessResponseDTO approveBusiness(Long businessId) {
-        Business business = businessRepository.findById(businessId)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
-
-        business.setStatus(BusinessStatus.APPROVED);
-
-        Business savedBusiness = businessRepository.save(business);
-
-        BusinessResponseDTO responseDTO = new BusinessResponseDTO();
-        responseDTO.setId(savedBusiness.getId());
-        responseDTO.setName(savedBusiness.getName());
-        responseDTO.setDescription(savedBusiness.getDescription());
-        responseDTO.setPhone(savedBusiness.getPhone());
-        responseDTO.setEmail(savedBusiness.getEmail());
-        responseDTO.setAddress(savedBusiness.getAddress());
-        responseDTO.setStatus(savedBusiness.getStatus());
-        responseDTO.setOwnerId(savedBusiness.getOwner().getId());
-        responseDTO.setCreatedAt(savedBusiness.getCreatedAt());
-        responseDTO.setUpdatedAt(savedBusiness.getUpdatedAt());
-
-        return responseDTO;
+        return changeStatus(businessId, BusinessStatus.APPROVED);
     }
 
     public BusinessResponseDTO rejectBusiness(Long businessId) {
-        Business business = businessRepository.findById(businessId)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+        return changeStatus(businessId, BusinessStatus.REJECTED);
+    }
 
-        business.setStatus(BusinessStatus.REJECTED);
-
-        Business savedBusiness = businessRepository.save(business);
-
-        BusinessResponseDTO responseDTO = new BusinessResponseDTO();
-        responseDTO.setId(savedBusiness.getId());
-        responseDTO.setName(savedBusiness.getName());
-        responseDTO.setDescription(savedBusiness.getDescription());
-        responseDTO.setPhone(savedBusiness.getPhone());
-        responseDTO.setEmail(savedBusiness.getEmail());
-        responseDTO.setAddress(savedBusiness.getAddress());
-        responseDTO.setStatus(savedBusiness.getStatus());
-        responseDTO.setOwnerId(savedBusiness.getOwner().getId());
-        responseDTO.setCreatedAt(savedBusiness.getCreatedAt());
-        responseDTO.setUpdatedAt(savedBusiness.getUpdatedAt());
-
-        return responseDTO;
+    private BusinessResponseDTO changeStatus(Long businessId, BusinessStatus status) {
+        Business business = findBusiness(businessId);
+        business.setStatus(status);
+        return toResponse(businessRepository.saveAndFlush(business));
     }
 
     public BusinessResponseDTO updateBusiness(Long businessId, BusinessRequestDTO requestDTO, User currentUser) {
-        Business business = businessRepository.findById(businessId)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
-
-        if (!business.getOwner().getId().equals(currentUser.getId())) {
-            throw new UnauthorizedBusinessAccessException("You are not allowed to access this business");
-        }
-
-        business.setName(requestDTO.getName());
-        business.setDescription(requestDTO.getDescription());
-        business.setPhone(requestDTO.getPhone());
-        business.setEmail(requestDTO.getEmail());
-        business.setAddress(requestDTO.getAddress());
-
-        Business savedBusiness = businessRepository.save(business);
-
-        BusinessResponseDTO responseDTO = new BusinessResponseDTO();
-        responseDTO.setId(savedBusiness.getId());
-        responseDTO.setName(savedBusiness.getName());
-        responseDTO.setDescription(savedBusiness.getDescription());
-        responseDTO.setPhone(savedBusiness.getPhone());
-        responseDTO.setEmail(savedBusiness.getEmail());
-        responseDTO.setAddress(savedBusiness.getAddress());
-        responseDTO.setStatus(savedBusiness.getStatus());
-        responseDTO.setOwnerId(savedBusiness.getOwner().getId());
-        responseDTO.setCreatedAt(savedBusiness.getCreatedAt());
-        responseDTO.setUpdatedAt(savedBusiness.getUpdatedAt());
-
-        return responseDTO;
+        Business business = findOwnedBusiness(businessId, currentUser);
+        applyFields(business, requestDTO);
+        return toResponse(businessRepository.saveAndFlush(business));
     }
 
     public void deleteBusiness(Long businessId, User currentUser) {
-        Business business = businessRepository.findById(businessId)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+        businessRepository.delete(findOwnedBusiness(businessId, currentUser));
+    }
 
-        if (!business.getOwner().getId().equals(currentUser.getId())) {
+    private Business findBusiness(Long id) {
+        return businessRepository.findById(id)
+                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+    }
+
+    private Business findOwnedBusiness(Long id, User user) {
+        Business business = findBusiness(id);
+        if (!business.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedBusinessAccessException("You are not allowed to access this business");
         }
+        return business;
+    }
 
-        businessRepository.delete(business);
+    private void applyFields(Business business, BusinessRequestDTO request) {
+        var classification = catalog.resolve(request.getCategoryId(), request.getSubcategoryId(),
+                request.getIslandId(), request.getMunicipalityId());
+        business.setName(request.getName());
+        business.setDescription(request.getDescription());
+        business.setPhone(request.getPhone());
+        business.setEmail(request.getEmail());
+        business.setAddress(request.getAddress());
+        business.setSubcategory(classification.subcategory());
+        business.setMunicipality(classification.municipality());
+    }
+
+    private BusinessResponseDTO toResponse(Business business) {
+        BusinessResponseDTO response = new BusinessResponseDTO();
+        response.setId(business.getId());
+        response.setName(business.getName());
+        response.setDescription(business.getDescription());
+        response.setPhone(business.getPhone());
+        response.setEmail(business.getEmail());
+        response.setAddress(business.getAddress());
+        response.setStatus(business.getStatus());
+        response.setOwnerId(business.getOwner().getId());
+        response.setCreatedAt(business.getCreatedAt());
+        response.setUpdatedAt(business.getUpdatedAt());
+        var sub = business.getSubcategory();
+        if (sub != null) {
+            response.setSubcategoryId(sub.getId());
+            response.setSubcategoryName(sub.getName());
+            response.setCategoryId(sub.getCategory().getId());
+            response.setCategoryName(sub.getCategory().getName());
+        }
+        var municipality = business.getMunicipality();
+        if (municipality != null) {
+            response.setMunicipalityId(municipality.getId());
+            response.setMunicipalityName(municipality.getName());
+            response.setIslandId(municipality.getIsland().getId());
+            response.setIslandName(municipality.getIsland().getName());
+        }
+        return response;
     }
 }
