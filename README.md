@@ -1,6 +1,10 @@
 # Conecta Cabo Verde - Backend
 
-Backend API for a local business discovery platform.
+Backend API for a local business discovery platform, with a Next.js frontend in `frontend/`.
+
+## Start the local web app
+
+On Windows, extract this branch and double-click `START-DEMO.cmd` (Java 21 and Node.js 22+ required). The launcher starts the original Spring Boot API with an isolated local H2 demo database, starts the frontend, and opens the browser. See [frontend/README.md](frontend/README.md) for testing the user registration, owner business management, admin approval and user management flow.
 
 ## 🚀 Features
 
@@ -40,4 +44,5 @@ Backend API for a local business discovery platform.
 
 ## 📌 Status
 
-Backend MVP complete. Frontend coming next.
+Backend MVP with frontend integration in development.
+

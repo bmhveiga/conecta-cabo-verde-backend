@@ -1,8 +1,8 @@
 import { BusinessSearch } from "@/components/business-search";
-import { getApprovedBusinesses } from "@/lib/business";
+import { getApprovedBusinesses, type Business } from "@/lib/business";
 
 export default async function Home() {
-  let businesses;
+  let businesses: Business[];
   let error = false;
   try { businesses = await getApprovedBusinesses(); }
   catch { businesses = []; error = true; }
@@ -19,8 +19,9 @@ export default async function Home() {
         </div>
       </section>
       <div className="container">
-        {error ? <div role="alert" className="error-state">The directory is temporarily unavailable. Please try again when the API is running.</div> : <BusinessSearch businesses={businesses} />}
+        {error ? <div id="directory" role="alert" className="error-state">The directory is temporarily unavailable. Please try again when the API is running.</div> : <BusinessSearch businesses={businesses} />}
       </div>
     </>
   );
 }
+

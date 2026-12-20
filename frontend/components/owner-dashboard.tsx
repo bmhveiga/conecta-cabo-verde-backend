@@ -1,50 +1,67 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Business } from "@/lib/business";
+import { api, ApiError, errorMessage } from "@/lib/api-client";
+import { BusinessForm, type BusinessFields } from "./business-form";
 
 export function OwnerDashboard() {
   const router = useRouter();
   const [businesses, setBusinesses] = useState<Business[]>([]);
+  const [editing, setEditing] = useState<Business>();
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
-  async function reload() {
-    const response = await fetch("/api/backend/businesses/my", { cache: "no-store" });
-    if (response.status === 401 || response.status === 403) { router.replace("/login"); return; }
-    if (!response.ok) { setError("Could not load your businesses. Check the API."); return; }
-    setBusinesses((await response.json()) as Business[]);
-  }
-  useEffect(() => { void reload(); }, []); // Load the signed-in owner's listings.
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setBusy(true); setError("");
-    const form = event.currentTarget;
-    const data = Object.fromEntries(new FormData(form));
+  const reload = useCallback(async () => {
+    try { setBusinesses(await api<Business[]>("/api/backend/businesses/my")); }
+    catch (err) {
+      if (err instanceof ApiError && err.status === 401) router.replace("/login");
+      else setError(errorMessage(err));
+    } finally { setLoading(false); }
+  }, [router]);
+  useEffect(() => { void reload(); }, [reload]);
+
+  async function save(fields: BusinessFields) {
+    setBusy(true); setError(""); setNotice("");
     try {
-      const response = await fetch("/api/backend/businesses", {
-        method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data)
-      });
-      if (!response.ok) { setError("Could not submit business. Check the fields and try again."); return; }
-      form.reset(); await reload();
-    } catch { setError("The API is unavailable."); }
+      const path = editing ? `/api/backend/businesses/${editing.id}` : "/api/backend/businesses";
+      await api<Business>(path, editing ? "PUT" : "POST", fields);
+      setNotice(editing ? "Business updated." : "Business submitted for review.");
+      setEditing(undefined); await reload(); router.refresh();
+      return true;
+    } catch (err) { setError(errorMessage(err)); return false; }
     finally { setBusy(false); }
   }
-  async function signOut() { await fetch("/api/session", { method: "DELETE" }); router.replace("/"); router.refresh(); }
+  async function remove(business: Business) {
+    if (!window.confirm(`Delete "${business.name}"? This removes the listing.`)) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await api(`/api/backend/businesses/${business.id}`, "DELETE");
+      if (editing?.id === business.id) setEditing(undefined);
+      setNotice("Business deleted."); await reload(); router.refresh();
+    } catch (err) { setError(errorMessage(err)); }
+    finally { setBusy(false); }
+  }
   return <div className="container dashboard-page">
-    <div className="dashboard-title"><div><p className="eyebrow">OWNER SPACE</p><h1>Your businesses</h1></div><button className="secondary-button" onClick={signOut}>Sign out</button></div>
-    <p className="muted">New submissions appear here as pending until an administrator approves them.</p>
+    <p className="eyebrow">OWNER SPACE</p><h1>My businesses</h1>
+    <p className="muted">Create and manage your own listings. New businesses are pending until approved.</p>
     {error && <p className="form-error" role="alert">{error}</p>}
-    <div className="dashboard-grid"><section className="form-panel">
-      <h2>Submit a business</h2><form onSubmit={submit}>
-        <label>Business name<input name="name" required /></label>
-        <label>Description<textarea name="description" rows={4} maxLength={1000} /></label>
-        <label>Phone<input name="phone" required /></label>
-        <label>Email<input name="email" type="email" /></label>
-        <label>Address<input name="address" required /></label>
-        <button className="button" disabled={busy}>{busy ? "Submitting…" : "Submit for review"}</button>
-      </form>
-    </section><section><h2>Submitted listings</h2>
-      {businesses.length ? businesses.map(b => <div className="listing-row" key={b.id}><div><strong>{b.name}</strong><p className="muted">{b.address}</p></div><span className="status">{b.status}</span></div>) : <p className="muted">No submissions yet.</p>}
-    </section></div>
+    {notice && <p className="form-notice" role="status">{notice}</p>}
+    <div className="dashboard-grid">
+      <BusinessForm key={editing?.id ?? "new"} business={editing} busy={busy} onSave={save} onCancel={() => setEditing(undefined)} />
+      <section><h2>Submitted listings</h2>
+        {loading ? <p className="muted">Loading your businesses…</p> :
+          businesses.length ? businesses.map(b => <article className="listing-row" key={b.id}>
+            <div><strong>{b.name}</strong><p className="muted">{b.address}</p><span className={`status status-${b.status.toLowerCase()}`}>{b.status}</span></div>
+            <div className="inline-actions">
+              <button className="secondary-button" disabled={busy} onClick={() => setEditing(b)}>Edit</button>
+              <button className="danger-button" disabled={busy} onClick={() => remove(b)}>Delete</button>
+            </div>
+          </article>) : !error && <p className="muted">No submissions yet.</p>}
+      </section>
+    </div>
   </div>;
 }
+

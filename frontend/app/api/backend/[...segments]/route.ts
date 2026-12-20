@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
-const allowed = /^businesses(?:\/(?:my|pending|[0-9]+(?:\/(?:approve|reject))?))?$|^users$/;
+const allowed = /^businesses(?:\/(?:my|pending|[0-9]+(?:\/(?:approve|reject))?))?$|^users(?:\/[0-9]+)?$/;
 
 async function proxy(request: Request, context: { params: Promise<{ segments: string[] }> }) {
   const path = (await context.params).segments.join("/");
@@ -26,3 +26,4 @@ export const GET = proxy;
 export const POST = proxy;
 export const PUT = proxy;
 export const DELETE = proxy;
+

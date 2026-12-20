@@ -1,39 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Business } from "@/lib/business";
+import { api, ApiError, errorMessage } from "@/lib/api-client";
 
 export function AdminDashboard() {
   const router = useRouter();
   const [pending, setPending] = useState<Business[]>([]);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+  const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<number | null>(null);
-  async function reload() {
-    const response = await fetch("/api/backend/businesses/pending", { cache: "no-store" });
-    if (response.status === 401) { router.replace("/login"); return; }
-    if (response.status === 403) { setError("This area is for administrators only."); return; }
-    if (!response.ok) { setError("Could not load pending businesses."); return; }
-    setPending((await response.json()) as Business[]);
-  }
-  useEffect(() => { void reload(); }, []);
+  const reload = useCallback(async () => {
+    try { setPending(await api<Business[]>("/api/backend/businesses/pending")); }
+    catch (err) {
+      if (err instanceof ApiError && err.status === 401) router.replace("/login");
+      else setError(errorMessage(err));
+    } finally { setLoading(false); }
+  }, [router]);
+  useEffect(() => { void reload(); }, [reload]);
   async function decide(id: number, action: "approve" | "reject") {
-    setBusy(id); setError("");
+    setBusy(id); setError(""); setNotice("");
     try {
-      const response = await fetch(`/api/backend/businesses/${id}/${action}`, { method: "PUT" });
-      if (!response.ok) { setError("Could not update this listing."); return; }
+      await api<Business>(`/api/backend/businesses/${id}/${action}`, "PUT");
+      setNotice(action === "approve" ? "Business approved. It now appears in the public directory." : "Business rejected.");
       await reload(); router.refresh();
-    } catch { setError("The API is unavailable."); }
+    } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(null); }
   }
   return <div className="container dashboard-page">
     <p className="eyebrow">ADMINISTRATION</p><h1>Review submissions</h1>
     <p className="muted">Approved businesses appear in the public directory.</p>
     {error && <p className="form-error" role="alert">{error}</p>}
-    {pending.length ? pending.map(b => <article className="review-card" key={b.id}>
-      <h2>{b.name}</h2><p>{b.description}</p><p className="muted">{b.address} · {b.phone}</p>
-      <div className="review-actions"><button className="button" disabled={busy === b.id} onClick={() => decide(b.id, "approve")}>Approve</button>
-      <button className="secondary-button" disabled={busy === b.id} onClick={() => decide(b.id, "reject")}>Reject</button></div>
+    {notice && <p className="form-notice" role="status">{notice}</p>}
+    {loading ? <p className="muted">Loading submissions…</p> : pending.length ? pending.map(b => <article className="review-card" key={b.id}>
+      <h2>{b.name}</h2><p>{b.description}</p><p className="muted">{b.address} · {b.phone}{b.email && ` · ${b.email}`}</p>
+      <div className="review-actions"><button className="button" disabled={busy !== null} onClick={() => decide(b.id, "approve")}>Approve</button>
+      <button className="secondary-button" disabled={busy !== null} onClick={() => decide(b.id, "reject")}>Reject</button></div>
     </article>) : !error && <p className="muted">No submissions waiting for review.</p>}
   </div>;
 }
+

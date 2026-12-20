@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { sessionClaims } from "@/lib/session";
 
 const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
 export async function POST(request: Request) {
@@ -10,7 +11,10 @@ export async function POST(request: Request) {
     });
     if (!response.ok) return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
     const data = (await response.json()) as { token: string };
-    const result = NextResponse.json({ ok: true });
+    const session = sessionClaims(data.token);
+    if (!session) return NextResponse.json({ error: "Invalid API response" }, { status: 502 });
+    const result = NextResponse.json({ ok: true, role: session.role });
+    // The token stays in the server-side HTTP-only cookie.
     result.cookies.set("conecta_session", data.token, {
       httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production",
       maxAge: 60 * 60 * 24, path: "/"
@@ -23,3 +27,4 @@ export async function DELETE() {
   jar.delete("conecta_session");
   return NextResponse.json({ ok: true });
 }
+
