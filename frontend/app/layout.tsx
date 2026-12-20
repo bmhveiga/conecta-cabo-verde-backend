@@ -13,7 +13,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand" href="/">conecta<span>CV</span><span className="brand-dot">.</span></Link>
-          <nav aria-label="Main navigation"><Link href="/#directory">Explore businesses</Link></nav>
+          <nav aria-label="Main navigation"><Link href="/#directory">Explore businesses</Link><Link href="/register">List a business</Link><Link href="/login">Sign in</Link><Link href="/admin">Admin</Link></nav>
         </div>
       </header>
       <main>{children}</main>
