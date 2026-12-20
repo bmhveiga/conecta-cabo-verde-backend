@@ -41,3 +41,6 @@ Thumbs.db
 
 # Env / secrets (ONLY if needed)
 .env
+# Local demo database
+conecta-demo.mv.db
+conecta-demo.trace.db
