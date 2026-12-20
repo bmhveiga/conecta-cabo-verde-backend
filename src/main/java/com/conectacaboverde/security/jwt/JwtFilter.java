@@ -48,12 +48,12 @@ public class JwtFilter extends OncePerRequestFilter {
             email = jwtService.extractEmail(token);
             var user = userRepository.findByEmail(email);
             if (user.isEmpty()) {
-                response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
             role = user.get().getRole().name();
         } catch (JwtException | IllegalArgumentException ex) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
 
