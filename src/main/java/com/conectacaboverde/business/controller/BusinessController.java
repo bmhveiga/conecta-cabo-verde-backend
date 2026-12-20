@@ -51,6 +51,11 @@ public class BusinessController {
         return businessService.getApprovedBusinesses();
     }
 
+    @GetMapping("/pending")
+    public List<BusinessResponseDTO> getPendingBusinesses() {
+        return businessService.getPendingBusinesses();
+    }
+
     @PutMapping("/{id}/approve")
     public BusinessResponseDTO approveBusiness(@PathVariable Long id) {
         return businessService.approveBusiness(id);
