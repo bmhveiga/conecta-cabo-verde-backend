@@ -26,6 +26,14 @@ public class DemoData {
                 user.setRole(Role.BUSINESS_OWNER);
                 return users.save(user);
             });
+            users.findByEmail("demo.admin@example.test").orElseGet(() -> {
+                User admin = new User();
+                admin.setFullName("Demo Administrator");
+                admin.setEmail("demo.admin@example.test");
+                admin.setPassword(encoder.encode("DemoAdmin123!"));
+                admin.setRole(Role.ADMIN);
+                return users.save(admin);
+            });
             if (businesses.count() == 0) {
                 add(businesses, owner, "Ilha Café", "Coffee, conversation and local flavors in Praia.", "+238 260 0001", "hello@ilha.example.test", "Plateau, Praia", BusinessStatus.APPROVED);
                 add(businesses, owner, "Morabeza Studio", "Creative services rooted in Cabo Verdean culture.", "+238 260 0002", "contact@morabeza.example.test", "Mindelo, São Vicente", BusinessStatus.APPROVED);
