@@ -14,6 +14,35 @@ jobs:
           java-version: '21'
           cache: maven
       - run: chmod +x mvnw && ./mvnw test
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - name: Verify connected demo
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/conecta-api.log 2>&1 &
+          api_pid=$!
+          (cd frontend && BACKEND_API_URL=http://127.0.0.1:8081 NEXT_PUBLIC_DEMO_MODE=true npm run dev -- --hostname 127.0.0.1 --port 3000) > /tmp/conecta-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for port_url in http://127.0.0.1:8081/api/businesses http://127.0.0.1:3000/; do
+            for attempt in {1..90}; do
+              if curl --silent --fail --max-time 10 "$port_url" > /dev/null; then break; fi
+              sleep 2
+            done
+            if ! curl --silent --fail --max-time 10 "$port_url" > /dev/null; then
+              cat /tmp/conecta-api.log /tmp/conecta-web.log
+              exit 1
+            fi
+          done
+          if ! node frontend/scripts/smoke-flow.mjs; then
+            cat /tmp/conecta-api.log /tmp/conecta-web.log
+            exit 1
+          fi
   frontend:
     runs-on: ubuntu-latest
     defaults:
