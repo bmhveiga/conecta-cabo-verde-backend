@@ -5,31 +5,31 @@ import { getSession } from "@/lib/session";
 import { SignOut } from "@/components/sign-out";
 
 export const metadata: Metadata = {
-  title: "Conecta Cabo Verde | Discover local businesses",
-  description: "Explore approved local businesses across Cabo Verde.",
+  title: "Conecta Cabo Verde | Diretório de negócios",
+  description: "Descubra negócios e serviços locais em todas as ilhas de Cabo Verde.",
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await getSession();
   return (
-    <html lang="en"><body>
+    <html lang="pt-CV"><body>
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand" href="/">conecta<span>CV</span><span className="brand-dot">.</span></Link>
-          <nav aria-label="Main navigation">
-            <Link href="/#directory">Directory</Link>
-            {session?.role === "ADMIN" ? <><Link href="/admin">Review businesses</Link><Link href="/admin/users">Users</Link></>
-              : session ? <Link href="/owner">My businesses</Link>
-              : <><Link href="/register">List a business</Link><Link href="/login">Sign in</Link></>}
+          <nav aria-label="Menu principal">
+            <Link href="/#directory">Diretório</Link>
+            {session?.role === "ADMIN" ? <><Link href="/admin">Rever negócios</Link><Link href="/admin/users">Utilizadores</Link></>
+              : session ? <Link href="/owner">Os meus negócios</Link>
+              : <><Link href="/register">Registar negócio</Link><Link href="/login">Entrar</Link></>}
             {session && <SignOut />}
           </nav>
         </div>
       </header>
-      {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && <div className="demo-banner">Local demo · Sample business and user data</div>}
+      {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && <div className="demo-banner">Demonstração local · Dados de exemplo</div>}
       <main>{children}</main>
       <footer className="site-footer"><div className="container footer-inner">
         <span className="brand">conecta<span>CV</span><span className="brand-dot">.</span></span>
-        <span>Connecting Cabo Verde, one business at a time.</span>
+        <span>A ligar Cabo Verde, um negócio de cada vez.</span>
       </div></footer>
     </body></html>
   );

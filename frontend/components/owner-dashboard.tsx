@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { businessCategory, businessLocation, type Business } from "@/lib/business";
+import { businessCategory, businessLocation, businessStatusLabel, type Business } from "@/lib/business";
 import type { Catalog } from "@/lib/catalog";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 import { BusinessForm, type BusinessFields } from "./business-form";
@@ -29,38 +29,38 @@ export function OwnerDashboard({ catalog }: { catalog: Catalog }) {
     try {
       const path = editing ? `/api/backend/businesses/${editing.id}` : "/api/backend/businesses";
       await api<Business>(path, editing ? "PUT" : "POST", fields);
-      setNotice(editing ? "Business updated." : "Business submitted for review.");
+      setNotice(editing ? "Negócio atualizado." : "Negócio enviado para aprovação.");
       setEditing(undefined); await reload(); router.refresh();
       return true;
     } catch (err) { setError(errorMessage(err)); return false; }
     finally { setBusy(false); }
   }
   async function remove(business: Business) {
-    if (!window.confirm(`Delete "${business.name}"? This removes the listing.`)) return;
+    if (!window.confirm(`Eliminar "${business.name}"? O anúncio será removido.`)) return;
     setBusy(true); setError(""); setNotice("");
     try {
       await api(`/api/backend/businesses/${business.id}`, "DELETE");
       if (editing?.id === business.id) setEditing(undefined);
-      setNotice("Business deleted."); await reload(); router.refresh();
+      setNotice("Negócio eliminado."); await reload(); router.refresh();
     } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   }
   return <div className="container dashboard-page">
-    <p className="eyebrow">OWNER SPACE</p><h1>My businesses</h1>
-    <p className="muted">Create and manage your own listings. New businesses are pending until approved.</p>
+    <h1>Os meus negócios</h1>
+    <p className="muted">Crie e gira os seus anúncios. Os novos negócios aguardam aprovação.</p>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-notice" role="status">{notice}</p>}
     <div className="dashboard-grid">
       <BusinessForm key={editing?.id ?? "new"} business={editing} catalog={catalog} busy={busy} onSave={save} onCancel={() => setEditing(undefined)} />
-      <section><h2>Submitted listings</h2>
-        {loading ? <p className="muted">Loading your businesses…</p> :
+      <section><h2>Negócios registados</h2>
+        {loading ? <p className="muted">A carregar negócios…</p> :
           businesses.length ? businesses.map(b => <article className="listing-row" key={b.id}>
-            <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><p className="muted">{businessCategory(b) || "Category not selected"}{!b.municipalityId && " · Select location in Edit"}</p><span className={`status status-${b.status.toLowerCase()}`}>{b.status}</span></div>
+            <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><p className="muted">{businessCategory(b) || "Categoria não selecionada"}{!b.municipalityId && " · Defina a localização ao editar"}</p><span className={`status status-${b.status.toLowerCase()}`}>{businessStatusLabel(b.status)}</span></div>
             <div className="inline-actions">
-              <button className="secondary-button" disabled={busy} onClick={() => setEditing(b)}>Edit</button>
-              <button className="danger-button" disabled={busy} onClick={() => remove(b)}>Delete</button>
+              <button className="secondary-button" disabled={busy} onClick={() => setEditing(b)}>Editar</button>
+              <button className="danger-button" disabled={busy} onClick={() => remove(b)}>Eliminar</button>
             </div>
-          </article>) : !error && <p className="muted">No submissions yet.</p>}
+          </article>) : !error && <p className="muted">Ainda não tem negócios registados.</p>}
       </section>
     </div>
   </div>;

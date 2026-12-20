@@ -14,26 +14,26 @@ export function BusinessSearch({ businesses, catalog }: { businesses: Business[]
   return (
     <section id="directory" className="directory section">
       <div className="section-heading">
-        <div><p className="eyebrow">DISCOVER</p><h2>Explore local businesses</h2></div>
-        <p className="muted">Find the people and places that make Cabo Verde distinctive.</p>
+        <h2>Explorar negócios locais</h2>
+        
       </div>
       <div className="directory-filters">
-        <label htmlFor="business-search" className="search-label">Search businesses or locations</label>
+        <div className="search-field"><label htmlFor="business-search" className="search-label">Pesquisar negócios ou localidades</label>
         <input id="business-search" className="search-input" type="search" value={query}
-          onChange={event => setQuery(event.target.value)} placeholder="Try a business name, category or neighborhood" />
+          onChange={event => setQuery(event.target.value)} placeholder="Nome, categoria ou bairro" /></div>
         <div className="filter-grid">
           <CatalogFields catalog={catalog} values={filters} onChange={setFilters} />
         </div>
         <div className="filter-footer">
-          <p className="result-count" aria-live="polite">{results.length} {results.length === 1 ? "business" : "businesses"} found</p>
+          <p className="result-count" aria-live="polite">{results.length} {results.length === 1 ? "negócio encontrado" : "negócios encontrados"}</p>
           {(query || Object.values(filters).some(Boolean)) &&
-            <button type="button" className="clear-filters" onClick={() => { setQuery(""); setFilters(emptyClassification); }}>Clear filters</button>}
+            <button type="button" className="clear-filters" onClick={() => { setQuery(""); setFilters(emptyClassification); }}>Limpar filtros</button>}
         </div>
       </div>
       {results.length ? (
         <div className="business-grid">{results.map(business => <BusinessCard key={business.id} business={business} />)}</div>
       ) : (
-        <div className="empty-state">No businesses matched your search. Try changing or clearing the filters.</div>
+        <div className="empty-state">Nenhum negócio encontrado. Experimente alterar ou limpar os filtros.</div>
       )}
     </section>
   );

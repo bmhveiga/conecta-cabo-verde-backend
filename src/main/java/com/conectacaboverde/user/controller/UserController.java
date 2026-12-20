@@ -49,7 +49,7 @@ public class UserController {
         } catch (DataIntegrityViolationException ex) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "This user still owns businesses");
         }
-        return "User deleted successfully";
+        return "Utilizador eliminado com sucesso.";
     }
 
     @PostMapping("/login")

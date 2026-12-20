@@ -13,15 +13,15 @@ export default async function Home() {
     <>
       <section className="hero">
         <div className="container hero-inner">
-          <p className="eyebrow">THE LOCAL DIRECTORY • CABO VERDE</p>
-          <h1>Good things happen<br />when we <em>connect.</em></h1>
-          <p className="hero-copy">Discover the businesses, services, and people shaping our islands. Find what you need, closer to home.</p>
-          <a className="button" href="#directory">Explore businesses <span aria-hidden="true">↗</span></a>
+          <p className="eyebrow">DIRETÓRIO LOCAL · CABO VERDE</p>
+          <h1>Coisas boas acontecem quando nos <em>conectamos.</em></h1>
+          <p className="hero-copy">Descubra negócios e serviços nas nossas ilhas. Encontre o que precisa, mais perto de si.</p>
+          <a className="button" href="#directory">Explorar negócios <span aria-hidden="true">↗</span></a>
           <div className="hero-mark" aria-hidden="true">CV<span>✳</span></div>
         </div>
       </section>
       <div className="container">
-        {error ? <div id="directory" role="alert" className="error-state">The directory is temporarily unavailable. Please try again when the API is running.</div> : <BusinessSearch businesses={businesses} catalog={catalog} />}
+        {error ? <div id="directory" role="alert" className="error-state">O diretório está temporariamente indisponível. Verifique se o servidor está a funcionar e tente novamente.</div> : <BusinessSearch businesses={businesses} catalog={catalog} />}
       </div>
     </>
   );

@@ -30,19 +30,19 @@ export function BusinessForm({ business, catalog, busy, onSave, onCancel }: {
     }
   }
   return <section className="form-panel">
-    <h2>{business ? "Edit business" : "Submit a business"}</h2>
+    <h2>{business ? "Editar negócio" : "Registar negócio"}</h2>
     <form onSubmit={submit}>
-      <label>Business name<input name="name" defaultValue={business?.name} required maxLength={255} /></label>
-      <label>Description<textarea name="description" defaultValue={business?.description ?? ""} rows={4} maxLength={1000} /></label>
+      <label>Nome do negócio<input name="name" defaultValue={business?.name} required maxLength={255} /></label>
+      <label>Descrição<textarea name="description" defaultValue={business?.description ?? ""} rows={3} maxLength={1000} /></label>
       <CatalogFields catalog={catalog} values={classification} onChange={setClassification} required disabled={busy} />
-      <label>Street, neighborhood or landmark (optional)
-        <input name="address" defaultValue={business?.address ?? ""} maxLength={255} placeholder="e.g. Plateau, Rua 5 de Julho" />
+      <label>Rua, bairro ou ponto de referência (opcional)
+        <input name="address" defaultValue={business?.address ?? ""} maxLength={255} placeholder="Ex.: Plateau, Rua 5 de Julho" />
       </label>
-      <label>Phone<input name="phone" defaultValue={business?.phone} required maxLength={255} /></label>
-      <label>Email<input name="email" type="email" defaultValue={business?.email ?? ""} maxLength={255} /></label>
+      <div className="form-pair"><label>Telefone<input name="phone" defaultValue={business?.phone} required maxLength={255} /></label>
+      <label>E-mail<input name="email" type="email" defaultValue={business?.email ?? ""} maxLength={255} /></label></div>
       <div className="review-actions">
-        <button className="button" disabled={busy}>{busy ? "Saving…" : business ? "Save changes" : "Submit for review"}</button>
-        {business && <button type="button" className="secondary-button" onClick={onCancel} disabled={busy}>Cancel</button>}
+        <button className="button" disabled={busy}>{busy ? "A guardar…" : business ? "Guardar alterações" : "Enviar para aprovação"}</button>
+        {business && <button type="button" className="secondary-button" onClick={onCancel} disabled={busy}>Cancelar</button>}
       </div>
     </form>
   </section>;

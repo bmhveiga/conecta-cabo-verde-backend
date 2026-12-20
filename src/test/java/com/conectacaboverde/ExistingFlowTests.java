@@ -6,6 +6,8 @@ import com.conectacaboverde.business.entity.BusinessStatus;
 import com.conectacaboverde.business.repository.BusinessRepository;
 import com.conectacaboverde.user.repository.UserRepository;
 import com.conectacaboverde.catalog.service.CatalogSeed;
+import com.conectacaboverde.catalog.repository.BusinessCategoryRepository;
+import com.conectacaboverde.catalog.repository.BusinessSubcategoryRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,41 @@ class ExistingFlowTests {
     @Autowired BusinessRepository businesses;
     @Autowired UserRepository users;
     @Autowired CatalogSeed seed;
+    @Autowired BusinessCategoryRepository categories;
+    @Autowired BusinessSubcategoryRepository subcategories;
+
+    @Test
+    void portugueseCatalogMigrationKeepsIdsAndCustomLabels() {
+        var category = categories.findById("food-drink").orElseThrow();
+        var subcategory = subcategories.findById("cafes-bakeries").orElseThrow();
+        var custom = subcategories.findById("restaurants").orElseThrow();
+        String original = custom.getName();
+        category.setName("Food & Drink");
+        subcategory.setName("Cafés & bakeries");
+        custom.setName("Restaurantes personalizados");
+        categories.saveAndFlush(category);
+        subcategories.saveAndFlush(subcategory);
+        subcategories.saveAndFlush(custom);
+        try {
+            seed.run();
+            assertEquals("Alimentação e bebidas", categories.findById("food-drink").orElseThrow().getName());
+            var translated = subcategories.findById("cafes-bakeries").orElseThrow();
+            assertEquals("Cafés e padarias", translated.getName());
+            assertEquals("food-drink", translated.getCategory().getId());
+            assertEquals("Restaurantes personalizados", subcategories.findById("restaurants").orElseThrow().getName());
+            seed.run();
+            assertEquals(18, categories.count());
+            assertEquals(80, subcategories.count());
+            // Existing approved businesses continue pointing to the same classification.
+            var cafe = businesses.findByStatus(BusinessStatus.APPROVED).stream()
+                    .filter(b -> "Ilha Café".equals(b.getName())).findFirst().orElseThrow();
+            assertEquals("cafes-bakeries", cafe.getSubcategory().getId());
+            assertEquals("Cafés e padarias", cafe.getSubcategory().getName());
+        } finally {
+            custom.setName(original);
+            subcategories.saveAndFlush(custom);
+        }
+    }
 
     @Test
     void catalogAndLegacyListings() throws Exception {
@@ -118,8 +155,8 @@ class ExistingFlowTests {
         String submitted = mvc.perform(post("/api/businesses").header("Authorization", owner)
                 .contentType(MediaType.APPLICATION_JSON).content(business))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.categoryName").value("Food & Drink"))
-                .andExpect(jsonPath("$.subcategoryName").value("Cafés & bakeries"))
+                .andExpect(jsonPath("$.categoryName").value("Alimentação e bebidas"))
+                .andExpect(jsonPath("$.subcategoryName").value("Cafés e padarias"))
                 .andExpect(jsonPath("$.islandName").value("Santiago"))
                 .andExpect(jsonPath("$.municipalityName").value("Praia"))
                 .andReturn().getResponse().getContentAsString();
@@ -139,7 +176,7 @@ class ExistingFlowTests {
         mvc.perform(put("/api/businesses/" + id).header("Authorization", owner)
                 .contentType(MediaType.APPLICATION_JSON).content(business.replace("Flow Test Listing", "Edited Listing").replace("santiago", "sal").replace("praia", "sal").replace("food-drink", "retail").replace("cafes-bakeries", "groceries")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Edited Listing"))
-                .andExpect(jsonPath("$.islandName").value("Sal")).andExpect(jsonPath("$.categoryName").value("Retail & Shopping"));
+                .andExpect(jsonPath("$.islandName").value("Sal")).andExpect(jsonPath("$.categoryName").value("Comércio e retalho"));
         mvc.perform(put("/api/businesses/" + id + "/reject").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
         mvc.perform(delete("/api/businesses/" + id).header("Authorization", owner)).andExpect(status().isOk());

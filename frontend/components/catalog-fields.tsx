@@ -25,21 +25,21 @@ export function CatalogFields({ catalog, values, onChange, required = false, dis
   const update = (key: keyof Classification, id: string) => onChange(changeClassification(values, key, id));
   return <>
     <div className="catalog-pair">
-      <SelectField name="categoryId" label="Category" options={catalog.categories} value={values.categoryId}
-        required={required} disabled={disabled} placeholder={required ? "Select a category" : "All categories"}
+      <SelectField name="categoryId" label="Categoria" options={catalog.categories} value={values.categoryId}
+        required={required} disabled={disabled} placeholder={required ? "Selecionar categoria" : "Todas as categorias"}
         onChange={id => update("categoryId", id)} />
-      <SelectField name="subcategoryId" label="Subcategory" options={category?.subcategories ?? []} value={values.subcategoryId}
+      <SelectField name="subcategoryId" label="Subcategoria" options={category?.subcategories ?? []} value={values.subcategoryId}
         required={required} disabled={disabled || !category}
-        placeholder={!category ? "Choose a category first" : required ? "Select a subcategory" : "All subcategories"}
+        placeholder={!category ? "Escolha a categoria" : required ? "Selecionar subcategoria" : "Todas as subcategorias"}
         onChange={id => update("subcategoryId", id)} />
     </div>
     <div className="catalog-pair">
-      <SelectField name="islandId" label="Island" options={islands} value={values.islandId}
-        required={required} disabled={disabled} placeholder={required ? "Select an island" : "All islands"}
+      <SelectField name="islandId" label="Ilha" options={islands} value={values.islandId}
+        required={required} disabled={disabled} placeholder={required ? "Selecionar ilha" : "Todas as ilhas"}
         onChange={id => update("islandId", id)} />
-      <SelectField name="municipalityId" label="Municipality" options={island?.municipalities ?? []} value={values.municipalityId}
+      <SelectField name="municipalityId" label="Concelho" options={island?.municipalities ?? []} value={values.municipalityId}
         required={required} disabled={disabled || !island}
-        placeholder={!island ? "Choose an island first" : required ? "Select a municipality" : "All municipalities"}
+        placeholder={!island ? "Escolha a ilha" : required ? "Selecionar concelho" : "Todos os concelhos"}
         onChange={id => update("municipalityId", id)} />
     </div>
   </>;

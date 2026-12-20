@@ -75,13 +75,13 @@ public class BusinessService {
 
     private Business findBusiness(Long id) {
         return businessRepository.findById(id)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado."));
     }
 
     private Business findOwnedBusiness(Long id, User user) {
         Business business = findBusiness(id);
         if (!business.getOwner().getId().equals(user.getId())) {
-            throw new UnauthorizedBusinessAccessException("You are not allowed to access this business");
+            throw new UnauthorizedBusinessAccessException("Não tem permissão para aceder a este negócio.");
         }
         return business;
     }

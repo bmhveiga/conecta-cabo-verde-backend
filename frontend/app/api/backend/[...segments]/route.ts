@@ -6,7 +6,7 @@ const allowed = /^businesses(?:\/(?:my|pending|[0-9]+(?:\/(?:approve|reject))?))
 
 async function proxy(request: Request, context: { params: Promise<{ segments: string[] }> }) {
   const path = (await context.params).segments.join("/");
-  if (!allowed.test(path) || (path === "catalog" && request.method !== "GET")) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  if (!allowed.test(path) || (path === "catalog" && request.method !== "GET")) return NextResponse.json({ error: "Não encontrado." }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
   const headers: Record<string, string> = { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
@@ -20,7 +20,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     return new Response(content, { status: response.status, headers: {
       "Content-Type": response.headers.get("Content-Type") ?? "application/json"
     } });
-  } catch { return NextResponse.json({ error: "API unavailable" }, { status: 503 }); }
+  } catch { return NextResponse.json({ error: "Servidor indisponível." }, { status: 503 }); }
 }
 export const GET = proxy;
 export const POST = proxy;

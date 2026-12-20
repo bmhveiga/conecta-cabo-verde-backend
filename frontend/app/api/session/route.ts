@@ -9,10 +9,10 @@ export async function POST(request: Request) {
     const response = await fetch(`${apiUrl}/api/users/login`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body, cache: "no-store"
     });
-    if (!response.ok) return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
+    if (!response.ok) return NextResponse.json({ error: "E-mail ou palavra-passe incorretos." }, { status: 401 });
     const data = (await response.json()) as { token: string };
     const session = sessionClaims(data.token);
-    if (!session) return NextResponse.json({ error: "Invalid API response" }, { status: 502 });
+    if (!session) return NextResponse.json({ error: "Resposta inválida do servidor." }, { status: 502 });
     const result = NextResponse.json({ ok: true, role: session.role });
     // The token stays in the server-side HTTP-only cookie.
     result.cookies.set("conecta_session", data.token, {
@@ -20,7 +20,7 @@ export async function POST(request: Request) {
       maxAge: 60 * 60 * 24, path: "/"
     });
     return result;
-  } catch { return NextResponse.json({ error: "API unavailable" }, { status: 503 }); }
+  } catch { return NextResponse.json({ error: "Servidor indisponível." }, { status: 503 }); }
 }
 export async function DELETE() {
   const jar = await cookies();

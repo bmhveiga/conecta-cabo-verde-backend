@@ -55,3 +55,7 @@ Open http://127.0.0.1:3000. Set `BACKEND_API_URL` in `frontend/.env.local` if th
 - `app/`: page routes
 
 Production requires hosted PostgreSQL, private secrets, proper migrations, and deployment/security review. Rotate any historically committed secrets if used.
+
+## Language and layout
+
+The public and management interfaces use Portuguese (Cabo Verde), including the standard catalog labels. The desktop directory uses a compact hero, a single row of search and filters on wide screens, and up to four business cards per row. Narrow screens reflow to fewer columns. Existing user-entered listing text remains unchanged.

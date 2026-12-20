@@ -43,7 +43,7 @@ public class UserService {
         Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
 
         if (existingUser.isPresent()) {
-            throw new EmailAlreadyExistsException("Email already exists");
+            throw new EmailAlreadyExistsException("Já existe uma conta com este e-mail.");
         }
         User user = new User();
         user.setFullName(requestDTO.getFullName());
@@ -97,7 +97,7 @@ public class UserService {
         Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
 
         if (existingUser.isEmpty()) {
-            throw new InvalidCredentialsException("Invalid email or password");
+            throw new InvalidCredentialsException("E-mail ou palavra-passe incorretos.");
         }
 
         User user = existingUser.get();
@@ -108,7 +108,7 @@ public class UserService {
         );
 
         if (!passwordMatches) {
-            throw new InvalidCredentialsException("Invalid email or password");
+            throw new InvalidCredentialsException("E-mail ou palavra-passe incorretos.");
         }
 
         String token = jwtService.generateToken(user.getEmail(), user.getRole().name());

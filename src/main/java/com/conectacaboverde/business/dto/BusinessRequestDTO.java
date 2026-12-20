@@ -6,31 +6,31 @@ import jakarta.validation.constraints.Size;
 
 public class BusinessRequestDTO {
 
-    @NotBlank(message = "Business name is required")
+    @NotBlank(message = "O nome do negócio é obrigatório.")
     private String name;
 
-    @Size(max = 1000, message = "Description must not exceed 1000 characters")
+    @Size(max = 1000, message = "A descrição não pode exceder 1000 caracteres.")
     private String description;
 
-    @NotBlank(message = "Phone is required")
+    @NotBlank(message = "O telefone é obrigatório.")
     private String phone;
 
-    @Email(message = "Email must be valid")
+    @Email(message = "Introduza um e-mail válido.")
     private String email;
 
-    @Size(max = 255, message = "Address must not exceed 255 characters")
+    @Size(max = 255, message = "A morada não pode exceder 255 caracteres.")
     private String address;
 
-    @NotBlank(message = "Category is required")
+    @NotBlank(message = "A categoria é obrigatória.")
     private String categoryId;
 
-    @NotBlank(message = "Subcategory is required")
+    @NotBlank(message = "A subcategoria é obrigatória.")
     private String subcategoryId;
 
-    @NotBlank(message = "Island is required")
+    @NotBlank(message = "A ilha é obrigatória.")
     private String islandId;
 
-    @NotBlank(message = "Municipality is required")
+    @NotBlank(message = "O concelho é obrigatório.")
     private String municipalityId;
 
 

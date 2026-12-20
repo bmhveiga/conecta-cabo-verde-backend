@@ -49,7 +49,7 @@ Backend MVP with frontend integration in development.
 
 ## Business catalog
 
-The public `GET /api/catalog` endpoint serves the directory's category/subcategory and island/municipality options from four relational lookup tables. The initial seed includes 18 business categories and 80 subcategories (a directory-specific taxonomy), all 10 islands, and the 22 municipalities. Santa Luzia has no separate municipality and is not a business location option. Catalog seeding is insert-only; stable IDs and existing custom records are preserved.
+The public `GET /api/catalog` endpoint serves the directory's category/subcategory and island/municipality options from four relational lookup tables. The initial seed includes 18 business categories and 80 subcategories (a directory-specific taxonomy), all 10 islands, and the 22 municipalities. Santa Luzia has no separate municipality and is not a business location option. Catalog seeding is non-destructive: stable IDs and existing custom records are preserved. Known English built-in labels are migrated to Portuguese in place; custom labels and business content are not overwritten.
 
 Business create/update requests require `categoryId`, `subcategoryId`, `islandId`, and `municipalityId`. For example: `food-drink`, `cafes-bakeries`, `santiago`, `praia`. The API validates parent/child relationships, stores the subcategory and municipality foreign keys, and derives the parent IDs and display names for responses. `address` is now optional street/neighborhood/landmark detail.
 

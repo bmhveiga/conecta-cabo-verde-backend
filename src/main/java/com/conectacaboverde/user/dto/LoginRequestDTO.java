@@ -5,11 +5,11 @@ import jakarta.validation.constraints.NotBlank;
 
 public class LoginRequestDTO {
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be valid")
+    @NotBlank(message = "O e-mail é obrigatório.")
+    @Email(message = "Introduza um e-mail válido.")
     private String email;
 
-    @NotBlank(message = "Password is required")
+    @NotBlank(message = "A palavra-passe é obrigatória.")
     private String password;
 
     public String getEmail() {
