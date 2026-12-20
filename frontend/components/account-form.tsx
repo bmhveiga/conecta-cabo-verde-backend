@@ -26,7 +26,7 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
         body: JSON.stringify({ email, password })
       });
       if (!login.ok) { setError("Could not sign in. Check your email and password."); return; }
-      router.push("/owner"); router.refresh();
+      router.push(email === "demo.admin@example.test" ? "/admin" : "/owner"); router.refresh();
     } catch { setError("The API is unavailable. Start the Java backend and try again."); }
     finally { setBusy(false); }
   }
