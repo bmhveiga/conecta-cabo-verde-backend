@@ -38,7 +38,15 @@ assert.match(ownerPage, /Street, neighborhood or landmark/);
 for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(ownerPage.includes(`name="${name}"`));
 const fields = { name: listingName, description: "Temporary test business", phone: "000", email, address: "Plateau", categoryId: "food-drink", subcategoryId: "cafes-bakeries", islandId: "santiago", municipalityId: "praia" };
 await request("/api/backend/businesses", { method: "POST", body: { ...fields, islandId: "sal" }, cookie: owner, status: 400 });
-const submitted = (await request("/api/backend/businesses", { method: "POST", body: fields, cookie: owner })).json();
+const profile = {
+  tagline: "Fresh coffee in Praia", services: "Coffee tasting\nFresh pastries", openingHours: "Monday–Friday: 09:00–17:00",
+  website: "https://example.com", whatsapp: "+238 900 00 00", instagram: "https://instagram.com/example"
+};
+await request("/api/backend/businesses", { method: "POST", body: { ...fields, website: "javascript:alert(1)" }, cookie: owner, status: 400 });
+await request("/api/backend/businesses", { method: "POST", body: { ...fields, whatsapp: "abc" }, cookie: owner, status: 400 });
+const submitted = (await request("/api/backend/businesses", { method: "POST", body: { ...fields, ...profile }, cookie: owner })).json();
+assert.equal(submitted.tagline, profile.tagline);
+assert.equal(submitted.whatsapp, "+2389000000");
 assert.equal(submitted.status, "PENDING");
 assert.equal(submitted.categoryName, "Food & Drink");
 assert.equal(submitted.municipalityName, "Praia");
@@ -69,9 +77,16 @@ assert.equal(publicPhoto.headers.get("content-type"), "image/jpeg");
 assert.ok((await publicPhoto.arrayBuffer()).byteLength > 0);
 assert.ok(businessPage.includes("Plateau, Praia, Santiago"));
 assert.ok(businessPage.includes("Cafés &amp; bakeries"));
+for (const value of ["Fresh coffee in Praia", "Coffee tasting", "Fresh pastries", "Opening hours", "https://wa.me/2389000000", "https://example.com/", "Instagram", "profile-identity"]) assert.ok(businessPage.includes(value), value);
 await request(path, { method: "PUT", cookie: owner, body: { ...fields, name: listingName + " edited", categoryId: "retail", subcategoryId: "groceries", islandId: "sal", municipalityId: "sal", address: null } });
 assert.ok((await request("/")).text.includes(listingName + " edited"));
-assert.ok((await request(`/businesses/${submitted.id}`)).text.includes("Groceries &amp; markets"));
+const editedPage = (await request(`/businesses/${submitted.id}`)).text;
+assert.ok(editedPage.includes("Groceries &amp; markets"));
+assert.ok(editedPage.includes("Fresh coffee in Praia"), "Old clients preserve optional profile fields");
+await request(path, { method:"PUT", cookie:owner, body:{...fields, tagline:"", services:"", openingHours:"", website:"", whatsapp:"", instagram:""} });
+const clearedPage = (await request(`/businesses/${submitted.id}`)).text;
+assert.ok(!clearedPage.includes("Coffee tasting"));
+assert.ok(!clearedPage.includes("Opening hours"));
 await request(path + "/reject", { method: "PUT", cookie: admin });
 assert.ok(!(await request("/")).text.includes(listingName));
 assert.equal((await fetch(base + photoPath)).status, 404);
@@ -84,4 +99,4 @@ const detail = (await request(`/api/backend/users/${account.id}`, { cookie: admi
 assert.equal(detail.email, email);
 assert.ok(!("password" in detail));
 await request(`/api/backend/users/${account.id}`, { method: "DELETE", cookie: admin });
-console.log("Connected demo passed: registration, both roles, owner CRUD, approve/reject, public visibility, user management, catalog, classification, locations and image uploads/visibility.");
+console.log("Connected demo passed: registration, both roles, owner CRUD, approve/reject, public visibility, user management, catalog, classification, locations, image uploads/visibility and Business Profile 2.0 fields.");

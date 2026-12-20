@@ -91,3 +91,11 @@ The existing business response adds an `images` array. Admin-only `GET /api/busi
 ### Local verification
 
 Run `./mvnw test` (or `mvnw.cmd test` on Windows) for Java tests, including upload formats, actual decoding, thumbnail sizing, permissions, visibility, gallery limit, ordering, replacement and deletion. Start the backend with `./mvnw spring-boot:run -Dspring-boot.run.profiles=demo`, then `cd frontend && npm ci && npm run dev`. In another terminal run `node frontend/scripts/smoke-flow.mjs` from the repository root to exercise the connected frontend and backend. Run `npm run build` inside `frontend` to verify the production frontend.
+
+## Business Profile 2.0
+
+Public profiles now present a responsive mini-website with a cover, logo or initials, business identity, section navigation, a photo gallery with keyboard-accessible viewing, contact actions, and related approved listings. Owners can populate optional tagline, products/services (one per line), opening hours (one per line), website, international WhatsApp number, and Facebook/Instagram/LinkedIn URLs under **Enhance your public profile**. Missing optional sections remain hidden. Hours are owner-entered text; the page does not infer current open/closed status. Location links search the stated address or municipality in Google Maps and do not assert a verified pin.
+
+The existing owner create/update API accepts these optional strings: `tagline`, `services`, `openingHours`, `website`, `whatsapp`, `facebook`, `instagram`, `linkedin`. The response includes them. Missing or null values leave the existing optional fields unchanged; an empty string clears them. External URLs must use HTTP(S), and WhatsApp must be an international number starting with +. The existing Hibernate additive schema update creates nullable columns on the businesses table; no old data is removed. Back up the database before upgrading. The media files and image records from the earlier release remain in place.
+
+The connected demo smoke test now verifies profile field persistence, URL and phone validation, public rendering, and compatibility with older update requests.

@@ -13,6 +13,38 @@ public class BusinessResponseDTO {
     private Long id;
     private String name;
     private String description;
+    private String tagline;
+    public String getTagline() { return tagline; }
+    public void setTagline(String value) { this.tagline = value; }
+
+    private String services;
+    public String getServices() { return services; }
+    public void setServices(String value) { this.services = value; }
+
+    private String openingHours;
+    public String getOpeningHours() { return openingHours; }
+    public void setOpeningHours(String value) { this.openingHours = value; }
+
+    private String website;
+    public String getWebsite() { return website; }
+    public void setWebsite(String value) { this.website = value; }
+
+    private String whatsapp;
+    public String getWhatsapp() { return whatsapp; }
+    public void setWhatsapp(String value) { this.whatsapp = value; }
+
+    private String facebook;
+    public String getFacebook() { return facebook; }
+    public void setFacebook(String value) { this.facebook = value; }
+
+    private String instagram;
+    public String getInstagram() { return instagram; }
+    public void setInstagram(String value) { this.instagram = value; }
+
+    private String linkedin;
+    public String getLinkedin() { return linkedin; }
+    public void setLinkedin(String value) { this.linkedin = value; }
+
     private String phone;
     private String email;
     private String address;

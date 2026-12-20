@@ -104,6 +104,14 @@ public class BusinessService {
                 request.getIslandId(), request.getMunicipalityId());
         business.setName(request.getName());
         business.setDescription(request.getDescription());
+        if (request.getTagline() != null) business.setTagline(optional(request.getTagline()));
+        if (request.getServices() != null) business.setServices(optional(request.getServices()));
+        if (request.getOpeningHours() != null) business.setOpeningHours(optional(request.getOpeningHours()));
+        if (request.getWebsite() != null) business.setWebsite(webLink(request.getWebsite()));
+        if (request.getWhatsapp() != null) business.setWhatsapp(whatsappNumber(request.getWhatsapp()));
+        if (request.getFacebook() != null) business.setFacebook(webLink(request.getFacebook()));
+        if (request.getInstagram() != null) business.setInstagram(webLink(request.getInstagram()));
+        if (request.getLinkedin() != null) business.setLinkedin(webLink(request.getLinkedin()));
         business.setPhone(request.getPhone());
         business.setEmail(request.getEmail());
         business.setAddress(request.getAddress());
@@ -111,11 +119,51 @@ public class BusinessService {
         business.setMunicipality(classification.municipality());
     }
 
+    // Missing optional fields preserve profiles updated by older clients; an empty string clears them.
+    private static String optional(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
+    }
+
+    private static String webLink(String value) {
+        String cleaned = optional(value);
+        if (cleaned == null) return null;
+        try {
+            var uri = java.net.URI.create(cleaned);
+            if (uri.getHost() != null && uri.getUserInfo() == null &&
+                    ("https".equalsIgnoreCase(uri.getScheme()) || "http".equalsIgnoreCase(uri.getScheme()))) {
+                return cleaned;
+            }
+        } catch (IllegalArgumentException ignored) { }
+        throw new org.springframework.web.server.ResponseStatusException(
+                org.springframework.http.HttpStatus.BAD_REQUEST, "Website and social links must be full HTTP or HTTPS URLs.");
+    }
+
+    private static String whatsappNumber(String value) {
+        String cleaned = optional(value);
+        if (cleaned == null) return null;
+        if (!cleaned.matches("\\+[1-9][0-9 .()-]{6,25}"))
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Use an international WhatsApp number starting with +.");
+        String digits = cleaned.replaceAll("[^0-9]", "");
+        if (digits.length() < 7 || digits.length() > 15)
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "WhatsApp number must contain 7–15 digits.");
+        return "+" + digits;
+    }
+
     private BusinessResponseDTO toResponse(Business business) {
         BusinessResponseDTO response = new BusinessResponseDTO();
         response.setId(business.getId());
         response.setName(business.getName());
         response.setDescription(business.getDescription());
+        response.setTagline(business.getTagline());
+        response.setServices(business.getServices());
+        response.setOpeningHours(business.getOpeningHours());
+        response.setWebsite(business.getWebsite());
+        response.setWhatsapp(business.getWhatsapp());
+        response.setFacebook(business.getFacebook());
+        response.setInstagram(business.getInstagram());
+        response.setLinkedin(business.getLinkedin());
         response.setPhone(business.getPhone());
         response.setEmail(business.getEmail());
         response.setAddress(business.getAddress());

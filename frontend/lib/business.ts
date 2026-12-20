@@ -6,6 +6,14 @@ export type Business = {
   images?: BusinessImage[];
   name: string;
   description: string | null;
+  tagline?: string | null;
+  services?: string | null;
+  openingHours?: string | null;
+  website?: string | null;
+  whatsapp?: string | null;
+  facebook?: string | null;
+  instagram?: string | null;
+  linkedin?: string | null;
   phone: string;
   email: string | null;
   address: string | null;
