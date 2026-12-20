@@ -8,6 +8,9 @@ import com.conectacaboverde.user.dto.LoginResponseDTO;
 import com.conectacaboverde.user.dto.UserRequestDTO;
 import com.conectacaboverde.user.dto.UserResponseDTO;
 import com.conectacaboverde.user.entity.User;
+import com.conectacaboverde.user.entity.Role;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.server.ResponseStatusException;
 import com.conectacaboverde.user.repository.UserRepository;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -32,6 +35,10 @@ public class UserService {
     }
 
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
+        if (requestDTO.getRole() != Role.BUSINESS_OWNER) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Public registration is for business owners only");
+        }
+
 
         Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
 
