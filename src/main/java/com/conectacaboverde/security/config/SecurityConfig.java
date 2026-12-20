@@ -20,6 +20,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/businesses").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/businesses/pending").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/businesses/*/approve").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/businesses/*/reject").hasRole("ADMIN")
                         .anyRequest().authenticated()
