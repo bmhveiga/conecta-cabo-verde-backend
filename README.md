@@ -114,20 +114,19 @@ The homepage prioritizes twelve service and producer shortcuts (home baking and 
 
 ### Platform navigation and future module previews
 
-Conecta has one shared navigation and account area, with the existing directory (Negócios e serviços) and three independent preview routes: `/experiencias`, `/escola-digital`, and `/mercado`. Each preview has six fictional listings, AI-generated illustrative photography, sample prices in CVE, and local search/category filters (plus island filters where relevant). No bookings, course delivery, payments, marketplace listings or backend tables are implemented. Community remains a future module.
+Conecta has one shared module navigation, a contextual secondary navigation and one account area. The working directory is available at `/negocios` as well as the homepage. Independent previews include `/experiencias`, `/escola-digital`, `/mercado`, `/comunidade` and `/eventos`. The community preview has fictional discussions and theme/location filters; events has nine fictional listings with illustrative AI-generated photography, dates, prices, category, island and municipality filters. No posting, bookings, payments, courses, real events or backend tables are implemented by these previews.
 
-The local demo shows all three previews by default; outside demo mode they are hidden by default. To override the preview allowlist, create/edit `frontend/.env.local` and set one of the following:
+The local demo shows all five previews by default; outside demo mode they are hidden by default. To override the server-side preview allowlist, create/edit `frontend/.env.local`:
 
 ```dotenv
-# Show all three previews explicitly:
-CONECTA_PREVIEW_MODULES=experiencias,escola-digital,mercado
-# Or only one preview:
-# CONECTA_PREVIEW_MODULES=experiencias
+CONECTA_PREVIEW_MODULES=experiencias,escola-digital,mercado,comunidade,eventos
+# Or only selected previews:
+# CONECTA_PREVIEW_MODULES=comunidade,eventos
 # Or hide all previews:
 # CONECTA_PREVIEW_MODULES=none
 ```
 
-Restart the frontend after a configuration change. Hidden preview links are removed from the shared navigation and homepage, and hidden routes return not found. Visible preview routes are marked noindex; this is not an authentication or security boundary, and the bundled fictional public images are not private. Each actual module can later be implemented and released independently, reusing the existing identity and authentication. No database migration is required for these previews.
+Restart the frontend after a configuration change. Hidden previews are removed from navigation, direct routes return 404, and the homepage vision retains non-clickable planned cards. Visible previews are marked noindex; this is not an authentication or security boundary. Bundled fictional public images are not private. The module registry in `frontend/lib/modules.ts` centralizes navigation, visibility, status and contextual links; each actual module can be implemented and released independently. No database migration is required.
 
 Run `node --experimental-strip-types --test scripts/modules.test.mjs` from `frontend` for preview visibility and filtering tests (Node.js 22+).
 

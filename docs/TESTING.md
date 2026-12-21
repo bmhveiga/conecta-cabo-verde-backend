@@ -13,12 +13,12 @@ node --experimental-strip-types --test scripts/*.test.mjs
 npm run build
 node scripts/design-routes.mjs # after a normal non-demo build
 ```
-Test catalog/filters, profile utilities, preview and design visibility. Type errors and build errors must be resolved. Do not commit generated next-env changes. No additional runtime dependencies added for design.
+Test catalog/filters, profile utilities, module registry, role-aware links, community/event filters, preview and design visibility. Type errors and build errors must be resolved. Do not commit generated next-env changes. No additional runtime dependencies added for design.
 
 ## Connected regression
 Run API in demo profile and Next dev in demo mode (see DEPLOYMENT). From repository root `node frontend/scripts/smoke-flow.mjs` creates isolated test users/listings, verifies approval, visibility, authentication, media, profile rendering, preview images/routes and design reference. This is a mutating test only for test/demo environments. CI starts its own isolated DB.
 
 ## Design catalogue / responsive verification
-Verify /design loads in development/demo with no public nav link; production default or explicit false returns 404; explicit true enables preview. Check noindex. Verify search and category changes, empty state, clear, pagination, form validation, checkbox/switch, dialog open/close/Escape/focus restoration and confirmation (no real mutation). Check card photos load, no page overflow at 390/768/1259/1888, compact hero and 5–6 desktop discovery cards. Check keyboard focus, accessible labels, disabled states, reduced motion; manual/automated screen-reader and complete accessibility audit still needed.
+Verify /design loads in development/demo with no public nav link; production default or explicit false returns 404; explicit true enables preview. Check noindex. Test all five preview routes with none and a selective allowlist; confirm the homepage roadmap stays visible with disabled links. Verify community search and thread expansion and event island-dependent municipality filtering. Verify search and category changes, empty state, clear, pagination, form validation, checkbox/switch, dialog open/close/Escape/focus restoration and confirmation (no real mutation). Check card photos load, no page overflow at 390/768/1259/1888, compact hero and 5–6 desktop discovery cards. Check keyboard focus, accessible labels, disabled states, reduced motion; manual/automated screen-reader and complete accessibility audit still needed.
 
 For feature visibility, test both default demo/all and allowlist/none, including direct URL 404. Test existing login, owner create/edit, administrator approve/reject and user management, public profiles and media. Review git diff and status; CI workflows must pass before merging/release. Report actual checks, skipped checks, dependency/network limitations, and failures; do not imply CI or browser tests passed if not run.

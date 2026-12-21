@@ -15,9 +15,9 @@ export function ModulePreviewList({ listings, title, searchPlaceholder, location
   const locations = [...new Set(listings.map(item => item.location))];
   const filtered = useMemo(() => filterPreviewListings(listings, query, category, location), [listings, query, category, location]);
 
-  return <section className="module-preview-list" aria-labelledby="preview-list-heading">
+  return <section className="module-preview-list" id="listagens" aria-labelledby="preview-list-heading">
     <SectionHeading className="module-list-heading" id="preview-list-heading" title={title} aside="Exemplos ilustrativos"/>
-    <FilterPanel className="module-preview-filters">
+    <FilterPanel className="module-preview-filters" id="filtros">
       <Field className="module-preview-search" label="Pesquisar"><SearchInput value={query} onChange={e => setQuery(e.target.value)} placeholder={searchPlaceholder}/></Field>
       <Field label="Categoria"><Select value={category} onChange={e => setCategory(e.target.value)}><option value="">Todas as categorias</option>{categories.map(value => <option key={value} value={value}>{value}</option>)}</Select></Field>
       {locationLabel && <Field label={locationLabel}><Select value={location} onChange={e => setLocation(e.target.value)}><option value="">Todas as ilhas</option>{locations.map(value => <option key={value} value={value}>{value}</option>)}</Select></Field>}

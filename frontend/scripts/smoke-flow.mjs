@@ -37,7 +37,9 @@ for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produ
 for (const [route, title, examples] of [
   ["experiencias", "Experiências", ["capoeira", "cachupa", "pesca", "fogo", "pintura", "musica"]],
   ["escola-digital", "Escola Digital", ["negocio", "fotografia", "informatica", "ingles", "costura", "culinaria"]],
-  ["mercado", "Mercado", ["bicicleta", "mesa", "telemovel", "maquina", "portatil", "guitarra"]]
+  ["mercado", "Mercado", ["bicicleta", "mesa", "telemovel", "maquina", "portatil", "guitarra"]],
+  ["comunidade", "Comunidade", []],
+  ["eventos", "Eventos", ["morna","festival","tecnologia","costura","futebol","praia","arte","networking","gastronomia"]]
 ]) {
   const preview = (await request("/" + route)).text;
   assert.ok(preview.includes(title) && preview.includes("Em desenvolvimento"), route);
@@ -52,6 +54,11 @@ for (const [route, title, examples] of [
     assert.ok((await photo.arrayBuffer()).byteLength > 0);
   }
 }
+const businessDirectory = (await request("/negocios")).text;
+assert.ok(businessDirectory.includes('id="directory"'));
+assert.ok(businessDirectory.includes('id="categories"'));
+assert.ok(businessDirectory.includes('id="islands"'));
+assert.ok(businessDirectory.includes('aria-current="page"'));
 const design = (await request("/design")).text;
 assert.match(design, /Sistema de design Conecta/);
 assert.match(design, /noindex, nofollow/);

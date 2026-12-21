@@ -4,8 +4,8 @@ Adjust priorities as product learning and capacity change. Each module must have
 
 | Order | Phase | Dependency / scope |
 |---|---|---|
-| 1 | Engineering foundations + design system | Current phase; document architecture, tokens and reusable UI |
-| 2 | Comunidade and Eventos previews | Shared navigation/visibility; leave community purpose open |
+| 1 | Engineering foundations + design system | Implemented; document architecture, tokens and reusable UI |
+| 2 | Comunidade and Eventos previews | Implemented in Development 03; central registry and previews; leave community purpose open |
 | 3 | Mercado → Classificados | Preview first; simple quick ads for products, jobs, housing, services, requests and donations |
 | 4 | Diáspora geography | Add countries/cities without misclassifying as an island; safe migration and backward compatibility |
 | 5 | Interactive map | Geographical data, municipality filters, independent enabled module layers, privacy for exact locations |

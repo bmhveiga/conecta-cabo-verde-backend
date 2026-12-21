@@ -1,11 +1,11 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { resolvePreviewModules, filterPreviewListings } from "../lib/modules.ts";
+import { resolvePreviewModules, filterPreviewListings, visibleNavigation, activeModule, secondaryNavigation, platformModules, roadmapModules } from "../lib/modules.ts";
 import { modulePreviews } from "../lib/module-previews.ts";
 
 const ids = (setting, demo) => resolvePreviewModules(setting, demo).map(module => module.id);
 test("preview defaults enable all modules in demo only", () => {
-  assert.deepEqual(ids(undefined, true), ["experiencias", "escola-digital", "mercado"]);
+  assert.deepEqual(ids(undefined, true), ["experiencias", "escola-digital", "mercado", "comunidade", "eventos"]);
   assert.deepEqual(ids(undefined, false), []);
 });
 test("explicit allowlist works independently of demo, ignores unknown IDs and duplicates", () => {
@@ -21,4 +21,25 @@ test("module lists support independent, accent-insensitive search and filter com
   assert.deepEqual(filterPreviewListings(items, "cachupa", "", "Fogo"), []);
   assert.deepEqual(filterPreviewListings(modulePreviews["escola-digital"].listings, "informatica", "", "").map(item => item.id), ["informatica"]);
   assert.equal(filterPreviewListings(modulePreviews.mercado.listings, "", "Eletrónica", "").length, 2);
+});
+
+import { filterCommunity, filterEvents } from "../lib/discovery-previews.ts";
+test("navigation uses explicit route boundaries and role-aware actions", () => {
+  assert.deepEqual(visibleNavigation([]).map(m=>m.id),["inicio","negocios"]);
+  assert.equal(activeModule("/businesses/10"),"negocios");
+  assert.equal(activeModule("/owner"),"negocios");
+  assert.equal(activeModule("/admin/users"),"negocios");
+  assert.equal(activeModule("/comunidade"),"comunidade");
+  assert.equal(activeModule("/eventos/test"),"eventos");
+  assert.equal(activeModule("/eventos-other"),undefined);
+  assert.equal(roadmapModules.length,6);
+  for(const [role,path] of [[null,"/register"],["ADMIN","/admin"],["BUSINESS_OWNER","/owner"]]) assert.equal(secondaryNavigation(platformModules[1],role).at(-1).href,path);
+});
+test("new previews support accent-insensitive and combined filters", () => {
+  assert.equal(filterCommunity("diaspora","","Diáspora").length,1);
+  assert.equal(filterCommunity("","","").length,8);
+  assert.equal(filterEvents("tecnologia","","Santiago","Praia","paid").length,1);
+  assert.equal(filterEvents("","","Santiago","Santa Catarina","free").length,1);
+  assert.equal(filterEvents("","","Sal","Praia","").length,0);
+  assert.equal(filterEvents("","","","","").length,9);
 });

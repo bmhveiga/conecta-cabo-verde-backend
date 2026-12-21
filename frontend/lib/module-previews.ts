@@ -1,4 +1,4 @@
-import type { PreviewListing, PreviewModuleId } from "./modules";
+import type { PreviewListing, ListingPreviewId } from "./modules";
 
 type PreviewPageData = {
   title: string;
@@ -13,7 +13,7 @@ type PreviewPageData = {
   listings: PreviewListing[];
 };
 
-export const modulePreviews: Record<PreviewModuleId, PreviewPageData> = {
+export const modulePreviews: Record<ListingPreviewId, PreviewPageData> = {
   experiencias: {
     title: "Experiências",
     headline: "Viva Cabo Verde com quem o conhece.",

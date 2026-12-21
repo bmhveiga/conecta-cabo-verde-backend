@@ -1,43 +1,69 @@
-/** Preview visibility is deliberately independent of the implementation/release of a module. */
-export const previewModules = [
-  { id: "experiencias", label: "Experiências", href: "/experiencias", summary: "Partilhe atividades, cultura e momentos únicos com pessoas locais." },
-  { id: "escola-digital", label: "Escola Digital", href: "/escola-digital", summary: "Aprenda e ensine através de cursos criados por pessoas de Cabo Verde." },
-  { id: "mercado", label: "Mercado", href: "/mercado", summary: "Compre e venda artigos novos, usados e artesanais na sua comunidade." },
-] as const;
+/** Central registry. Availability is server-configured, not an authorization boundary. */
+export type ModuleLink = { label: string; hash?: string };
+type ModuleDefinition = { id: string; label: string; href: string | null; summary: string; icon: string; status: "functional" | "preview" | "planned"; roadmapLabel?: string; roadmapOrder?: number; secondary: readonly ModuleLink[] };
+export const platformModules = [
+  { id:"inicio", label:"Início", href:"/", summary:"Descubra Cabo Verde.", icon:"home", status:"functional", secondary:[] },
+  { id:"negocios", label:"Negócios e serviços", href:"/negocios", summary:"Encontre profissionais e negócios locais.", icon:"briefcase", status:"functional",
+    secondary:[{label:"Explorar negócios",hash:"directory"},{label:"Categorias",hash:"categories"},{label:"Ilhas e municípios",hash:"islands"}] },
+  { id:"experiencias", label:"Experiências", href:"/experiencias", summary:"Descubra atividades, cultura e lugares inesquecíveis.", icon:"compass", status:"preview", roadmapOrder:3,
+    secondary:[{label:"Explorar experiências",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
+  { id:"escola-digital", label:"Escola Digital", href:"/escola-digital", summary:"Aprenda novas competências e partilhe conhecimentos através de cursos online.", icon:"graduation-cap", status:"preview", roadmapOrder:4,
+    secondary:[{label:"Explorar cursos",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
+  { id:"mercado", label:"Mercado", href:"/mercado", roadmapLabel:"Mercado online", summary:"Compre, venda e ofereça serviços na sua comunidade.", icon:"tag", status:"preview", roadmapOrder:1,
+    secondary:[{label:"Explorar anúncios",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
+  { id:"comunidade", label:"Comunidade", href:"/comunidade", summary:"Participe em conversas, partilhe ideias e ligue-se às ilhas e à diáspora.", icon:"users", status:"preview", roadmapOrder:2,
+    secondary:[{label:"Explorar conversas",hash:"discussoes"},{label:"Temas e localidades",hash:"filtros"},{label:"Ideias para a comunidade",hash:"ideias"}] },
+  { id:"eventos", label:"Eventos", href:"/eventos", roadmapLabel:"Eventos e oportunidades", summary:"Encontre eventos, emprego e novas oportunidades.", icon:"calendar", status:"preview", roadmapOrder:5,
+    secondary:[{label:"Explorar eventos",hash:"listagens"},{label:"Filtrar eventos",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
+  { id:"aplicacoes", label:"Aplicações móveis", href:null, summary:"Leve o Conecta consigo, onde quer que esteja.", icon:"smartphone", status:"planned", roadmapOrder:6, secondary:[] },
+] as const satisfies readonly ModuleDefinition[];
 
-export type PreviewModuleId = typeof previewModules[number]["id"];
-export type PreviewModule = typeof previewModules[number];
+export type PlatformModule = typeof platformModules[number];
+export type ModuleId = PlatformModule["id"];
+export type PreviewModule = Extract<PlatformModule,{status:"preview"}>;
+export type PreviewModuleId = PreviewModule["id"];
+export type ListingPreviewId = Extract<PreviewModuleId,"experiencias"|"escola-digital"|"mercado">;
+export type NavigationRole = "ADMIN" | "BUSINESS_OWNER" | null;
+export const previewModules = platformModules.filter((m):m is PreviewModule=>m.status==="preview");
+export const roadmapModules = platformModules.filter(m=>"roadmapOrder" in m).sort((a,b)=>a.roadmapOrder-b.roadmapOrder);
 
-/** Missing setting: all in demo, none outside demo. Explicit lists (including "none") override the default. */
+/** Unset means all previews in demo, none outside it. Unknown IDs never enable a route. */
 export function resolvePreviewModules(setting: string | undefined, demo: boolean): PreviewModule[] {
   if (setting === undefined) return demo ? [...previewModules] : [];
   const requested = new Set(setting.split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
   return previewModules.filter(module => requested.has(module.id));
 }
-
-// Server components call this; never expose a live-module setting for unfinished functionality.
 export function getVisiblePreviewModules(): PreviewModule[] {
   return resolvePreviewModules(process.env.CONECTA_PREVIEW_MODULES, process.env.NEXT_PUBLIC_DEMO_MODE === "true");
 }
-
 export function isPreviewVisible(id: PreviewModuleId): boolean {
   return getVisiblePreviewModules().some(module => module.id === id);
 }
+export function visibleNavigation(previews: readonly PreviewModule[]): PlatformModule[] {
+  return platformModules.filter(module => module.status==="functional" || (module.status==="preview" && previews.some(p=>p.id===module.id)));
+}
+export function activeModule(pathname: string): ModuleId | undefined {
+  const path = pathname.split(/[?#]/)[0].replace(/\/+$/, "") || "/";
+  if(path === "/") return "inicio";
+  if(["/businesses","/owner","/admin"].some(prefix=>path===prefix || path.startsWith(prefix+"/"))) return "negocios";
+  return platformModules.find(m=>m.href && m.href!=="/" && (path===m.href || path.startsWith(m.href+"/")))?.id;
+}
+export function secondaryNavigation(module: PlatformModule, role: NavigationRole) {
+  const items: {label:string;href:string}[] = module.href ? module.secondary.map(link=>({label:link.label,href:module.href+"#"+link.hash})) : [];
+  if(module.id==="negocios") items.push(role==="ADMIN"?{label:"Analisar negócios",href:"/admin"}:role==="BUSINESS_OWNER"?{label:"Os meus negócios",href:"/owner"}:{label:"Registar negócio",href:"/register"});
+  return items;
+}
+export function accountDestination(role: NavigationRole) {
+  return role==="ADMIN"?"/admin":role==="BUSINESS_OWNER"?"/owner":"/register";
+}
 
 export type PreviewListing = {
-  id: string;
-  title: string;
-  category: string;
-  location: string;
-  detail: string;
-  description: string;
-  price: string;
-  image: string;
+  id: string; title: string; category: string; location: string; detail: string;
+  description: string; price: string; image: string;
 };
-
+export function normalizePreviewSearch(value: string) {return value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();}
 export function filterPreviewListings(items: readonly PreviewListing[], query: string, category: string, location: string) {
-  const normalize = (value: string) => value.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().trim();
-  const term = normalize(query);
+  const term = normalizePreviewSearch(query);
   return items.filter(item => (!category || item.category === category) && (!location || item.location === location) &&
-    (!term || normalize([item.title, item.category, item.location, item.detail, item.description].join(" ")).includes(term)));
+    (!term || normalizePreviewSearch([item.title, item.category, item.location, item.detail, item.description].join(" ")).includes(term)));
 }

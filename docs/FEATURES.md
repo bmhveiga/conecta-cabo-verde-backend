@@ -11,13 +11,13 @@ Statuses: **Implemented** = working feature in local demo/code; **Partial** = li
 | Business Profile 2.0 | Implemented | Services, contacts, gallery, hours, social links, external location link |
 | Homepage / Portuguese / compact layouts | Implemented | Existing UI preserved |
 | Demo examples and media | Implemented | Demo-only fictional records, persistent isolated local H2 |
-| Shared navigation & configurable visibility | Implemented | Direct hidden preview routes return 404 |
+| Shared navigation & configurable visibility | Implemented | Central registry, dedicated directory and contextual nav; hidden preview routes return 404 |
 | Engineering docs & design system | Implemented | Canonical tokens, shared primitives, internal interactive reference; incremental integration |
 | Experiences | Preview only | No hosts, availability, booking or payment |
 | Escola Digital | Preview only | No course purchase, enrollment, video or progress |
 | Mercado | Preview only | No ad publication/contact/transactions; Classificados planned |
-| Community / forum | Decision | Purpose undecided; placeholder not yet created |
-| Events | Planned | Placeholder not yet created |
+| Community / forum | Preview only | Fictional conversations, themes and locations; live purpose remains undecided |
+| Events | Preview only | Fictional agenda with category, island, municipality and price filters |
 | Diaspora location data | Planned | Countries/cities alongside island discovery |
 | Interactive map | Planned | Existing profiles only link externally |
 | Unified dashboard/identity | Partial | Owner/admin accounts; no multi-module personal activity |

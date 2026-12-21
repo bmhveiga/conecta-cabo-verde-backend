@@ -11,8 +11,8 @@ Conecta Cabo Verde is a regional digital ecosystem for residents of Cabo Verde a
 | Experiências | Cultural, recreational and educational activities; local hosts, dates, reservations | Fictional UI preview |
 | Escola Digital | Course marketplace, acquired-course library, video lessons, progress and instructor studio | Fictional UI preview |
 | Classificados | Quick temporary ads: products, used items, jobs, services, real estate, vehicles, donations, requests | Current Mercado preview; classified redesign planned |
-| Comunidade | Discussions and local interaction, exact product purpose still open | Product exploration |
-| Eventos | Publish/discover events in islands and diaspora | Planned |
+| Comunidade | Discussions and local interaction, exact product purpose still open | Fictional discussion preview; purpose still open |
+| Eventos | Publish/discover events in islands and diaspora | Fictional agenda preview |
 | Mapa Interativo | Geographic discovery across enabled modules, municipality filters and independent toggles | Planned |
 | Diáspora | Countries/cities abroad alongside island discovery; not literally an island in data | Planned |
 | Android/iOS | Reuse platform API and accounts | Long-term |

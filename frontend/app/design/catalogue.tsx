@@ -3,9 +3,9 @@
 import { useState, type ReactNode } from "react";
 import { BusinessCard } from "@/components/business-card";
 import { ModuleListingCard } from "@/components/module-listing-card";
-import { ModuleNavigation } from "@/components/module-navigation";
+import { ModuleNavigation, ModuleSecondaryLinks } from "@/components/module-navigation";
 import { modulePreviews } from "@/lib/module-previews";
-import { filterPreviewListings, type PreviewModule } from "@/lib/modules";
+import { filterPreviewListings, platformModules, type PreviewModule } from "@/lib/modules";
 import type { Business } from "@/lib/business";
 import { Badge, Button, Card, Check, Field, FilterPanel, Input, ListingGrid, MediaImage, Placeholder, ProfileHeader, SearchInput, SectionHeading, Select, State, Textarea } from "@/components/ui/primitives";
 import { Dialog, Pagination } from "@/components/ui/interactive";
@@ -81,7 +81,7 @@ export function DesignCatalogue({ modules }: {modules: PreviewModule[]}) {
           </form></Card>
         </Section>
         <Section id="navegacao" title="Navegação">
-          <Card><ModuleNavigation modules={modules}/><p className="design-note">A navegação real utiliza a configuração dos módulos disponíveis.</p></Card>
+          <Card><ModuleNavigation modules={modules}/><ModuleSecondaryLinks module={platformModules[1]} role={null}/><p className="design-note">A navegação real utiliza a configuração dos módulos disponíveis.</p></Card>
         </Section>
         <Section id="listagens" title="Pesquisa, filtros e cartões">
           <FilterPanel>

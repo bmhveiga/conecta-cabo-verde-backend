@@ -8,8 +8,8 @@ import { CatalogFields } from "./catalog-fields";
 import { SearchInput, Select, Button, State, ListingGrid } from "./ui/primitives";
 import { BusinessCard } from "./business-card";
 
-export function BusinessSearch({ businesses, catalog, error = false, listHref }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string;
+export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean;
 }) {
   const [heroQuery, setHeroQuery] = useState("");
   const [heroIsland, setHeroIsland] = useState("");
@@ -35,7 +35,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
   }
 
   return <div className="discovery-home">
-      <section className="home-hero" aria-labelledby="home-heading">
+      {directoryOnly ? <section className="directory-module-hero"><div className="home-width"><p className="home-kicker">Negócios e serviços</p><h1>Encontre o talento das nossas ilhas.</h1><p>Descubra profissionais, artesãos e pequenos negócios em Cabo Verde.</p></div></section> : <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-hero-content">
           <p className="home-kicker"><span className="home-sun" aria-hidden="true" /> Cabo Verde · Um país conectado</p>
           <h1 id="home-heading">Descubra. Conecte-se.<br /><em>Faça parte.</em></h1>
@@ -54,7 +54,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
           <img src="/images/cabo-verde-hero.webp" alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
           <div className="home-image-caption"><span>Morabeza.</span><p>Um espírito de acolhimento e união.</p><small>Imagem ilustrativa</small></div>
         </div>
-      </section>
+      </section>}
     <div className="home-width">
       <div className="home-impact">
         <p><strong>Cabo Verde, juntos.</strong><span>Para as ilhas e a diáspora.</span></p>
@@ -64,7 +64,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
           <div><strong>{catalog.categories.length}</strong><span>Categorias de negócios</span></div>
         </div>}
       </div>
-      {!error && services.length > 0 && <section className="home-section home-categories" aria-labelledby="category-heading">
+      {(!error && services.length > 0) ? <section className="home-section home-categories" id="categories" aria-labelledby="category-heading">
         <div className="home-section-heading"><div><p className="home-overline">Talento local</p><h2 id="category-heading">Encontre profissionais e produtores</h2></div><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
         <div className="home-category-grid">{services.map((service, i) => {
           const total = count("subcategoryId", service.subcategoryId);
@@ -74,7 +74,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
             <span className="home-category-top"><span className="home-category-count">{total} {total === 1 ? "registo" : "registos"}</span><span aria-hidden="true">↗</span></span>
           </button>;
         })}</div>
-      </section>}
+      </section> : <div id="categories"/>}
       <section id="directory" className="home-section home-directory directory" aria-labelledby="directory-heading">
         <div className="home-section-heading"><div><p className="home-overline">Diretório de negócios locais</p><h2 id="directory-heading" tabIndex={-1}>Explore negócios e serviços locais</h2></div><p className="home-section-copy">Conheça artesãos, profissionais independentes e pequenos negócios de todas as ilhas.</p></div>
         {error ? <State kind="error" className="error-state">O diretório está temporariamente indisponível. Tente novamente mais tarde.</State> : <>

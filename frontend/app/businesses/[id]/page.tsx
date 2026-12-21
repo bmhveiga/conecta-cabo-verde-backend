@@ -42,7 +42,7 @@ export default async function BusinessPage({ params }: Props) {
   const phone = business.phone?.replace(/[^0-9+]/g, "");
   const map = hasLocation ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location + ", Cabo Verde")}` : undefined;
   return <article className="business-profile">
-    <div className="container profile-breadcrumb"><Link href="/#directory">← Explorar negócios</Link><span aria-hidden="true">/</span><span>{business.categoryName || "Negócio local"}</span></div>
+    <div className="container profile-breadcrumb"><Link href="/negocios#directory">← Explorar negócios</Link><span aria-hidden="true">/</span><span>{business.categoryName || "Negócio local"}</span></div>
     <div className="container profile-top">
       <BusinessPhotos name={business.name} images={images} variant="cover" />
       <div className="profile-identity">
@@ -84,6 +84,6 @@ export default async function BusinessPage({ params }: Props) {
         </section>
       </aside>
     </div>
-    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</ListingGrid></section>}
+    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/negocios#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</ListingGrid></section>}
   </article>;
 }
