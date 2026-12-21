@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { businessCategory, businessLocation, type Business } from "@/lib/business";
+import { businessCategory, businessLocation, businessStatusLabel, type Business } from "@/lib/business";
 import { ImageManager } from "./image-manager";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 
@@ -36,30 +36,30 @@ export function AdminDashboard() {
     setBusy(id); setError(""); setNotice("");
     try {
       await api<Business>(`/api/backend/businesses/${id}/${action}`, "PUT");
-      setNotice(action === "approve" ? "Business approved. It now appears in the public directory." : "Business rejected.");
+      setNotice(action === "approve" ? "Negócio aprovado. Já está visível no diretório público." : "Negócio rejeitado.");
       await reload(); router.refresh();
     } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(null); }
   }
   return <div className="container dashboard-page">
-    <p className="eyebrow">ADMINISTRATION</p><h1>Review submissions</h1>
-    <p className="muted">Approved businesses appear in the public directory.</p>
+    <p className="eyebrow">ADMINISTRAÇÃO</p><h1>Analisar negócios</h1>
+    <p className="muted">Os negócios aprovados aparecem no diretório público.</p>
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-notice" role="status">{notice}</p>}
-    {loading ? <p className="muted">Loading submissions…</p> : pending.length ? pending.map(b => <article className="review-card" key={b.id}>
-      <h2>{b.name}</h2><p className="muted">{businessCategory(b) || "Category not selected"}</p><p>{b.description}</p><p className="muted">{businessLocation(b)} · {b.phone}{b.email && ` · ${b.email}`}</p>
-      <div className="review-actions"><button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(b)}>Images</button><button className="button" disabled={busy !== null || mediaBusy} onClick={() => decide(b.id, "approve")}>Approve</button>
-      <button className="secondary-button" disabled={busy !== null || mediaBusy} onClick={() => decide(b.id, "reject")}>Reject</button></div>
-    </article>) : !error && <p className="muted">No submissions waiting for review.</p>}
+    {loading ? <p className="muted">A carregar negócios…</p> : pending.length ? pending.map(b => <article className="review-card" key={b.id}>
+      <h2>{b.name}</h2><p className="muted">{businessCategory(b) || "Categoria não selecionada"}</p><p>{b.description}</p><p className="muted">{businessLocation(b)} · {b.phone}{b.email && ` · ${b.email}`}</p>
+      <div className="review-actions"><button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(b)}>Imagens</button><button className="button" disabled={busy !== null || mediaBusy} onClick={() => decide(b.id, "approve")}>Aprovar</button>
+      <button className="secondary-button" disabled={busy !== null || mediaBusy} onClick={() => decide(b.id, "reject")}>Rejeitar</button></div>
+    </article>) : !error && <p className="muted">Não há negócios a aguardar análise.</p>}
     {!loading && <section>
-      <h2>Manage images for existing listings</h2>
+      <h2>Gerir imagens dos negócios existentes</h2>
       {all.filter(b => b.status !== "PENDING").map(b => <article className="listing-row" key={b.id}>
-        <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><span className="status">{b.status}</span></div>
-        <button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(b)}>Images</button>
+        <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><span className="status">{businessStatusLabel(b.status)}</span></div>
+        <button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(b)}>Imagens</button>
       </article>)}
     </section>}
     {mediaBusiness && <div ref={mediaPanel} className="form-panel media-panel">
-      <div className="dashboard-title"><h2>{mediaBusiness.name}</h2><button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(undefined)}>Done</button></div>
+      <div className="dashboard-title"><h2>{mediaBusiness.name}</h2><button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(undefined)}>Concluir</button></div>
       <ImageManager key={mediaBusiness.id} businessId={mediaBusiness.id} initialImages={mediaBusiness.images}
         onBusy={setMediaBusy} onChanged={() => { void reload(); router.refresh(); }} />
     </div>}

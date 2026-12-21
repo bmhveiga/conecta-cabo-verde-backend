@@ -38,31 +38,31 @@ export function BusinessForm({ business, catalog, busy, onSave, onCancel }: {
     }
   }
   return <section className="form-panel">
-    <h2>{business ? "Edit business" : "Submit a business"}</h2>
+    <h2>{business ? "Editar negócio" : "Submeter negócio"}</h2>
     <form onSubmit={submit}>
-      <label>Business name<input name="name" defaultValue={business?.name} required maxLength={255} /></label>
-      <label>Description<textarea name="description" defaultValue={business?.description ?? ""} rows={4} maxLength={1000} /></label>
+      <label>Nome do negócio<input name="name" defaultValue={business?.name} required maxLength={255} /></label>
+      <label>Descrição<textarea name="description" defaultValue={business?.description ?? ""} rows={4} maxLength={1000} /></label>
       <CatalogFields catalog={catalog} values={classification} onChange={setClassification} required disabled={busy} />
-      <label>Street, neighborhood or landmark (optional)
-        <input name="address" defaultValue={business?.address ?? ""} maxLength={255} placeholder="e.g. Plateau, Rua 5 de Julho" />
+      <label>Rua, bairro ou ponto de referência (opcional)
+        <input name="address" defaultValue={business?.address ?? ""} maxLength={255} placeholder="Ex.: Plateau, Rua 5 de Julho" />
       </label>
-      <label>Phone<input name="phone" defaultValue={business?.phone} required maxLength={255} /></label>
-      <label>Email<input name="email" type="email" defaultValue={business?.email ?? ""} maxLength={255} /></label>
+      <label>Telefone<input name="phone" defaultValue={business?.phone} required maxLength={255} /></label>
+      <label>E-mail<input name="email" type="email" defaultValue={business?.email ?? ""} maxLength={255} /></label>
       <details className="profile-editor" open={business ? true : undefined}>
-        <summary>Enhance your public profile</summary>
-        <p className="muted">Optional details for your business website. Empty sections stay hidden.</p>
-        <label>Tagline<input name="tagline" defaultValue={business?.tagline ?? ""} maxLength={160} placeholder="A short introduction to your business" /></label>
-        <label>Products and services<textarea name="services" rows={5} defaultValue={business?.services ?? ""} maxLength={1800} placeholder={"One product or service per line"} /></label>
-        <label>Opening hours<textarea name="openingHours" rows={4} defaultValue={business?.openingHours ?? ""} maxLength={600} placeholder={"Monday–Friday: 09:00–17:00\nSaturday: 09:00–13:00"} /></label>
-        <label>Website<input name="website" type="url" defaultValue={business?.website ?? ""} maxLength={500} placeholder="https://example.com" /></label>
-        <label>WhatsApp (international number)<input name="whatsapp" type="tel" defaultValue={business?.whatsapp ?? ""} maxLength={32} placeholder="+238 900 00 00" /></label>
-        <label>Facebook URL<input name="facebook" type="url" defaultValue={business?.facebook ?? ""} maxLength={500} /></label>
-        <label>Instagram URL<input name="instagram" type="url" defaultValue={business?.instagram ?? ""} maxLength={500} /></label>
-        <label>LinkedIn URL<input name="linkedin" type="url" defaultValue={business?.linkedin ?? ""} maxLength={500} /></label>
+        <summary>Melhore o seu perfil público</summary>
+        <p className="muted">Informações opcionais para a página do seu negócio. As secções vazias ficam ocultas.</p>
+        <label>Frase de apresentação<input name="tagline" defaultValue={business?.tagline ?? ""} maxLength={160} placeholder="Uma breve apresentação do seu negócio" /></label>
+        <label>Produtos e serviços<textarea name="services" rows={5} defaultValue={business?.services ?? ""} maxLength={1800} placeholder={"Um produto ou serviço por linha"} /></label>
+        <label>Horário de funcionamento<textarea name="openingHours" rows={4} defaultValue={business?.openingHours ?? ""} maxLength={600} placeholder={"Segunda a sexta-feira: 09:00–17:00\nSábado: 09:00–13:00"} /></label>
+        <label>Site<input name="website" type="url" defaultValue={business?.website ?? ""} maxLength={500} placeholder="https://example.com" /></label>
+        <label>WhatsApp (número internacional)<input name="whatsapp" type="tel" defaultValue={business?.whatsapp ?? ""} maxLength={32} placeholder="+238 900 00 00" /></label>
+        <label>Ligação do Facebook<input name="facebook" type="url" defaultValue={business?.facebook ?? ""} maxLength={500} /></label>
+        <label>Ligação do Instagram<input name="instagram" type="url" defaultValue={business?.instagram ?? ""} maxLength={500} /></label>
+        <label>Ligação do LinkedIn<input name="linkedin" type="url" defaultValue={business?.linkedin ?? ""} maxLength={500} /></label>
       </details>
       <div className="review-actions">
-        <button className="button" disabled={busy}>{busy ? "Saving…" : business ? "Save changes" : "Submit for review"}</button>
-        {business && <button type="button" className="secondary-button" onClick={onCancel} disabled={busy}>Cancel</button>}
+        <button className="button" disabled={busy}>{busy ? "A guardar…" : business ? "Guardar alterações" : "Submeter para análise"}</button>
+        {business && <button type="button" className="secondary-button" onClick={onCancel} disabled={busy}>Cancelar</button>}
       </div>
     </form>
   </section>;

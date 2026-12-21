@@ -35,7 +35,7 @@ const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
 
 export async function getApprovedBusinesses(): Promise<Business[]> {
   const response = await fetch(`${apiUrl}/api/businesses`, { cache: "no-store" });
-  if (!response.ok) throw new Error("Could not load businesses");
+  if (!response.ok) throw new Error("Não foi possível carregar os negócios");
   return (await response.json()) as Business[];
 }
 
@@ -53,7 +53,7 @@ export function businessLocation(business: Business): string {
   for (const label of [business.municipalityName, business.islandName]) {
     if (label && !parts.some(part => normalizeSearch(part) === normalizeSearch(label))) parts.push(label);
   }
-  return parts.join(", ") || "Location not specified";
+  return parts.join(", ") || "Localização não indicada";
 }
 
 export function businessCategory(business: Business): string {
@@ -74,4 +74,8 @@ export function filterBusinesses(businesses: Business[], filters: Classification
       .some(value => value && normalizeSearch(value).includes(term));
     return matchesFilters && matchesSearch;
   });
+}
+
+export function businessStatusLabel(status: Business["status"]): string {
+  return { PENDING: "Pendente", APPROVED: "Aprovado", REJECTED: "Rejeitado" }[status];
 }

@@ -24,17 +24,17 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
     finally { setBusy(false); }
   }
   return <div className="container auth-page"><div className="form-panel">
-    <p className="eyebrow">CONNECTION STARTS HERE</p>
-    <h1>{mode === "login" ? "Welcome back" : "List your business"}</h1>
-    <p className="muted">{mode === "login" ? "Sign in to manage your business." : "Create an owner account to submit a business for review."}</p>
+    <p className="eyebrow">A CONEXÃO COMEÇA AQUI</p>
+    <h1>{mode === "login" ? "Bem-vindo de volta" : "Registar o seu negócio"}</h1>
+    <p className="muted">{mode === "login" ? "Entre para gerir o seu negócio." : "Crie uma conta de proprietário para submeter um negócio para análise."}</p>
     <form onSubmit={submit}>
-      {mode === "register" && <label>Full name<input name="fullName" required /></label>}
-      <label>Email<input name="email" type="email" required /></label>
-      <label>Password<input name="password" type="password" minLength={6} required /></label>
+      {mode === "register" && <label>Nome completo<input name="fullName" required /></label>}
+      <label>E-mail<input name="email" type="email" required /></label>
+      <label>Palavra-passe<input name="password" type="password" minLength={6} required /></label>
       {error && <p role="alert" className="form-error">{error}</p>}
-      <button className="button" disabled={busy}>{busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}</button>
+      <button className="button" disabled={busy}>{busy ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}</button>
     </form>
-    <p>{mode === "login" ? <>New here? <Link href="/register">Create an account</Link></> : <>Already have an account? <Link href="/login">Sign in</Link></>}</p>
+    <p>{mode === "login" ? <>É novo por aqui? <Link href="/register">Criar uma conta</Link></> : <>Já tem conta? <Link href="/login">Entrar</Link></>}</p>
   </div></div>;
 }
 

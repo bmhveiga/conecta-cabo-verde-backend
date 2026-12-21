@@ -118,8 +118,8 @@ class ExistingFlowTests {
         String submitted = mvc.perform(post("/api/businesses").header("Authorization", owner)
                 .contentType(MediaType.APPLICATION_JSON).content(business))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PENDING"))
-                .andExpect(jsonPath("$.categoryName").value("Food & Drink"))
-                .andExpect(jsonPath("$.subcategoryName").value("Cafés & bakeries"))
+                .andExpect(jsonPath("$.categoryName").value("Alimentação e bebidas"))
+                .andExpect(jsonPath("$.subcategoryName").value("Cafés e padarias"))
                 .andExpect(jsonPath("$.islandName").value("Santiago"))
                 .andExpect(jsonPath("$.municipalityName").value("Praia"))
                 .andReturn().getResponse().getContentAsString();

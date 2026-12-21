@@ -79,22 +79,22 @@ public class BusinessService {
 
     public void deleteBusiness(Long businessId, User currentUser) {
         Business business = businessRepository.lockById(businessId)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
         if (!business.getOwner().getId().equals(currentUser.getId()))
-            throw new UnauthorizedBusinessAccessException("You are not allowed to access this business");
+            throw new UnauthorizedBusinessAccessException("Não tem permissão para aceder a este negócio");
         imageService.deleteAll(businessId);
         businessRepository.delete(business);
     }
 
     private Business findBusiness(Long id) {
         return businessRepository.findById(id)
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
     }
 
     private Business findOwnedBusiness(Long id, User user) {
         Business business = findBusiness(id);
         if (!business.getOwner().getId().equals(user.getId())) {
-            throw new UnauthorizedBusinessAccessException("You are not allowed to access this business");
+            throw new UnauthorizedBusinessAccessException("Não tem permissão para aceder a este negócio");
         }
         return business;
     }
@@ -135,7 +135,7 @@ public class BusinessService {
             }
         } catch (IllegalArgumentException ignored) { }
         throw new org.springframework.web.server.ResponseStatusException(
-                org.springframework.http.HttpStatus.BAD_REQUEST, "Website and social links must be full HTTP or HTTPS URLs.");
+                org.springframework.http.HttpStatus.BAD_REQUEST, "O site e as redes sociais devem ter endereços HTTP ou HTTPS completos.");
     }
 
     private static String whatsappNumber(String value) {
@@ -143,11 +143,11 @@ public class BusinessService {
         if (cleaned == null) return null;
         if (!cleaned.matches("\\+[1-9][0-9 .()-]{6,25}"))
             throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.BAD_REQUEST, "Use an international WhatsApp number starting with +.");
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "Utilize um número internacional de WhatsApp que comece com +.");
         String digits = cleaned.replaceAll("[^0-9]", "");
         if (digits.length() < 7 || digits.length() > 15)
             throw new org.springframework.web.server.ResponseStatusException(
-                    org.springframework.http.HttpStatus.BAD_REQUEST, "WhatsApp number must contain 7–15 digits.");
+                    org.springframework.http.HttpStatus.BAD_REQUEST, "O número de WhatsApp deve conter entre 7 e 15 algarismos.");
         return "+" + digits;
     }
 
@@ -174,9 +174,9 @@ public class BusinessService {
         var sub = business.getSubcategory();
         if (sub != null) {
             response.setSubcategoryId(sub.getId());
-            response.setSubcategoryName(sub.getName());
+            response.setSubcategoryName(com.conectacaboverde.catalog.service.CatalogLabels.displayName(sub.getId(), sub.getName()));
             response.setCategoryId(sub.getCategory().getId());
-            response.setCategoryName(sub.getCategory().getName());
+            response.setCategoryName(com.conectacaboverde.catalog.service.CatalogLabels.displayName(sub.getCategory().getId(), sub.getCategory().getName()));
         }
         var municipality = business.getMunicipality();
         if (municipality != null) {

@@ -17,7 +17,7 @@ export const emptyClassification: Classification = {
 export async function getCatalog(): Promise<Catalog> {
   const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
   const response = await fetch(`${apiUrl}/api/catalog`, { cache: "no-store" });
-  if (!response.ok) throw new Error("Could not load categories and locations");
+  if (!response.ok) throw new Error("Não foi possível carregar categorias e localidades");
   return await response.json() as Catalog;
 }
 

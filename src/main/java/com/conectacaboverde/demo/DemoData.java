@@ -25,25 +25,33 @@ public class DemoData {
         return args -> {
             User owner = users.findByEmail("demo.owner@example.test").orElseGet(() -> {
                 User user = new User();
-                user.setFullName("Demo Business Owner");
+                user.setFullName("Proprietário de demonstração");
                 user.setEmail("demo.owner@example.test");
                 user.setPassword(encoder.encode("DemoOwner123!"));
                 user.setRole(Role.BUSINESS_OWNER);
                 return users.save(user);
             });
-            users.findByEmail("demo.admin@example.test").orElseGet(() -> {
+            User adminAccount = users.findByEmail("demo.admin@example.test").orElseGet(() -> {
                 User admin = new User();
-                admin.setFullName("Demo Administrator");
+                admin.setFullName("Administrador de demonstração");
                 admin.setEmail("demo.admin@example.test");
                 admin.setPassword(encoder.encode("DemoAdmin123!"));
                 admin.setRole(Role.ADMIN);
                 return users.save(admin);
             });
+            if ("Demo Business Owner".equals(owner.getFullName())) {
+                owner.setFullName("Proprietário de demonstração");
+                users.save(owner);
+            }
+            if ("Demo Administrator".equals(adminAccount.getFullName())) {
+                adminAccount.setFullName("Administrador de demonstração");
+                users.save(adminAccount);
+            }
             if (businesses.count() == 0) {
-                add(businesses, owner, "Ilha Café", "Coffee, conversation and local flavors in Praia.", "+238 260 0001", "hello@ilha.example.test", "Plateau, Praia", BusinessStatus.APPROVED);
-                add(businesses, owner, "Morabeza Studio", "Creative services rooted in Cabo Verdean culture.", "+238 260 0002", "contact@morabeza.example.test", "Mindelo, São Vicente", BusinessStatus.APPROVED);
-                add(businesses, owner, "Terra Verde Market", "Fresh local produce and everyday essentials.", "+238 260 0003", "market@terra.example.test", "Assomada, Santiago", BusinessStatus.APPROVED);
-                add(businesses, owner, "New Local Business", "A submission waiting for review.", "+238 260 0004", "new@example.test", "Praia, Santiago", BusinessStatus.PENDING);
+                add(businesses, owner, "Ilha Café", "Café, convívio e sabores locais na Praia.", "+238 260 0001", "hello@ilha.example.test", "Plateau, Praia", BusinessStatus.APPROVED);
+                add(businesses, owner, "Morabeza Studio", "Serviços criativos inspirados na cultura cabo-verdiana.", "+238 260 0002", "contact@morabeza.example.test", "Mindelo, São Vicente", BusinessStatus.APPROVED);
+                add(businesses, owner, "Terra Verde Market", "Produtos locais frescos e artigos essenciais do dia a dia.", "+238 260 0003", "market@terra.example.test", "Assomada, Santiago", BusinessStatus.APPROVED);
+                add(businesses, owner, "Novo negócio local", "Um negócio a aguardar análise.", "+238 260 0004", "new@example.test", "Praia, Santiago", BusinessStatus.PENDING);
             }
             // Backfill only our original sample rows, never guess at user-created listings.
             for (Business business : businesses.findByOwnerId(owner.getId())) {
@@ -57,12 +65,26 @@ public class DemoData {
                 } else if ("Terra Verde Market".equals(business.getName()) && "Assomada, Santiago".equals(business.getAddress())
                         && "market@terra.example.test".equals(business.getEmail())) {
                     subcategory = "groceries"; municipality = "santa-catarina";
-                } else if ("New Local Business".equals(business.getName()) && "Praia, Santiago".equals(business.getAddress())
+                } else if (("New Local Business".equals(business.getName()) || "Novo negócio local".equals(business.getName())) && "Praia, Santiago".equals(business.getAddress())
                         && "new@example.test".equals(business.getEmail())) {
                     subcategory = "other-business"; municipality = "praia";
                 }
                 if (subcategory == null) continue;
                 boolean changed = false;
+                String original = business.getDescription();
+                String translated = switch (business.getEmail()) {
+                    case "hello@ilha.example.test" -> "Coffee, conversation and local flavors in Praia.".equals(original) ? "Café, convívio e sabores locais na Praia." : original;
+                    case "contact@morabeza.example.test" -> "Creative services rooted in Cabo Verdean culture.".equals(original) ? "Serviços criativos inspirados na cultura cabo-verdiana." : original;
+                    case "market@terra.example.test" -> "Fresh local produce and everyday essentials.".equals(original) ? "Produtos locais frescos e artigos essenciais do dia a dia." : original;
+                    case "new@example.test" -> "A submission waiting for review.".equals(original) ? "Um negócio a aguardar análise." : original;
+                    default -> original;
+                };
+                if (!java.util.Objects.equals(original, translated)) {
+                    business.setDescription(translated); changed = true;
+                }
+                if ("new@example.test".equals(business.getEmail()) && "New Local Business".equals(business.getName())) {
+                    business.setName("Novo negócio local"); changed = true;
+                }
                 if (business.getSubcategory() == null) {
                     business.setSubcategory(subcategories.findById(subcategory).orElseThrow()); changed = true;
                 }

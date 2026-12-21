@@ -7,5 +7,5 @@ export function SignOut() {
   return <button className="secondary-button" onClick={async () => {
     const response = await fetch("/api/session", { method: "DELETE" });
     if (response.ok) { router.replace("/"); router.refresh(); }
-  }}>Sign out</button>;
+  }}>Sair</button>;
 }

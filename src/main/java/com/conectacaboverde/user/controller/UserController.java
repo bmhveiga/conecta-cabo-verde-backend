@@ -42,14 +42,14 @@ public class UserController {
     @DeleteMapping("/{id}")
     public String deleteUser(@PathVariable Long id, Authentication authentication) {
         if (userService.getUserById(id).getEmail().equals(authentication.getName())) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "You cannot delete your own account");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não pode eliminar a sua própria conta");
         }
         try {
             userService.deleteUser(id);
         } catch (DataIntegrityViolationException ex) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "This user still owns businesses");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este utilizador ainda possui negócios");
         }
-        return "User deleted successfully";
+        return "Utilizador eliminado com sucesso";
     }
 
     @PostMapping("/login")

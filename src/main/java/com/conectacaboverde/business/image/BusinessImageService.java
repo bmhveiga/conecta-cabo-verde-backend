@@ -38,7 +38,7 @@ public class BusinessImageService {
 
     private Business find(Long id, boolean lock) {
         return (lock ? businesses.lockById(id) : businesses.findById(id))
-                .orElseThrow(() -> new BusinessNotFoundException("Business not found"));
+                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
     }
 
     private boolean canManage(Business business, Authentication auth) {
@@ -50,13 +50,13 @@ public class BusinessImageService {
     private Business manage(Long id, Authentication auth) {
         Business business = find(id, true);
         if (!canManage(business, auth))
-            throw new UnauthorizedBusinessAccessException("You are not allowed to manage these images");
+            throw new UnauthorizedBusinessAccessException("Não tem permissão para gerir estas imagens");
         return business;
     }
 
     private void checkVisible(Business business, Authentication auth) {
         if (business.getStatus() != BusinessStatus.APPROVED && !canManage(business, auth))
-            throw new BusinessNotFoundException("Business not found");
+            throw new BusinessNotFoundException("Negócio não encontrado");
     }
 
     @Transactional(readOnly = true)
@@ -77,7 +77,7 @@ public class BusinessImageService {
         List<BusinessImage> existing = images.findByBusinessIdOrderByPositionAscIdAsc(businessId);
         var sameType = existing.stream().filter(i -> i.type == type).toList();
         if (type == ImageType.GALLERY && sameType.size() >= 15)
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "The gallery is limited to 15 photos.");
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "A galeria está limitada a 15 fotografias.");
         var processed = processor.process(file);
         String id = UUID.randomUUID().toString();
         BusinessImage image = new BusinessImage();
@@ -102,7 +102,7 @@ public class BusinessImageService {
             storage.put(image.fullKey, processed.full());
             storage.put(image.thumbnailKey, processed.thumb());
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not store image.", ex);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Não foi possível guardar a imagem.", ex);
         }
         if (type != ImageType.GALLERY && !sameType.isEmpty()) {
             remove(sameType.getFirst());
@@ -113,7 +113,7 @@ public class BusinessImageService {
 
     private BusinessImage image(Long businessId, String id) {
         return images.findByBusinessIdAndId(businessId, id)
-                .orElseThrow(() -> new BusinessNotFoundException("Image not found"));
+                .orElseThrow(() -> new BusinessNotFoundException("Imagem não encontrada"));
     }
 
     public void delete(Long businessId, String id, Authentication auth) {
@@ -138,7 +138,7 @@ public class BusinessImageService {
                 .filter(i -> i.type == ImageType.GALLERY).toList();
         if (ids == null || ids.size() != gallery.size() ||
                 !new HashSet<>(ids).equals(new HashSet<>(gallery.stream().map(i -> i.id).toList())))
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Provide every gallery image exactly once.");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Indique cada imagem da galeria uma única vez.");
         for (BusinessImage image : gallery) image.position = ids.indexOf(image.id);
         images.flush();
         return metadata(businessId);
@@ -153,9 +153,9 @@ public class BusinessImageService {
         try {
             return new Content(storage.read(thumbnail ? image.thumbnailKey : image.fullKey), image.contentType);
         } catch (NoSuchFileException ex) {
-            throw new BusinessNotFoundException("Image file not found");
+            throw new BusinessNotFoundException("Ficheiro de imagem não encontrado");
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not read image.", ex);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Não foi possível ler a imagem.", ex);
         }
     }
 }

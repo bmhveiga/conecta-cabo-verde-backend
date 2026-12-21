@@ -18,31 +18,31 @@ export default async function Home() {
     <section className="home-vision" id="vision" aria-labelledby="vision-heading">
       <div className="home-width">
         <div className="home-vision-intro">
-          <div><p className="home-overline">The vision for Conecta</p><h2 id="vision-heading">One country.<br />More possibilities.</h2></div>
-          <p>We are building a shared digital space for Cabo Verde, bringing commerce, community, learning and discovery together. The business directory is our first step.</p>
+          <div><p className="home-overline">A visão do Conecta</p><h2 id="vision-heading">Um país.<br />Mais possibilidades.</h2></div>
+          <p>Estamos a construir um espaço digital para Cabo Verde, reunindo comércio, comunidade, aprendizagem e descoberta. O diretório de negócios é o nosso primeiro passo.</p>
         </div>
         <div className="home-vision-grid">
           <a className="home-vision-current" href="#directory">
-            <span className="home-vision-status"><span/> Available now</span>
-            <h3>Discover businesses</h3><p>Explore local companies, find services and connect directly with the people behind them.</p><strong>Explore directory ↗</strong>
+            <span className="home-vision-status"><span/> Disponível agora</span>
+            <h3>Descubra negócios</h3><p>Explore empresas locais, encontre serviços e contacte diretamente quem os oferece.</p><strong>Explorar diretório ↗</strong>
           </a>
           <div className="home-vision-future">
-            <p className="home-vision-future-label">Planned for the future</p>
+            <p className="home-vision-future-label">Em desenvolvimento futuro</p>
             <div className="home-future-grid">
-              <article><h3>Marketplace</h3><p>Buy, sell and offer everyday services locally.</p></article>
-              <article><h3>Community</h3><p>Discuss, share ideas and connect across islands and the diaspora.</p></article>
-              <article><h3>Experiences</h3><p>Discover local activities, culture and unforgettable places.</p></article>
-              <article><h3>Digital School</h3><p>Learn practical skills and share knowledge through online courses.</p></article>
-              <article><h3>Events & opportunities</h3><p>Find local gatherings, work and new possibilities.</p></article>
-              <article><h3>Mobile apps</h3><p>Take Conecta with you, wherever life takes you.</p></article>
+              <article><h3>Mercado online</h3><p>Compre, venda e ofereça serviços na sua comunidade.</p></article>
+              <article><h3>Comunidade</h3><p>Participe em conversas, partilhe ideias e ligue-se às ilhas e à diáspora.</p></article>
+              <article><h3>Experiências</h3><p>Descubra atividades, cultura e lugares inesquecíveis.</p></article>
+              <article><h3>Escola Digital</h3><p>Aprenda novas competências e partilhe conhecimentos através de cursos online.</p></article>
+              <article><h3>Eventos e oportunidades</h3><p>Encontre eventos, emprego e novas oportunidades.</p></article>
+              <article><h3>Aplicações móveis</h3><p>Leve o Conecta consigo, onde quer que esteja.</p></article>
             </div>
           </div>
         </div>
       </div>
     </section>
     <section className="home-owner-callout home-width">
-      <div><p className="home-overline">For entrepreneurs and local businesses</p><h2>Let Cabo Verde discover your business.</h2><p>Create a professional business page, showcase your services and make it easier for people to find you.</p></div>
-      <Link className="home-owner-button" href={listHref}>{session ? "Manage businesses" : "List your business"} <span aria-hidden="true">↗</span></Link>
+      <div><p className="home-overline">Para empreendedores e negócios locais</p><h2>Dê a conhecer o seu negócio a Cabo Verde.</h2><p>Crie uma página profissional, apresente os seus serviços e facilite o contacto com os clientes.</p></div>
+      <Link className="home-owner-button" href={listHref}>{session ? "Gerir negócios" : "Registar o seu negócio"} <span aria-hidden="true">↗</span></Link>
     </section>
   </div>;
 }

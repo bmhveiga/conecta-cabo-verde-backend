@@ -12,9 +12,9 @@ export function imageUrl(image: BusinessImage, thumbnail = false) {
 }
 
 export function validateImage(file: File): string | undefined {
-  if (!file.size || file.size > 10 * 1024 * 1024) return "Choose an image between 1 byte and 10 MB.";
+  if (!file.size || file.size > 10 * 1024 * 1024) return "Escolha uma imagem entre 1 byte e 10 MB.";
   if (file.type && !["image/jpeg", "image/png", "image/webp"].includes(file.type))
-    return "Choose JPEG, PNG or WebP.";
+    return "Escolha JPEG, PNG ou WebP.";
 }
 
 export function uploadImage(businessId: number, type: ImageType, file: File, progress: (percent: number) => void) {
@@ -22,14 +22,14 @@ export function uploadImage(businessId: number, type: ImageType, file: File, pro
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `/api/backend/businesses/${businessId}/images/${type}`);
     xhr.upload.onprogress = event => { if (event.lengthComputable) progress(Math.round(event.loaded / event.total * 100)); };
-    xhr.onerror = () => reject(new Error("Upload interrupted. Please try again."));
-    xhr.ontimeout = () => reject(new Error("Upload timed out. Please try again."));
+    xhr.onerror = () => reject(new ApiError(0, "Envio interrompido. Tente novamente."));
+    xhr.ontimeout = () => reject(new ApiError(0, "O tempo de envio expirou. Tente novamente."));
     xhr.timeout = 120000;
     xhr.onload = () => {
       let data;
       try { data = JSON.parse(xhr.responseText); } catch { /* A proxy may return plain text. */ }
       if (xhr.status === 201 && data?.id) resolve(data as BusinessImage);
-      else reject(new ApiError(xhr.status, data?.error || (xhr.status === 413 ? "Image is too large." : "Upload failed.")));
+      else reject(new ApiError(xhr.status, data?.error || (xhr.status === 413 ? "A imagem é demasiado grande." : "Não foi possível enviar a imagem.")));
     };
     const form = new FormData();
     form.append("file", file);

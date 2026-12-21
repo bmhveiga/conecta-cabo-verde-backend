@@ -36,14 +36,14 @@ public class UserService {
 
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
         if (requestDTO.getRole() != Role.BUSINESS_OWNER) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Public registration is for business owners only");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O registo público destina-se apenas a proprietários de negócios");
         }
 
 
         Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
 
         if (existingUser.isPresent()) {
-            throw new EmailAlreadyExistsException("Email already exists");
+            throw new EmailAlreadyExistsException("Este e-mail já está registado");
         }
         User user = new User();
         user.setFullName(requestDTO.getFullName());
@@ -77,7 +77,7 @@ public class UserService {
 
     public UserResponseDTO getUserById(Long id) {
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
         UserResponseDTO dto = new UserResponseDTO();
         dto.setId(user.getId());
         dto.setFullName(user.getFullName());
@@ -97,7 +97,7 @@ public class UserService {
         Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
 
         if (existingUser.isEmpty()) {
-            throw new InvalidCredentialsException("Invalid email or password");
+            throw new InvalidCredentialsException("E-mail ou palavra-passe inválidos");
         }
 
         User user = existingUser.get();
@@ -108,7 +108,7 @@ public class UserService {
         );
 
         if (!passwordMatches) {
-            throw new InvalidCredentialsException("Invalid email or password");
+            throw new InvalidCredentialsException("E-mail ou palavra-passe inválidos");
         }
 
         String token = jwtService.generateToken(user.getEmail(), user.getRole().name());

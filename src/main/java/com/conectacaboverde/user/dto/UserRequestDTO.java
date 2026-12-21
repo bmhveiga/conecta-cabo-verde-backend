@@ -8,19 +8,19 @@ import jakarta.validation.constraints.Size;
 
 public class UserRequestDTO {
 
-    @NotBlank(message = "Full name is required")
+    @NotBlank(message = "O nome completo é obrigatório")
     private String fullName;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be valid")
+    @NotBlank(message = "O e-mail é obrigatório")
+    @Email(message = "Introduza um e-mail válido")
     private String email;
 
 
-    @NotBlank(message = "Password is required")
-    @Size(min = 6, message = "Password must be at least 6 characters")
+    @NotBlank(message = "A palavra-passe é obrigatória")
+    @Size(min = 6, message = "A palavra-passe deve ter pelo menos 6 caracteres")
     private String password;
 
-    @NotNull(message = "Role is required")
+    @NotNull(message = "O perfil é obrigatório")
     private Role role;
 
 

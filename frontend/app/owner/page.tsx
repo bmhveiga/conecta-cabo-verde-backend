@@ -7,6 +7,6 @@ export default async function Owner() {
   if (!session) redirect("/login");
   if (session.role === "ADMIN") redirect("/admin");
   try { return <OwnerDashboard catalog={await getCatalog()} />; }
-  catch { return <div className="container"><p className="error-state" role="alert">The business catalog is unavailable. Make sure the backend is running and refresh this page.</p></div>; }
+  catch { return <div className="container"><p className="error-state" role="alert">O catálogo está indisponível. Verifique se o servidor está em execução e atualize a página.</p></div>; }
 }
 

@@ -22,29 +22,29 @@ public class ImageProcessor {
     public record Processed(byte[] full, byte[] thumb, String extension, String contentType, int width, int height) {}
 
     public Processed process(MultipartFile file) {
-        if (file.isEmpty()) throw bad("Choose a non-empty image.");
+        if (file.isEmpty()) throw bad("Escolha uma imagem que não esteja vazia.");
         if (file.getSize() > MAX_BYTES)
-            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "Images must be 10 MB or smaller.");
+            throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "As imagens devem ter até 10 MB.");
         BufferedImage decoded;
         try (InputStream source = file.getInputStream();
              ImageInputStream input = ImageIO.createImageInputStream(source)) {
-            if (input == null) throw bad("Invalid image.");
+            if (input == null) throw bad("Imagem inválida.");
             var readers = ImageIO.getImageReaders(input);
-            if (!readers.hasNext()) throw bad("Choose a valid JPEG, PNG or WebP image.");
+            if (!readers.hasNext()) throw bad("Escolha uma imagem JPEG, PNG ou WebP válida.");
             ImageReader reader = readers.next();
             try {
                 String format = reader.getFormatName().toLowerCase(Locale.ROOT);
                 if (!Set.of("jpeg", "jpg", "png", "webp").contains(format))
-                    throw bad("Choose a JPEG, PNG or WebP image.");
+                    throw bad("Escolha uma imagem JPEG, PNG ou WebP.");
                 reader.setInput(input, true, true);
                 int width = reader.getWidth(0), height = reader.getHeight(0);
                 if (width < 1 || height < 1 || width > 12000 || height > 12000 || (long) width * height > MAX_PIXELS)
-                    throw bad("Image dimensions are too large (maximum 24 megapixels).");
+                    throw bad("As dimensões da imagem são demasiado grandes (máximo de 24 megapíxeis).");
                 decoded = reader.read(0);
-                if (decoded == null) throw bad("Invalid image.");
+                if (decoded == null) throw bad("Imagem inválida.");
             } finally { reader.dispose(); }
         } catch (IOException | IllegalArgumentException ex) {
-            throw bad("Image could not be decoded. Choose a valid JPEG, PNG or WebP file.");
+            throw bad("Não foi possível ler a imagem. Escolha um ficheiro JPEG, PNG ou WebP válido.");
         }
         // Re-encode pixels only: no uploaded filenames, EXIF, scripts or trailing bytes are retained.
         boolean alpha = decoded.getColorModel().hasAlpha();
@@ -55,7 +55,7 @@ public class ImageProcessor {
             return new Processed(encode(full, extension), encode(thumb, extension), extension,
                     alpha ? "image/png" : "image/jpeg", full.getWidth(), full.getHeight());
         } catch (IOException ex) {
-            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Could not optimize image.", ex);
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Não foi possível otimizar a imagem.", ex);
         }
     }
 

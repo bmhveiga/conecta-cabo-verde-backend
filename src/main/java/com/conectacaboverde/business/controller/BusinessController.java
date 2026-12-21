@@ -30,7 +30,7 @@ public class BusinessController {
         String email = authentication.getName();
 
         User owner = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         return businessService.createBusiness(requestDTO, owner);
     }
@@ -41,7 +41,7 @@ public class BusinessController {
         String email = authentication.getName();
 
         User owner = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         return businessService.getMyBusinesses(owner.getId());
     }
@@ -79,7 +79,7 @@ public class BusinessController {
         String email = authentication.getName();
 
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         return businessService.updateBusiness(id, requestDTO, currentUser);
     }
@@ -90,10 +90,10 @@ public class BusinessController {
         String email = authentication.getName();
 
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         businessService.deleteBusiness(id, currentUser);
 
-        return "Business deleted successfully";
+        return "Negócio eliminado com sucesso";
     }
 }

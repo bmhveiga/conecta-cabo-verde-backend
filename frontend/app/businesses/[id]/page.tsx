@@ -19,7 +19,7 @@ async function load(id: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { business } = await load((await params).id);
-  if (!business) return { title: "Business not found | Conecta CV", robots: { index: false } };
+  if (!business) return { title: "Negócio não encontrado | Conecta CV", robots: { index: false } };
   const title = `${business.name} | Conecta Cabo Verde`;
   const description = (business.tagline || business.description || [businessCategory(business), businessLocation(business)].filter(Boolean).join(" · ")).slice(0, 160);
   return { title, description, openGraph: { title, description, type: "website" } };
@@ -41,53 +41,53 @@ export default async function BusinessPage({ params }: Props) {
   const phone = business.phone?.replace(/[^0-9+]/g, "");
   const map = hasLocation ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location + ", Cabo Verde")}` : undefined;
   return <article className="business-profile">
-    <div className="container profile-breadcrumb"><Link href="/#directory">← Explore businesses</Link><span aria-hidden="true">/</span><span>{business.categoryName || "Local business"}</span></div>
+    <div className="container profile-breadcrumb"><Link href="/#directory">← Explorar negócios</Link><span aria-hidden="true">/</span><span>{business.categoryName || "Negócio local"}</span></div>
     <div className="container profile-top">
       <BusinessPhotos name={business.name} images={images} variant="cover" />
       <div className="profile-identity">
         <BusinessPhotos name={business.name} images={images} variant="logo" />
         <div className="profile-name">
-          <div className="profile-category">{businessCategory(business) || "Local business"}</div>
+          <div className="profile-category">{businessCategory(business) || "Negócio local"}</div>
           <h1>{business.name}</h1>
           {business.tagline && <p className="profile-tagline">{business.tagline}</p>}
           {hasLocation && <p className="profile-place"><span aria-hidden="true">⌖</span> {location}</p>}
         </div>
         <div className="profile-primary-actions">
           {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="profile-solid">WhatsApp ↗</a> :
-            phone ? <a href={`tel:${phone}`} className="profile-solid">Call business</a> : <a href="#contact" className="profile-solid">Contact</a>}
+            phone ? <a href={`tel:${phone}`} className="profile-solid">Ligar para o negócio</a> : <a href="#contact" className="profile-solid">Contacto</a>}
           <ShareProfile name={business.name} />
         </div>
       </div>
-      <nav className="profile-nav" aria-label="Business website navigation">
-        <a href="#about">Overview</a>{services.length > 0 && <a href="#services">Services</a>}{hasPhotos && <a href="#photos">Photos</a>}{hours.length > 0 && <a href="#hours">Hours</a>}<a href="#contact">Contact & location</a>
+      <nav className="profile-nav" aria-label="Navegação da página do negócio">
+        <a href="#about">Visão geral</a>{services.length > 0 && <a href="#services">Serviços</a>}{hasPhotos && <a href="#photos">Fotografias</a>}{hours.length > 0 && <a href="#hours">Horário</a>}<a href="#contact">Contacto e localização</a>
       </nav>
     </div>
     <div className="container profile-content">
       <div className="profile-main">
         <section className="profile-section" id="about">
-          <h2>About {business.name}</h2>
-          <p className="profile-description">{business.description || "This business has not added a description yet."}</p>
+          <h2>Sobre {business.name}</h2>
+          <p className="profile-description">{business.description || "Este negócio ainda não adicionou uma descrição."}</p>
         </section>
         {services.length > 0 && <section className="profile-section" id="services">
-          <h2>Products & services</h2><ul className="profile-services">{services.map((service,i) => <li key={i}><span aria-hidden="true">✓</span>{service}</li>)}</ul>
+          <h2>Produtos e serviços</h2><ul className="profile-services">{services.map((service,i) => <li key={i}><span aria-hidden="true">✓</span>{service}</li>)}</ul>
         </section>}
-        {hasPhotos && <section className="profile-section" id="photos"><div className="profile-section-title"><h2>Photo gallery</h2><span>{images.filter(i => i.type === "GALLERY").length} photos</span></div>
+        {hasPhotos && <section className="profile-section" id="photos"><div className="profile-section-title"><h2>Galeria de fotografias</h2><span>{images.filter(i => i.type === "GALLERY").length} fotografias</span></div>
           <BusinessPhotos name={business.name} images={images} variant="gallery" />
         </section>}
-        {hours.length > 0 && <section className="profile-section" id="hours"><h2>Opening hours</h2><ul className="profile-hours">{hours.map((line,i) => <li key={i}>{line}</li>)}</ul></section>}
+        {hours.length > 0 && <section className="profile-section" id="hours"><h2>Horário de funcionamento</h2><ul className="profile-hours">{hours.map((line,i) => <li key={i}>{line}</li>)}</ul></section>}
       </div>
       <aside className="profile-sidebar">
         <section className="profile-contact" id="contact">
-          <h2>Get in touch</h2>
-          {phone && <div className="profile-contact-item"><span>Phone</span><a href={`tel:${phone}`}>{business.phone}</a></div>}
-          {business.email && <div className="profile-contact-item"><span>Email</span><a href={`mailto:${business.email}`}>{business.email}</a></div>}
-          {website && <div className="profile-contact-item"><span>Website</span><a href={website} target="_blank" rel="noopener noreferrer">Visit website ↗</a></div>}
-          {whatsapp && <a className="profile-solid profile-contact-button" href={whatsapp} target="_blank" rel="noopener noreferrer">Message on WhatsApp ↗</a>}
+          <h2>Entre em contacto</h2>
+          {phone && <div className="profile-contact-item"><span>Telefone</span><a href={`tel:${phone}`}>{business.phone}</a></div>}
+          {business.email && <div className="profile-contact-item"><span>E-mail</span><a href={`mailto:${business.email}`}>{business.email}</a></div>}
+          {website && <div className="profile-contact-item"><span>Site</span><a href={website} target="_blank" rel="noopener noreferrer">Visitar site ↗</a></div>}
+          {whatsapp && <a className="profile-solid profile-contact-button" href={whatsapp} target="_blank" rel="noopener noreferrer">Enviar mensagem por WhatsApp ↗</a>}
           {socials.length > 0 && <div className="profile-socials">{socials.map(([label,url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>}
-          {hasLocation && <div className="profile-location-card"><h3>Find us</h3><p>{location}</p>{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Search location on maps ↗</a>}</div>}
+          {hasLocation && <div className="profile-location-card"><h3>Onde estamos</h3><p>{location}</p>{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
         </section>
       </aside>
     </div>
-    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore related businesses</h2><Link className="text-link" href="/#directory">View directory ↗</Link></div><div className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</div></section>}
+    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/#directory">Ver diretório ↗</Link></div><div className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</div></section>}
   </article>;
 }

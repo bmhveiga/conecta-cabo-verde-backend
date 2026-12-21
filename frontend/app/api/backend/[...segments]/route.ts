@@ -17,7 +17,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     (request.method === "DELETE" && id && !match[2])
   );
   if ((!allowed.test(path) && !mediaAllowed) || (path === "catalog" && request.method !== "GET"))
-    return NextResponse.json({ error: "Not found" }, { status: 404 });
+    return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
   const headers: Record<string, string> = {};
   const contentType = request.headers.get("content-type");
@@ -26,7 +26,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
   const hasBody = ["POST", "PUT"].includes(request.method);
   try {
     if (match && request.method === "POST" && !contentType?.startsWith("multipart/form-data;"))
-      return NextResponse.json({ error: "Choose an image to upload." }, { status: 400 });
+      return NextResponse.json({ error: "Escolha uma imagem para enviar." }, { status: 400 });
     // Forward the original multipart body and boundary, without converting binary bytes into text.
     const options: RequestInit & { duplex?: "half" } = {
       method: request.method, headers, body: hasBody ? request.body : undefined, cache: "no-store",
@@ -40,7 +40,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     }
     if (match) responseHeaders.set("Cache-Control", "no-store");
     return new Response(response.body, { status: response.status, headers: responseHeaders });
-  } catch { return NextResponse.json({ error: "API unavailable" }, { status: 503 }); }
+  } catch { return NextResponse.json({ error: "Servidor indisponível" }, { status: 503 }); }
 }
 export const GET = proxy;
 export const POST = proxy;
