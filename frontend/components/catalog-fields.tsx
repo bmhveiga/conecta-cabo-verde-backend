@@ -1,6 +1,6 @@
 "use client";
 
-import { changeClassification, type Catalog, type CatalogOption, type Classification } from "@/lib/catalog";
+import { changeClassification, prioritizeCategories, type Catalog, type CatalogOption, type Classification } from "@/lib/catalog";
 
 function SelectField({ name, label, options, value, placeholder, required, disabled, onChange }: {
   name: keyof Classification; label: string; options: CatalogOption[]; value: string;
@@ -25,7 +25,7 @@ export function CatalogFields({ catalog, values, onChange, required = false, dis
   const update = (key: keyof Classification, id: string) => onChange(changeClassification(values, key, id));
   return <>
     <div className="catalog-pair">
-      <SelectField name="categoryId" label="Categoria" options={catalog.categories} value={values.categoryId}
+      <SelectField name="categoryId" label="Categoria" options={prioritizeCategories(catalog.categories)} value={values.categoryId}
         required={required} disabled={disabled} placeholder={required ? "Selecionar categoria" : "Todas as categorias"}
         onChange={id => update("categoryId", id)} />
       <SelectField name="subcategoryId" label="Subcategoria" options={category?.subcategories ?? []} value={values.subcategoryId}

@@ -29,3 +29,21 @@ test("Address formatting preserves street details and avoids duplicate place nam
   assert.equal(businessLocation(market), "São Vicente");
   assert.equal(businessLocation(legacy), "Old address");
 });
+
+test("Provider discovery keeps all legacy categories but prioritizes independent businesses", async () => {
+  const { availableDiscoveryServices, prioritizeCategories } = await import("../lib/catalog.ts");
+  const catalog = { categories: [
+    { id: "retail", name: "Comércio", subcategories: [] },
+    { id: "home", name: "Serviços domésticos", subcategories: [{ id: "electricians", name: "Eletricistas" }] },
+    { id: "homemade-food", name: "Produção caseira", subcategories: [{ id: "homemade-cakes", name: "Bolos" }] },
+  ], islands: [] };
+  assert.deepEqual(prioritizeCategories(catalog.categories).map(c => c.id), ["homemade-food", "home", "retail"]);
+  assert.deepEqual(availableDiscoveryServices(catalog).map(s => s.subcategoryId), ["homemade-cakes", "electricians"]);
+  assert.equal(catalog.categories[0].id, "retail");
+});
+test("Search finds independent services and filters the exact profession", () => {
+  const provider = { id: 4, name: "Oficina local", tagline: "Produção artesanal", services: "Candeeiros feitos à mão", categoryId: "handmade", subcategoryId: "handmade-decor" };
+  assert.deepEqual(filterBusinesses([provider, ...all], emptyClassification, "candeeiros"), [provider]);
+  assert.deepEqual(filterBusinesses([provider, ...all], emptyClassification, "producao artesanal"), [provider]);
+  assert.deepEqual(filterBusinesses([provider, ...all], {...emptyClassification, categoryId: "handmade", subcategoryId: "handmade-decor"}, ""), [provider]);
+});

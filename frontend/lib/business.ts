@@ -69,7 +69,7 @@ export function filterBusinesses(businesses: Business[], filters: Classification
   return businesses.filter(business => {
     const matchesFilters = (Object.keys(filters) as (keyof Classification)[])
       .every(key => !filters[key] || business[key] === filters[key]);
-    const matchesSearch = !term || [business.name, business.description, business.address, business.categoryName,
+    const matchesSearch = !term || [business.name, business.description, business.tagline, business.services, business.address, business.categoryName,
       business.subcategoryName, business.islandName, business.municipalityName]
       .some(value => value && normalizeSearch(value).includes(term));
     return matchesFilters && matchesSearch;

@@ -3,11 +3,9 @@
 import { useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import { filterBusinesses, type Business } from "@/lib/business";
-import { emptyClassification, type Catalog, type Classification } from "@/lib/catalog";
+import { availableDiscoveryServices, emptyClassification, type Catalog, type Classification } from "@/lib/catalog";
 import { CatalogFields } from "./catalog-fields";
 import { BusinessCard } from "./business-card";
-
-const discoveryCategories = ["food-drink","retail","tourism","technology","home","arts"];
 
 export function BusinessSearch({ businesses, catalog, error = false, listHref }: {
   businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string;
@@ -18,8 +16,8 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
   const [filters, setFilters] = useState<Classification>(emptyClassification);
   const results = useMemo(() => filterBusinesses(businesses, filters, query), [businesses, filters, query]);
   const islands = catalog.islands.filter(island => island.inhabited && island.municipalities.length > 0);
-  const categories = discoveryCategories.map(id => catalog.categories.find(category => category.id === id)).filter(category => category !== undefined);
-  const count = (field: "categoryId" | "islandId", id: string) => businesses.filter(b => b[field] === id).length;
+  const services = availableDiscoveryServices(catalog);
+  const count = (field: "categoryId" | "subcategoryId" | "islandId", id: string) => businesses.filter(b => b[field] === id).length;
 
   function focusDirectory() {
     document.getElementById("directory")?.scrollIntoView({ block: "start", behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
@@ -40,10 +38,10 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
         <div className="home-hero-content">
           <p className="home-kicker"><span className="home-sun" aria-hidden="true" /> Cabo Verde · Um país conectado</p>
           <h1 id="home-heading">Descubra. Conecte-se.<br /><em>Faça parte.</em></h1>
-          <p className="home-hero-copy">Encontre negócios locais, descubra as ilhas e conecte-se com as pessoas que tornam Cabo Verde especial.</p>
+          <p className="home-hero-copy">Descubra quem cria, produz, ensina e presta serviços nas nossas ilhas. Valorize o talento local.</p>
           <form className="home-hero-search" onSubmit={search} aria-label="Pesquisar no diretório de negócios">
             <label htmlFor="hero-search">O que procura?</label>
-            <input id="hero-search" type="search" value={heroQuery} onChange={e => setHeroQuery(e.target.value)} placeholder="Negócios, serviços, lugares…" disabled={error}/>
+            <input id="hero-search" type="search" value={heroQuery} onChange={e => setHeroQuery(e.target.value)} placeholder="Ex.: bolos, eletricista, aulas…" disabled={error}/>
             <div className="home-search-row">
               <label className="home-island-select"><span className="sr-only">Escolher uma ilha</span><select value={heroIsland} onChange={e => setHeroIsland(e.target.value)} disabled={error}><option value="">Todas as ilhas</option>{islands.map(i => <option value={i.id} key={i.id}>{i.name}</option>)}</select></label>
               <button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></button>
@@ -65,35 +63,38 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
           <div><strong>{catalog.categories.length}</strong><span>Categorias de negócios</span></div>
         </div>}
       </div>
-      {!error && <section className="home-section home-categories" aria-labelledby="category-heading">
-        <div className="home-section-heading"><div><p className="home-overline">Encontre o que procura</p><h2 id="category-heading">Descubra por categoria</h2></div><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
-        <div className="home-category-grid">{categories.map((category, i) => <button type="button" key={category.id}
-          className={`home-category home-category-${i % 3}`} onClick={() => discover({...emptyClassification, categoryId:category.id})}>
-          <span className="home-category-top"><span className="home-category-count">{count("categoryId", category.id)} {count("categoryId", category.id) === 1 ? "registado" : "registados"}</span><span aria-hidden="true">↗</span></span>
-          <strong>{category.name}</strong><span className="home-category-detail">{category.subcategories.slice(0,2).map(s => s.name).join(" · ")}</span>
-        </button>)}</div>
+      {!error && services.length > 0 && <section className="home-section home-categories" aria-labelledby="category-heading">
+        <div className="home-section-heading"><div><p className="home-overline">Talento local</p><h2 id="category-heading">Encontre profissionais e produtores</h2></div><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
+        <div className="home-category-grid">{services.map((service, i) => {
+          const total = count("subcategoryId", service.subcategoryId);
+          return <button type="button" key={service.subcategoryId} className={`home-category home-category-${i % 3}`}
+            onClick={() => discover({...emptyClassification, categoryId: service.categoryId, subcategoryId: service.subcategoryId})}>
+            <strong>{service.label}</strong>
+            <span className="home-category-top"><span className="home-category-count">{total} {total === 1 ? "registo" : "registos"}</span><span aria-hidden="true">↗</span></span>
+          </button>;
+        })}</div>
       </section>}
+      <section id="directory" className="home-section home-directory directory" aria-labelledby="directory-heading">
+        <div className="home-section-heading"><div><p className="home-overline">Diretório de negócios locais</p><h2 id="directory-heading" tabIndex={-1}>Explore negócios e serviços locais</h2></div><p className="home-section-copy">Conheça artesãos, profissionais independentes e pequenos negócios de todas as ilhas.</p></div>
+        {error ? <div role="alert" className="error-state">O diretório está temporariamente indisponível. Tente novamente mais tarde.</div> : <>
+          <div className="directory-filters home-filter-panel">
+            <label htmlFor="business-search" className="search-label">Pesquisar profissionais, serviços ou localidades</label>
+            <input id="business-search" className="search-input" type="search" value={query}
+              onChange={event => setQuery(event.target.value)} placeholder="Nome, serviço, profissão ou bairro" />
+            <div className="filter-grid"><CatalogFields catalog={catalog} values={filters} onChange={setFilters} /></div>
+            <div className="filter-footer"><p className="result-count" aria-live="polite">{results.length} {results.length === 1 ? "negócio encontrado" : "negócios encontrados"}</p>
+              {(query || Object.values(filters).some(Boolean)) && <button type="button" className="clear-filters" onClick={() => { setQuery(""); setFilters(emptyClassification); }}>Limpar filtros</button>}
+            </div>
+          </div>
+          {results.length ? <div className="business-grid home-business-grid">{results.map(business => <BusinessCard key={business.id} business={business} />)}</div> : <div className="empty-state">Ainda não há negócios nesta pesquisa. Altere os filtros ou convide um profissional a registar-se.</div>}
+        </>}
+      </section>
       <section className="home-section home-islands" id="islands" aria-labelledby="islands-heading">
         <div className="home-section-heading"><div><p className="home-overline">Por todo o arquipélago</p><h2 id="islands-heading">Explore as ilhas</h2></div><p className="home-section-copy">Cada ilha tem a sua identidade. Descubra negócios e serviços nos lugares que mais lhe interessam.</p></div>
         {error ? <div className="empty-state">Os dados das ilhas estão temporariamente indisponíveis.</div> : <div className="home-island-grid">{islands.map(island => <button type="button" key={island.id} className="home-island-card"
           onClick={() => discover({...emptyClassification, islandId:island.id})}>
           <div><strong>{island.name}</strong><span>{count("islandId", island.id)} {count("islandId", island.id) === 1 ? "negócio" : "negócios"} · {island.municipalities.length} {island.municipalities.length === 1 ? "município" : "municípios"}</span></div><span aria-hidden="true">→</span>
         </button>)}</div>}
-      </section>
-      <section id="directory" className="home-section home-directory directory" aria-labelledby="directory-heading">
-        <div className="home-section-heading"><div><p className="home-overline">Diretório de negócios locais</p><h2 id="directory-heading" tabIndex={-1}>Explore negócios locais</h2></div><p className="home-section-copy">Encontre negócios, conheça os seus serviços e contacte-os diretamente.</p></div>
-        {error ? <div role="alert" className="error-state">O diretório está temporariamente indisponível. Tente novamente mais tarde.</div> : <>
-          <div className="directory-filters home-filter-panel">
-            <label htmlFor="business-search" className="search-label">Pesquisar negócios ou localidades</label>
-            <input id="business-search" className="search-input" type="search" value={query}
-              onChange={event => setQuery(event.target.value)} placeholder="Nome de negócio, categoria ou bairro" />
-            <div className="filter-grid"><CatalogFields catalog={catalog} values={filters} onChange={setFilters} /></div>
-            <div className="filter-footer"><p className="result-count" aria-live="polite">{results.length} {results.length === 1 ? "negócio encontrado" : "negócios encontrados"}</p>
-              {(query || Object.values(filters).some(Boolean)) && <button type="button" className="clear-filters" onClick={() => { setQuery(""); setFilters(emptyClassification); }}>Limpar filtros</button>}
-            </div>
-          </div>
-          {results.length ? <div className="business-grid home-business-grid">{results.map(business => <BusinessCard key={business.id} business={business} />)}</div> : <div className="empty-state">Nenhum negócio corresponde à pesquisa. Experimente alterar ou limpar os filtros.</div>}
-        </>}
       </section>
     </div>
   </div>;

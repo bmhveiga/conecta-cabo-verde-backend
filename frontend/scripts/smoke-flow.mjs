@@ -24,14 +24,16 @@ async function login(email, password, role) {
 }
 
 const catalog = (await request("/api/backend/catalog")).json();
-assert.equal(catalog.categories.length, 18);
+assert.equal(catalog.categories.length, 20);
 assert.equal(catalog.islands.length, 10);
+assert.ok(catalog.categories.find(c => c.id === "homemade-food").subcategories.some(s => s.id === "homemade-ice-cream"));
+assert.ok(catalog.categories.find(c => c.id === "handmade").subcategories.some(s => s.id === "shoemaking"));
 assert.equal(catalog.islands.flatMap(i => i.municipalities).length, 22);
 assert.ok(catalog.islands.find(i => i.id === "santiago").municipalities.some(m => m.id === "praia"));
 const directory = (await request("/")).text;
 assert.match(directory, /<html lang="pt"/);
 assert.equal(catalog.categories.find(c => c.id === "food-drink").name, "Alimentação e bebidas");
-for (const text of ["Descubra.", "Faça parte.", "Descubra por categoria", "Explore as ilhas", "Em desenvolvimento futuro", "Escola Digital", "Mercado online"]) assert.ok(directory.includes(text), text);
+for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produtores", "Explore as ilhas", "Em desenvolvimento futuro", "Escola Digital", "Mercado online"]) assert.ok(directory.includes(text), text);
 const homepageAsset = await fetch(base + "/images/cabo-verde-hero.webp");
 assert.equal(homepageAsset.status, 200);
 assert.match(homepageAsset.headers.get("content-type") ?? "", /image\/webp/);

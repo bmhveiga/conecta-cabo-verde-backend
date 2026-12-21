@@ -35,7 +35,7 @@ class ExistingFlowTests {
     void catalogAndLegacyListings() throws Exception {
         JsonNode catalog = json.readTree(mvc.perform(get("/api/catalog"))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
-        assertEquals(18, catalog.get("categories").size());
+        assertEquals(20, catalog.get("categories").size());
         assertEquals(10, catalog.get("islands").size());
         int municipalityCount = 0, inhabitableCount = 0, subcategoryCount = 0;
         for (JsonNode island : catalog.get("islands")) {
@@ -49,12 +49,17 @@ class ExistingFlowTests {
         for (JsonNode category : catalog.get("categories")) {
             subcategoryCount += category.get("subcategories").size();
         }
-        assertEquals(80, subcategoryCount);
+        assertEquals(108, subcategoryCount);
         assertEquals(22, municipalityCount);
         assertEquals(9, inhabitableCount);
+        // Independent professionals and home-based producers are selectable in the real API.
+        assertTrue(catalog.get("categories").toString().contains("homemade-ice-cream"));
+        assertTrue(catalog.get("categories").toString().contains("handmade-decor"));
+        assertTrue(catalog.get("categories").toString().contains("electricians"));
+        assertTrue(catalog.get("categories").toString().contains("dance-lessons"));
         seed.run();
         mvc.perform(get("/api/catalog")).andExpect(status().isOk())
-                .andExpect(jsonPath("$.categories.length()").value(18))
+                .andExpect(jsonPath("$.categories.length()").value(20))
                 .andExpect(jsonPath("$.islands.length()").value(10));
 
         Business legacy = new Business();
@@ -139,7 +144,12 @@ class ExistingFlowTests {
         mvc.perform(put("/api/businesses/" + id).header("Authorization", owner)
                 .contentType(MediaType.APPLICATION_JSON).content(business.replace("Flow Test Listing", "Edited Listing").replace("santiago", "sal").replace("praia", "sal").replace("food-drink", "retail").replace("cafes-bakeries", "groceries")))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.name").value("Edited Listing"))
-                .andExpect(jsonPath("$.islandName").value("Sal")).andExpect(jsonPath("$.categoryName").value("Retail & Shopping"));
+                .andExpect(jsonPath("$.islandName").value("Sal")).andExpect(jsonPath("$.categoryName").value("Comércio e compras"));
+        // Validate and save the new classification without changing other business data.
+        mvc.perform(put("/api/businesses/" + id).header("Authorization", owner)
+                .contentType(MediaType.APPLICATION_JSON).content(business.replace("food-drink", "homemade-food").replace("cafes-bakeries", "homemade-cakes")))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.categoryName").value("Produção alimentar caseira"))
+                .andExpect(jsonPath("$.subcategoryName").value("Bolos e pastelaria caseira"));
         mvc.perform(put("/api/businesses/" + id + "/reject").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
         mvc.perform(delete("/api/businesses/" + id).header("Authorization", owner)).andExpect(status().isOk());

@@ -48,9 +48,19 @@ public class DemoData {
                 users.save(adminAccount);
             }
             if (businesses.count() == 0) {
-                add(businesses, owner, "Ilha Café", "Café, convívio e sabores locais na Praia.", "+238 260 0001", "hello@ilha.example.test", "Plateau, Praia", BusinessStatus.APPROVED);
-                add(businesses, owner, "Morabeza Studio", "Serviços criativos inspirados na cultura cabo-verdiana.", "+238 260 0002", "contact@morabeza.example.test", "Mindelo, São Vicente", BusinessStatus.APPROVED);
-                add(businesses, owner, "Terra Verde Market", "Produtos locais frescos e artigos essenciais do dia a dia.", "+238 260 0003", "market@terra.example.test", "Assomada, Santiago", BusinessStatus.APPROVED);
+                // Fictional sample providers, created only for an empty local demo database.
+                addExample(businesses, owner, subcategories, municipalities, "Bolos da ilha (exemplo)", "Bolos de aniversário e doces caseiros por encomenda.", "homemade-cakes", "praia", "bolos");
+                addExample(businesses, owner, subcategories, municipalities, "Gelados caseiros (exemplo)", "Gelados artesanais de frutas e sabores locais.", "homemade-ice-cream", "sao-vicente", "gelados");
+                addExample(businesses, owner, subcategories, municipalities, "Luz artesanal (exemplo)", "Candeeiros, lustres e peças decorativas feitos à mão.", "handmade-decor", "sao-filipe", "luz");
+                addExample(businesses, owner, subcategories, municipalities, "Eletricista local (exemplo)", "Instalações elétricas e reparações em casas.", "electricians", "praia", "eletricista");
+                addExample(businesses, owner, subcategories, municipalities, "Canalização local (exemplo)", "Reparação de fugas, torneiras e canalizações.", "plumbers", "sal", "canalizacao");
+                addExample(businesses, owner, subcategories, municipalities, "Oficina de calçado (exemplo)", "Calçado artesanal e reparação de sapatos.", "shoemaking", "sao-vicente", "calcado");
+                addExample(businesses, owner, subcategories, municipalities, "Treino pessoal (exemplo)", "Sessões de treino individual e em pequenos grupos.", "personal-training", "praia", "treino");
+                addExample(businesses, owner, subcategories, municipalities, "Aulas de dança (exemplo)", "Aulas de dança, funaná e kizomba para iniciantes.", "dance-lessons", "sao-vicente", "danca");
+                addExample(businesses, owner, subcategories, municipalities, "Explicações escolares (exemplo)", "Apoio escolar e explicações de matemática.", "tutoring", "santa-catarina", "explicacoes");
+                addExample(businesses, owner, subcategories, municipalities, "Ateliê de costura (exemplo)", "Arranjos de roupa e confeção por medida.", "sewing", "porto-novo", "costura");
+                addExample(businesses, owner, subcategories, municipalities, "Limpeza ao domicílio (exemplo)", "Limpeza de casas e pequenos espaços.", "cleaning", "boa-vista", "limpeza");
+                addExample(businesses, owner, subcategories, municipalities, "Informática local (exemplo)", "Reparação de computadores e assistência técnica.", "computer-repair", "praia", "informatica");
                 add(businesses, owner, "Novo negócio local", "Um negócio a aguardar análise.", "+238 260 0004", "new@example.test", "Praia, Santiago", BusinessStatus.PENDING);
             }
             // Backfill only our original sample rows, never guess at user-created listings.
@@ -94,6 +104,21 @@ public class DemoData {
                 if (changed) businesses.save(business);
             }
         };
+    }
+
+    private static void addExample(BusinessRepository businesses, User owner,
+                                   BusinessSubcategoryRepository subcategories, MunicipalityRepository municipalities,
+                                   String name, String description, String subcategory, String municipality, String identifier) {
+        Business business = new Business();
+        business.setOwner(owner);
+        business.setName(name);
+        business.setDescription(description);
+        business.setPhone("000");
+        business.setEmail(identifier + "@demo.example.test");
+        business.setStatus(BusinessStatus.APPROVED);
+        business.setSubcategory(subcategories.findById(subcategory).orElseThrow());
+        business.setMunicipality(municipalities.findById(municipality).orElseThrow());
+        businesses.save(business);
     }
 
     private static void add(BusinessRepository businesses, User owner, String name, String description,

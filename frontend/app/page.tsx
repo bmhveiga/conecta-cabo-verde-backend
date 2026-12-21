@@ -24,7 +24,7 @@ export default async function Home() {
         <div className="home-vision-grid">
           <a className="home-vision-current" href="#directory">
             <span className="home-vision-status"><span/> Disponível agora</span>
-            <h3>Descubra negócios</h3><p>Explore empresas locais, encontre serviços e contacte diretamente quem os oferece.</p><strong>Explorar diretório ↗</strong>
+            <h3>Descubra negócios</h3><p>Descubra profissionais independentes, produtos caseiros e serviços locais. Contacte diretamente quem os oferece.</p><strong>Explorar diretório ↗</strong>
           </a>
           <div className="home-vision-future">
             <p className="home-vision-future-label">Em desenvolvimento futuro</p>
@@ -41,7 +41,7 @@ export default async function Home() {
       </div>
     </section>
     <section className="home-owner-callout home-width">
-      <div><p className="home-overline">Para empreendedores e negócios locais</p><h2>Dê a conhecer o seu negócio a Cabo Verde.</h2><p>Crie uma página profissional, apresente os seus serviços e facilite o contacto com os clientes.</p></div>
+      <div><p className="home-overline">Para profissionais independentes, artesãos e empreendedores</p><h2>Transforme o seu talento em oportunidades.</h2><p>Trabalha por conta própria, produz em casa ou tem um pequeno negócio? Crie uma página profissional e deixe que Cabo Verde o descubra.</p></div>
       <Link className="home-owner-button" href={listHref}>{session ? "Gerir negócios" : "Registar o seu negócio"} <span aria-hidden="true">↗</span></Link>
     </section>
   </div>;
