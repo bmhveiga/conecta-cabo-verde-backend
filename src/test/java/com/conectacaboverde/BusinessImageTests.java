@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest(properties = "spring.datasource.url=jdbc:h2:mem:media-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1")
+@SpringBootTest(properties = {"spring.datasource.url=jdbc:h2:mem:media-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1", "conecta.demo.provider-examples=false"})
 @ActiveProfiles("demo")
 @AutoConfigureMockMvc
 class BusinessImageTests {

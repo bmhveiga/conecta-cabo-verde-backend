@@ -6,6 +6,15 @@ import com.conectacaboverde.business.entity.BusinessStatus;
 import com.conectacaboverde.business.repository.BusinessRepository;
 import com.conectacaboverde.user.repository.UserRepository;
 import com.conectacaboverde.catalog.service.CatalogSeed;
+import com.conectacaboverde.demo.DemoProviderSeed;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import javax.imageio.ImageIO;
+import java.io.ByteArrayInputStream;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +39,45 @@ class ExistingFlowTests {
     @Autowired BusinessRepository businesses;
     @Autowired UserRepository users;
     @Autowired CatalogSeed seed;
+    @Autowired DemoProviderSeed providerSeed;
+    @TempDir static Path mediaDirectory;
+    @DynamicPropertySource static void mediaProperties(DynamicPropertyRegistry registry) {
+        registry.add("conecta.media.directory", () -> mediaDirectory.toString());
+    }
+
+    @Test
+    void demoProvidersHaveRealImagesAndAreSeededOnlyOnce() throws Exception {
+        var initial = json.readTree(mvc.perform(get("/api/businesses")).andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+        var sampleIds = new ArrayList<Long>();
+        for (JsonNode entry : initial) {
+            if (!entry.path("email").asText().endsWith("@demo.example.test")) continue;
+            sampleIds.add(entry.get("id").asLong());
+            assertEquals(1, entry.get("images").size());
+            var cover = entry.get("images").get(0);
+            assertEquals("COVER", cover.get("type").asText());
+            var raw = mvc.perform(get(cover.get("thumbnailUrl").asText()))
+                    .andExpect(status().isOk()).andExpect(content().contentType("image/jpeg"))
+                    .andReturn().getResponse().getContentAsByteArray();
+            assertNotNull(ImageIO.read(new ByteArrayInputStream(raw)));
+        }
+        assertEquals(12, sampleIds.size());
+        // Re-running the actual seed should not duplicate examples or overwrite an edited record.
+        var edited = businesses.findById(sampleIds.getFirst()).orElseThrow();
+        String original = edited.getDescription();
+        edited.setDescription("Texto editado pelo proprietário");
+        businesses.saveAndFlush(edited);
+        try {
+            providerSeed.run();
+            assertEquals("Texto editado pelo proprietário", businesses.findById(edited.getId()).orElseThrow().getDescription());
+            var current = json.readTree(mvc.perform(get("/api/businesses")).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString());
+            assertEquals(initial.size(), current.size());
+        } finally {
+            edited.setDescription(original);
+            businesses.saveAndFlush(edited);
+        }
+    }
 
     @Test
     void catalogAndLegacyListings() throws Exception {

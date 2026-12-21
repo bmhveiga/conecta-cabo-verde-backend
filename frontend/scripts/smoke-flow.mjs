@@ -34,6 +34,16 @@ const directory = (await request("/")).text;
 assert.match(directory, /<html lang="pt"/);
 assert.equal(catalog.categories.find(c => c.id === "food-drink").name, "Alimentação e bebidas");
 for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produtores", "Explore as ilhas", "Em desenvolvimento futuro", "Escola Digital", "Mercado online"]) assert.ok(directory.includes(text), text);
+const demoProviders = (await request("/api/backend/businesses")).json().filter(b => b.email?.endsWith("@demo.example.test"));
+assert.equal(demoProviders.length, 12);
+for (const provider of demoProviders) {
+  const cover = provider.images.find(image => image.type === "COVER");
+  assert.ok(cover, provider.name);
+  const thumb = await fetch(base + "/api/backend" + cover.thumbnailUrl.replace(/^\/api/, ""));
+  assert.equal(thumb.status, 200);
+  assert.match(thumb.headers.get("content-type") ?? "", /image\/jpeg/);
+  assert.ok((await thumb.arrayBuffer()).byteLength > 0);
+}
 const homepageAsset = await fetch(base + "/images/cabo-verde-hero.webp");
 assert.equal(homepageAsset.status, 200);
 assert.match(homepageAsset.headers.get("content-type") ?? "", /image\/webp/);
