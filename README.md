@@ -114,7 +114,7 @@ The homepage prioritizes twelve service and producer shortcuts (home baking and 
 
 ### Platform navigation and future module previews
 
-Conecta has one shared module navigation, a contextual secondary navigation and one account area. The working directory is available at `/negocios` as well as the homepage. Independent previews include `/experiencias`, `/escola-digital`, `/mercado`, `/comunidade` and `/eventos`. The community preview has fictional discussions and theme/location filters; events has nine fictional listings with illustrative AI-generated photography, dates, prices, category, island and municipality filters. No posting, bookings, payments, courses, real events or backend tables are implemented by these previews.
+Conecta has one shared module navigation, a contextual secondary navigation and one account area. The working directory is available at `/negocios` as well as the homepage. Independent previews include `/experiencias`, `/escola-digital`, `/mercado`, `/comunidade` and `/eventos`. The community preview has fictional discussions and theme/location filters; events has nine fictional listings with illustrative AI-generated photography, dates, prices, category, island and municipality filters. Mercado now offers a 30-ad classifieds preview with filtering, detail routes and a validated local-only publication form. No posting, bookings, payments, courses, real events or backend tables are implemented by these previews. See [Classifieds architecture and limitations](docs/CLASSIFIEDS.md).
 
 The local demo shows all five previews by default; outside demo mode they are hidden by default. To override the server-side preview allowlist, create/edit `frontend/.env.local`:
 

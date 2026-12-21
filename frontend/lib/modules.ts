@@ -1,17 +1,17 @@
 /** Central registry. Availability is server-configured, not an authorization boundary. */
-export type ModuleLink = { label: string; hash?: string };
+export type ModuleLink = { label: string; hash?: string; path?: string };
 type ModuleDefinition = { id: string; label: string; href: string | null; summary: string; icon: string; status: "functional" | "preview" | "planned"; roadmapLabel?: string; roadmapOrder?: number; secondary: readonly ModuleLink[] };
 export const platformModules = [
   { id:"inicio", label:"Início", href:"/", summary:"Descubra Cabo Verde.", icon:"home", status:"functional", secondary:[] },
   { id:"negocios", label:"Negócios e serviços", href:"/negocios", summary:"Encontre profissionais e negócios locais.", icon:"briefcase", status:"functional",
     secondary:[{label:"Explorar negócios",hash:"directory"},{label:"Categorias",hash:"categories"},{label:"Ilhas e municípios",hash:"islands"}] },
-  { id:"experiencias", label:"Experiências", href:"/experiencias", summary:"Descubra atividades, cultura e lugares inesquecíveis.", icon:"compass", status:"preview", roadmapOrder:3,
+  { id:"mercado", label:"Mercado", href:"/mercado", roadmapLabel:"Mercado online", summary:"Compre, venda, encontre emprego e publique classificados.", icon:"tag", status:"preview", roadmapOrder:1,
+    secondary:[{label:"Explorar anúncios",hash:"listagens"},{label:"Categorias",hash:"categorias"},{label:"Publicar anúncio",path:"/mercado/publicar"}] },
+  { id:"experiencias", label:"Experiências", href:"/experiencias", summary:"Descubra atividades, cultura e lugares inesquecíveis.", icon:"compass", status:"preview", roadmapOrder:2,
     secondary:[{label:"Explorar experiências",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
-  { id:"escola-digital", label:"Escola Digital", href:"/escola-digital", summary:"Aprenda novas competências e partilhe conhecimentos através de cursos online.", icon:"graduation-cap", status:"preview", roadmapOrder:4,
+  { id:"escola-digital", label:"Escola Digital", href:"/escola-digital", summary:"Aprenda novas competências e partilhe conhecimentos através de cursos online.", icon:"graduation-cap", status:"preview", roadmapOrder:3,
     secondary:[{label:"Explorar cursos",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
-  { id:"mercado", label:"Mercado", href:"/mercado", roadmapLabel:"Mercado online", summary:"Compre, venda e ofereça serviços na sua comunidade.", icon:"tag", status:"preview", roadmapOrder:1,
-    secondary:[{label:"Explorar anúncios",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
-  { id:"comunidade", label:"Comunidade", href:"/comunidade", summary:"Participe em conversas, partilhe ideias e ligue-se às ilhas e à diáspora.", icon:"users", status:"preview", roadmapOrder:2,
+  { id:"comunidade", label:"Comunidade", href:"/comunidade", summary:"Participe em conversas, partilhe ideias e ligue-se às ilhas e à diáspora.", icon:"users", status:"preview", roadmapOrder:4,
     secondary:[{label:"Explorar conversas",hash:"discussoes"},{label:"Temas e localidades",hash:"filtros"},{label:"Ideias para a comunidade",hash:"ideias"}] },
   { id:"eventos", label:"Eventos", href:"/eventos", roadmapLabel:"Eventos e oportunidades", summary:"Encontre eventos, emprego e novas oportunidades.", icon:"calendar", status:"preview", roadmapOrder:5,
     secondary:[{label:"Explorar eventos",hash:"listagens"},{label:"Filtrar eventos",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
@@ -49,7 +49,7 @@ export function activeModule(pathname: string): ModuleId | undefined {
   return platformModules.find(m=>m.href && m.href!=="/" && (path===m.href || path.startsWith(m.href+"/")))?.id;
 }
 export function secondaryNavigation(module: PlatformModule, role: NavigationRole) {
-  const items: {label:string;href:string}[] = module.href ? module.secondary.map(link=>({label:link.label,href:module.href+"#"+link.hash})) : [];
+  const items: {label:string;href:string}[] = module.href ? module.secondary.map(link=>({label:link.label,href:"path" in link ? link.path : module.href+"#"+link.hash})) : [];
   if(module.id==="negocios") items.push(role==="ADMIN"?{label:"Analisar negócios",href:"/admin"}:role==="BUSINESS_OWNER"?{label:"Os meus negócios",href:"/owner"}:{label:"Registar negócio",href:"/register"});
   return items;
 }

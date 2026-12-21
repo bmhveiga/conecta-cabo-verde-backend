@@ -17,7 +17,7 @@ PowerShell: set `$env:NEXT_PUBLIC_DEMO_MODE="true"` in frontend shell; use `mvnw
 |---|---|
 | BACKEND_API_URL | Next server API base; defaults localhost:8081 |
 | NEXT_PUBLIC_DEMO_MODE | true for local sample UI, baked into production frontend build |
-| CONECTA_PREVIEW_MODULES | comma-separated experiencias,escola-digital,mercado,comunidade,eventos; unset shows all in demo, none otherwise; none disables all |
+| CONECTA_PREVIEW_MODULES | comma-separated mercado,experiencias,escola-digital,comunidade,eventos; unset shows all in demo, none otherwise; none disables all |
 | CONECTA_DESIGN_ENABLED | unset enables /design only in Next development or demo; true/false explicitly overrides; invalid values disabled |
 | DATABASE_URL, DATABASE_USERNAME, DATABASE_PASSWORD | Normal PostgreSQL config; demo profile overrides with local H2 |
 | JWT_SECRET | Required non-demo secret; never commit real values, use strong managed secrets |

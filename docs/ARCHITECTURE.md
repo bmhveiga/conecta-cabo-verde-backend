@@ -20,7 +20,7 @@ flowchart TD
 - User roles ADMIN and BUSINESS_OWNER. Public registration creates business owners; protected writes require backend authorization. Java checks role, ownership and public approval status, including image reads. Frontend decodes JWT claims for navigation only; cookie is HTTP-only, SameSite=Lax, Secure in production. Proxy forwards token and streams multipart/binary requests. No token stored in client JS.
 - MediaStorage is the storage abstraction; FileMediaStorage uses configurable persistent private filesystem. Image processing validates bytes and limits, normalizes images and thumbnails to JPEG, single logo/cover, gallery up to 15. Database stores references; demo images imported through same pipeline. No object storage implemented.
 - Public pages fetch approved businesses; detail currently selects from full list. Frontend filters by catalog and text in memory. The homepage and /negocios share the directory loader and existing filters. A central module registry provides global and contextual navigation, visibility and roadmap states. Preview pages are static fictional datasets with local filters (including community topics and event municipalities). They do not have backend tables or transactions. `CONECTA_PREVIEW_MODULES` controls links and direct routes independently. `/design` uses a separate server-side visibility setting.
-- No schema or backend change in this design-foundation phase.
+- No schema or backend change in Development 04. See [classifieds preview and future architecture](CLASSIFIEDS.md).
 
 ## Current API surface
 | Resource | Operations |

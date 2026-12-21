@@ -5,11 +5,11 @@ import { modulePreviews } from "../lib/module-previews.ts";
 
 const ids = (setting, demo) => resolvePreviewModules(setting, demo).map(module => module.id);
 test("preview defaults enable all modules in demo only", () => {
-  assert.deepEqual(ids(undefined, true), ["experiencias", "escola-digital", "mercado", "comunidade", "eventos"]);
+  assert.deepEqual(ids(undefined, true), ["mercado", "experiencias", "escola-digital", "comunidade", "eventos"]);
   assert.deepEqual(ids(undefined, false), []);
 });
 test("explicit allowlist works independently of demo, ignores unknown IDs and duplicates", () => {
-  assert.deepEqual(ids("mercado, EXPERIENCIAS, mercado,unknown", false), ["experiencias", "mercado"]);
+  assert.deepEqual(ids("mercado, EXPERIENCIAS, mercado,unknown", false), ["mercado", "experiencias"]);
   assert.deepEqual(ids("escola-digital", true), ["escola-digital"]);
   for (const setting of ["none", "", "unknown"]) assert.deepEqual(ids(setting, true), []);
 });

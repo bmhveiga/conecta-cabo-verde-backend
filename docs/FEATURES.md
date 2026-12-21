@@ -15,7 +15,7 @@ Statuses: **Implemented** = working feature in local demo/code; **Partial** = li
 | Engineering docs & design system | Implemented | Canonical tokens, shared primitives, internal interactive reference; incremental integration |
 | Experiences | Preview only | No hosts, availability, booking or payment |
 | Escola Digital | Preview only | No course purchase, enrollment, video or progress |
-| Mercado | Preview only | No ad publication/contact/transactions; Classificados planned |
+| Mercado | Preview only | 30 fictional ads; filters, details, local publication preview; no persistent CRUD/contact/transactions |
 | Community / forum | Preview only | Fictional conversations, themes and locations; live purpose remains undecided |
 | Events | Preview only | Fictional agenda with category, island, municipality and price filters |
 | Diaspora location data | Planned | Countries/cities alongside island discovery |

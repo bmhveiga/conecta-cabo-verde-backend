@@ -54,6 +54,14 @@ for (const [route, title, examples] of [
     assert.ok((await photo.arrayBuffer()).byteLength > 0);
   }
 }
+const market=(await request("/mercado")).text;
+assert.match(market,/30 anúncios de exemplo/);
+assert.match((await request("/mercado/telemovel")).text,/Anúncio fictício/);
+assert.match((await request("/mercado/publicar")).text,/Prévia do formulário/);
+await request("/mercado/does-not-exist",{status:404});
+const nav=directory.match(/<nav[^>]*aria-label="Áreas do Conecta"[^>]*>.*?<\/nav>/s)?.[0];
+assert.ok(nav);
+assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),["/","/negocios","/mercado","/experiencias","/escola-digital","/comunidade","/eventos"]);
 const businessDirectory = (await request("/negocios")).text;
 assert.ok(businessDirectory.includes('id="directory"'));
 assert.ok(businessDirectory.includes('id="categories"'));

@@ -13,7 +13,7 @@ node --experimental-strip-types --test scripts/*.test.mjs
 npm run build
 node scripts/design-routes.mjs # after a normal non-demo build
 ```
-Test catalog/filters, profile utilities, module registry, role-aware links, community/event filters, preview and design visibility. Type errors and build errors must be resolved. Do not commit generated next-env changes. No additional runtime dependencies added for design.
+Test classified taxonomy, 30 fixtures, photo paths, filters, draft field validation, official menu ordering, nested Mercado visibility, catalog/filters, profile utilities, module registry, role-aware links, community/event filters, preview and design visibility. Type errors and build errors must be resolved. Do not commit generated next-env changes. No additional runtime dependencies added for design.
 
 ## Connected regression
 Run API in demo profile and Next dev in demo mode (see DEPLOYMENT). From repository root `node frontend/scripts/smoke-flow.mjs` creates isolated test users/listings, verifies approval, visibility, authentication, media, profile rendering, preview images/routes and design reference. This is a mutating test only for test/demo environments. CI starts its own isolated DB.
