@@ -1,5 +1,9 @@
 import Link from "next/link";
 
 export default function NotFound() {
-  return <div className="container detail-page"><h1>Página não encontrada</h1><p>A página que procura não está disponível.</p><Link className="button" href="/">Voltar à página inicial</Link></div>;
+  return <section className="container auth-page">
+    <h1>Página não encontrada</h1>
+    <p className="muted">Esta página não existe ou ainda não está disponível.</p>
+    <Link href="/" className="button">Voltar ao Conecta</Link>
+  </section>;
 }

@@ -111,3 +111,22 @@ The public interface, owner and administrator areas, image management and valida
 
 ### Independent professionals and local producers
 The homepage prioritizes twelve service and producer shortcuts (home baking and ice cream, handmade décor and shoes, electricians, plumbers, personal trainers, dance teachers, tutors, tailoring, cleaning and computer repair). Each shortcut applies real category and subcategory IDs; registration and search expose the entire expanded taxonomy (20 categories and 108 subcategories). The seed adds new IDs on existing databases without deleting or reclassifying existing listings. A one-time demo-only upgrade creates twelve fictional provider examples with AI-generated photographs even in an existing demo database. Existing user-created listings, edits and uploaded images are preserved. New example data is marked "(exemplo)" and uses reserved example.test addresses. The bundled photographs are imported through the normal image processing and storage pipeline. Restarting does not duplicate or restore deleted examples. Set `conecta.demo.provider-examples=false` to disable initial seeding; production never runs the demo seed. The public directory uses compact cards with five columns on typical desktop widths, six on wide desktops and two on most phones.
+
+### Platform navigation and future module previews
+
+Conecta has one shared navigation and account area, with the existing directory (Negócios e serviços) and three independent preview routes: `/experiencias`, `/escola-digital`, and `/mercado`. Each preview has six fictional listings, AI-generated illustrative photography, sample prices in CVE, and local search/category filters (plus island filters where relevant). No bookings, course delivery, payments, marketplace listings or backend tables are implemented. Community remains a future module.
+
+The local demo shows all three previews by default; outside demo mode they are hidden by default. To override the preview allowlist, create/edit `frontend/.env.local` and set one of the following:
+
+```dotenv
+# Show all three previews explicitly:
+CONECTA_PREVIEW_MODULES=experiencias,escola-digital,mercado
+# Or only one preview:
+# CONECTA_PREVIEW_MODULES=experiencias
+# Or hide all previews:
+# CONECTA_PREVIEW_MODULES=none
+```
+
+Restart the frontend after a configuration change. Hidden preview links are removed from the shared navigation and homepage, and hidden routes return not found. Visible preview routes are marked noindex; this is not an authentication or security boundary, and the bundled fictional public images are not private. Each actual module can later be implemented and released independently, reusing the existing identity and authentication. No database migration is required for these previews.
+
+Run `node --experimental-strip-types --test scripts/modules.test.mjs` from `frontend` for preview visibility and filtering tests (Node.js 22+).

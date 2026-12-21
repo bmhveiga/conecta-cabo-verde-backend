@@ -47,7 +47,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
               <button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></button>
             </div>
           </form>
-          <div className="home-hero-links"><Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
+          <div className="home-hero-links"><Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas <span aria-hidden="true">→</span></a><a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
         </div>
         <div className="home-hero-image">
           <img src="/images/cabo-verde-hero.webp" alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />

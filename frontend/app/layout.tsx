@@ -3,6 +3,8 @@ import Link from "next/link";
 import "./globals.css";
 import { getSession } from "@/lib/session";
 import { SignOut } from "@/components/sign-out";
+import { ModuleNavigation } from "@/components/module-navigation";
+import { getVisiblePreviewModules } from "@/lib/modules";
 
 export const metadata: Metadata = {
   title: "Conecta Cabo Verde | Descobrir, Conectar, Pertencer",
@@ -16,10 +18,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand conecta-brand" href="/" aria-label="Página inicial do Conecta Cabo Verde"><span className="brand-symbol" aria-hidden="true"></span><span className="brand-wordmark">conecta<span>CV</span><span className="brand-dot">.</span><small>CABO VERDE</small></span></Link>
-          <nav aria-label="Navegação principal">
-            <Link href="/#directory">Diretório</Link>
-            <Link className="nav-discovery" href="/#islands">Ilhas</Link>
-            <Link className="nav-discovery" href="/#vision">A nossa visão</Link>
+          <ModuleNavigation modules={getVisiblePreviewModules()} />
+          <nav className="account-navigation" aria-label="Conta e gestão">
             {session?.role === "ADMIN" ? <><Link href="/admin">Analisar negócios</Link><Link href="/admin/users">Utilizadores</Link></>
               : session ? <Link href="/owner">Os meus negócios</Link>
               : <><Link className="nav-list-business" href="/register">Registar negócio</Link><Link href="/login">Entrar</Link></>}

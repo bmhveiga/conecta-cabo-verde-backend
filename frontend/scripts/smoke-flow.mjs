@@ -33,7 +33,25 @@ assert.ok(catalog.islands.find(i => i.id === "santiago").municipalities.some(m =
 const directory = (await request("/")).text;
 assert.match(directory, /<html lang="pt"/);
 assert.equal(catalog.categories.find(c => c.id === "food-drink").name, "Alimentação e bebidas");
-for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produtores", "Explore as ilhas", "Em desenvolvimento futuro", "Escola Digital", "Mercado online"]) assert.ok(directory.includes(text), text);
+for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produtores", "Explore as ilhas", "Em desenvolvimento futuro", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
+for (const [route, title, examples] of [
+  ["experiencias", "Experiências", ["capoeira", "cachupa", "pesca", "fogo", "pintura", "musica"]],
+  ["escola-digital", "Escola Digital", ["negocio", "fotografia", "informatica", "ingles", "costura", "culinaria"]],
+  ["mercado", "Mercado", ["bicicleta", "mesa", "telemovel", "maquina", "portatil", "guitarra"]]
+]) {
+  const preview = (await request("/" + route)).text;
+  assert.ok(preview.includes(title) && preview.includes("Em desenvolvimento"), route);
+  assert.match(preview, /noindex, nofollow/);
+  assert.ok(directory.includes('href="/' + route + '"'));
+  for (const name of examples) {
+    const path = "/images/previews/" + route + "/" + name + ".jpg";
+    assert.ok(preview.includes(path), path);
+    const photo = await fetch(base + path);
+    assert.equal(photo.status, 200, path);
+    assert.match(photo.headers.get("content-type") ?? "", /image\/jpeg/);
+    assert.ok((await photo.arrayBuffer()).byteLength > 0);
+  }
+}
 const demoProviders = (await request("/api/backend/businesses")).json().filter(b => b.email?.endsWith("@demo.example.test"));
 assert.equal(demoProviders.length, 12);
 for (const provider of demoProviders) {

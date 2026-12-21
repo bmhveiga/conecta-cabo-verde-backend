@@ -3,6 +3,7 @@ import { BusinessSearch } from "@/components/business-search";
 import { getApprovedBusinesses, type Business } from "@/lib/business";
 import { getCatalog, type Catalog } from "@/lib/catalog";
 import { getSession } from "@/lib/session";
+import { getVisiblePreviewModules } from "@/lib/modules";
 
 export default async function Home() {
   let businesses: Business[] = [];
@@ -11,6 +12,7 @@ export default async function Home() {
   try { [businesses, catalog] = await Promise.all([getApprovedBusinesses(), getCatalog()]); }
   catch { businesses = []; error = true; }
   const session = await getSession();
+  const previews = getVisiblePreviewModules();
   const listHref = session?.role === "ADMIN" ? "/admin" : session ? "/owner" : "/register";
 
   return <div className="conecta-home">
@@ -21,22 +23,17 @@ export default async function Home() {
           <div><p className="home-overline">A visão do Conecta</p><h2 id="vision-heading">Um país.<br />Mais possibilidades.</h2></div>
           <p>Estamos a construir um espaço digital para Cabo Verde, reunindo comércio, comunidade, aprendizagem e descoberta. O diretório de negócios é o nosso primeiro passo.</p>
         </div>
-        <div className="home-vision-grid">
+        <div className={`home-vision-grid${previews.length ? "" : " home-vision-grid-single"}`}>
           <a className="home-vision-current" href="#directory">
             <span className="home-vision-status"><span/> Disponível agora</span>
             <h3>Descubra negócios</h3><p>Descubra profissionais independentes, produtos caseiros e serviços locais. Contacte diretamente quem os oferece.</p><strong>Explorar diretório ↗</strong>
           </a>
-          <div className="home-vision-future">
-            <p className="home-vision-future-label">Em desenvolvimento futuro</p>
-            <div className="home-future-grid">
-              <article><h3>Mercado online</h3><p>Compre, venda e ofereça serviços na sua comunidade.</p></article>
-              <article><h3>Comunidade</h3><p>Participe em conversas, partilhe ideias e ligue-se às ilhas e à diáspora.</p></article>
-              <article><h3>Experiências</h3><p>Descubra atividades, cultura e lugares inesquecíveis.</p></article>
-              <article><h3>Escola Digital</h3><p>Aprenda novas competências e partilhe conhecimentos através de cursos online.</p></article>
-              <article><h3>Eventos e oportunidades</h3><p>Encontre eventos, emprego e novas oportunidades.</p></article>
-              <article><h3>Aplicações móveis</h3><p>Leve o Conecta consigo, onde quer que esteja.</p></article>
-            </div>
-          </div>
+          {previews.length > 0 && <div className="home-vision-future">
+            <p className="home-vision-future-label">Em desenvolvimento futuro · Prévia dos módulos</p>
+            <div className="home-future-grid">{previews.map(module => <Link key={module.id} href={module.href} className="home-future-link">
+              <h3>{module.label} <span aria-hidden="true">↗</span></h3><p>{module.summary}</p>
+            </Link>)}</div>
+          </div>}
         </div>
       </div>
     </section>

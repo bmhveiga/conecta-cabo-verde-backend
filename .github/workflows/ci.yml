@@ -54,6 +54,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --experimental-strip-types --test scripts/catalog-filters.test.mjs scripts/profile.test.mjs
+      - run: node --experimental-strip-types --test scripts/catalog-filters.test.mjs scripts/profile.test.mjs scripts/modules.test.mjs
       - run: npm run build
 
