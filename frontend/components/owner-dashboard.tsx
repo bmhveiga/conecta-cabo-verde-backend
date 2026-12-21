@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { businessCategory, businessLocation, businessStatusLabel, type Business } from "@/lib/business";
 import type { Catalog } from "@/lib/catalog";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
+import { Badge, State } from "./ui/primitives";
 import { ImageManager } from "./image-manager";
 import { BusinessForm, type BusinessFields } from "./business-form";
 
@@ -57,14 +58,14 @@ export function OwnerDashboard({ catalog }: { catalog: Catalog }) {
   return <div className="container dashboard-page">
     <p className="eyebrow">ÁREA DO PROPRIETÁRIO</p><h1>Os meus negócios</h1>
     <p className="muted">Crie e faça a gestão dos seus negócios. Os novos negócios aguardam aprovação.</p>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    {notice && <p className="form-notice" role="status">{notice}</p>}
+    {error && <State className="form-error" kind="error">{error}</State>}
+    {notice && <State className="form-notice" kind="success">{notice}</State>}
     <div className="dashboard-grid">
       <BusinessForm key={editing?.id ?? "new"} business={editing} catalog={catalog} busy={busy || mediaBusy} onSave={save} onCancel={() => setEditing(undefined)} />
       <section><h2>Negócios submetidos</h2>
-        {loading ? <p className="muted">A carregar os seus negócios…</p> :
+        {loading ? <State kind="loading">A carregar os seus negócios…</State> :
           businesses.length ? businesses.map(b => <article className="listing-row" key={b.id}>
-            <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><p className="muted">{businessCategory(b) || "Categoria não selecionada"}{!b.municipalityId && " · Edite para selecionar a localização"}</p><span className={`status status-${b.status.toLowerCase()}`}>{businessStatusLabel(b.status)}</span></div>
+            <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><p className="muted">{businessCategory(b) || "Categoria não selecionada"}{!b.municipalityId && " · Edite para selecionar a localização"}</p><Badge tone={b.status === "PENDING" ? "warning" : b.status === "REJECTED" ? "danger" : "success"} className={`status status-${b.status.toLowerCase()}`}>{businessStatusLabel(b.status)}</Badge></div>
             <div className="inline-actions">
               <button className="secondary-button" disabled={busy || mediaBusy} onClick={() => { setEditing(b); setMediaBusiness(b); }}>Editar</button>
               <button className="secondary-button" disabled={busy || mediaBusy} onClick={() => setMediaBusiness(b)}>Imagens</button>

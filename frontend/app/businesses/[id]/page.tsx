@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { cache } from "react";
+import { ProfileHeader, ListingGrid } from "@/components/ui/primitives";
 import { BusinessPhotos } from "@/components/business-photos";
 import { BusinessCard } from "@/components/business-card";
 import { ShareProfile } from "@/components/share-profile";
@@ -46,12 +47,7 @@ export default async function BusinessPage({ params }: Props) {
       <BusinessPhotos name={business.name} images={images} variant="cover" />
       <div className="profile-identity">
         <BusinessPhotos name={business.name} images={images} variant="logo" />
-        <div className="profile-name">
-          <div className="profile-category">{businessCategory(business) || "Negócio local"}</div>
-          <h1>{business.name}</h1>
-          {business.tagline && <p className="profile-tagline">{business.tagline}</p>}
-          {hasLocation && <p className="profile-place"><span aria-hidden="true">⌖</span> {location}</p>}
-        </div>
+        <ProfileHeader className="profile-name" name={business.name} category={businessCategory(business) || "Negócio local"} tagline={business.tagline} location={hasLocation ? location : undefined}/>
         <div className="profile-primary-actions">
           {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="profile-solid">WhatsApp ↗</a> :
             phone ? <a href={`tel:${phone}`} className="profile-solid">Ligar para o negócio</a> : <a href="#contact" className="profile-solid">Contacto</a>}
@@ -88,6 +84,6 @@ export default async function BusinessPage({ params }: Props) {
         </section>
       </aside>
     </div>
-    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/#directory">Ver diretório ↗</Link></div><div className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</div></section>}
+    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</ListingGrid></section>}
   </article>;
 }

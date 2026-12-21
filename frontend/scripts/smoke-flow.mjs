@@ -52,6 +52,12 @@ for (const [route, title, examples] of [
     assert.ok((await photo.arrayBuffer()).byteLength > 0);
   }
 }
+const design = (await request("/design")).text;
+assert.match(design, /Sistema de design Conecta/);
+assert.match(design, /noindex, nofollow/);
+assert.ok(design.includes("Formulários e validação"));
+assert.ok(design.includes("Pesquisa, filtros e cartões"));
+assert.ok(!directory.includes('href="/design"'));
 const demoProviders = (await request("/api/backend/businesses")).json().filter(b => b.email?.endsWith("@demo.example.test"));
 assert.equal(demoProviders.length, 12);
 for (const provider of demoProviders) {

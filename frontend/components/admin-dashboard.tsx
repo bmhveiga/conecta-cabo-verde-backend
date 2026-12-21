@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { businessCategory, businessLocation, businessStatusLabel, type Business } from "@/lib/business";
+import { Badge, State } from "./ui/primitives";
 import { ImageManager } from "./image-manager";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 
@@ -44,9 +45,9 @@ export function AdminDashboard() {
   return <div className="container dashboard-page">
     <p className="eyebrow">ADMINISTRAÇÃO</p><h1>Analisar negócios</h1>
     <p className="muted">Os negócios aprovados aparecem no diretório público.</p>
-    {error && <p className="form-error" role="alert">{error}</p>}
-    {notice && <p className="form-notice" role="status">{notice}</p>}
-    {loading ? <p className="muted">A carregar negócios…</p> : pending.length ? pending.map(b => <article className="review-card" key={b.id}>
+    {error && <State className="form-error" kind="error">{error}</State>}
+    {notice && <State className="form-notice" kind="success">{notice}</State>}
+    {loading ? <State kind="loading">A carregar negócios…</State> : pending.length ? pending.map(b => <article className="review-card" key={b.id}>
       <h2>{b.name}</h2><p className="muted">{businessCategory(b) || "Categoria não selecionada"}</p><p>{b.description}</p><p className="muted">{businessLocation(b)} · {b.phone}{b.email && ` · ${b.email}`}</p>
       <div className="review-actions"><button className="secondary-button" disabled={mediaBusy} onClick={() => setMediaBusiness(b)}>Imagens</button><button className="button" disabled={busy !== null || mediaBusy} onClick={() => decide(b.id, "approve")}>Aprovar</button>
       <button className="secondary-button" disabled={busy !== null || mediaBusy} onClick={() => decide(b.id, "reject")}>Rejeitar</button></div>

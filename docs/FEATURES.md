@@ -1,0 +1,26 @@
+# Feature inventory
+Statuses: **Implemented** = working feature in local demo/code; **Partial** = limitations; **Preview only** = illustrative UI, no live domain workflow; **Planned**; **Decision** = still exploring. Implemented does not mean publicly deployed.
+
+| Capability | Status | Notes |
+|---|---|---|
+| Business registration & owner CRUD | Implemented | Moderation required for public visibility |
+| Admin approval/rejection, user management | Implemented | Backend ownership and roles |
+| Catalog (category/subcategory/island/municipality) | Implemented | 20 categories, 10 islands, 22 municipalities; nullable legacy classifications |
+| Directory search and filters | Implemented | Client-side full list; scaling work later |
+| Business image management | Implemented | Logo/cover/gallery, compression, thumbnails, access checks |
+| Business Profile 2.0 | Implemented | Services, contacts, gallery, hours, social links, external location link |
+| Homepage / Portuguese / compact layouts | Implemented | Existing UI preserved |
+| Demo examples and media | Implemented | Demo-only fictional records, persistent isolated local H2 |
+| Shared navigation & configurable visibility | Implemented | Direct hidden preview routes return 404 |
+| Engineering docs & design system | Implemented | Canonical tokens, shared primitives, internal interactive reference; incremental integration |
+| Experiences | Preview only | No hosts, availability, booking or payment |
+| Escola Digital | Preview only | No course purchase, enrollment, video or progress |
+| Mercado | Preview only | No ad publication/contact/transactions; Classificados planned |
+| Community / forum | Decision | Purpose undecided; placeholder not yet created |
+| Events | Planned | Placeholder not yet created |
+| Diaspora location data | Planned | Countries/cities alongside island discovery |
+| Interactive map | Planned | Existing profiles only link externally |
+| Unified dashboard/identity | Partial | Owner/admin accounts; no multi-module personal activity |
+| Global search, favourites, ratings, messaging, notifications | Planned | No implementations in this phase |
+| Production readiness | Partial | Local demo and CI; migration, security, hosting & operations still needed |
+| Android/iOS | Planned | No apps |

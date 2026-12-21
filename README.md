@@ -130,3 +130,9 @@ CONECTA_PREVIEW_MODULES=experiencias,escola-digital,mercado
 Restart the frontend after a configuration change. Hidden preview links are removed from the shared navigation and homepage, and hidden routes return not found. Visible preview routes are marked noindex; this is not an authentication or security boundary, and the bundled fictional public images are not private. Each actual module can later be implemented and released independently, reusing the existing identity and authentication. No database migration is required for these previews.
 
 Run `node --experimental-strip-types --test scripts/modules.test.mjs` from `frontend` for preview visibility and filtering tests (Node.js 22+).
+
+## Engineering foundations and design system
+
+Start with [AGENTS.md](AGENTS.md) for contributor/AI instructions. The [vision](docs/VISION.md), [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [features](docs/FEATURES.md), [roadmap](docs/ROADMAP.md), [testing](docs/TESTING.md) and [deployment](docs/DEPLOYMENT.md) documents distinguish implemented behavior from future decisions.
+
+The development reference page is available at http://127.0.0.1:3000/design in the demo or development mode. Use `CONECTA_DESIGN_ENABLED=false` in `frontend/.env.local` to hide it; explicit true enables it in other environments. It is not linked in public navigation, is noindex, and is disabled by default in non-demo production. It uses shared components and fictional local examples without changing records. No database migration, Java changes or new runtime dependencies.

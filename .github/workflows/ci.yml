@@ -2,7 +2,7 @@ name: Build web app
 on:
   pull_request:
   push:
-    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign]
+    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations]
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -13,7 +13,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: chmod +x mvnw && ./mvnw test
+      - run: chmod +x mvnw && ./mvnw package
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -54,6 +54,7 @@ jobs:
         with:
           node-version: '22'
       - run: npm ci
-      - run: node --experimental-strip-types --test scripts/catalog-filters.test.mjs scripts/profile.test.mjs scripts/modules.test.mjs
+      - run: node --experimental-strip-types --test scripts/*.test.mjs
       - run: npm run build
+      - run: node scripts/design-routes.mjs
 

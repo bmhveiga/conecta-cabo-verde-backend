@@ -1,0 +1,30 @@
+# Local development and deployment
+
+## Windows demo (persistent, fictional data)
+Java 21 JDK, Node 22+, Git. From repository root (contains pom.xml), close older backend and frontend server windows. Run `START-DEMO.cmd`. It binds localhost ports 8081 and 3000, starts Spring demo profile and Next dev, then opens browser. Demo H2 persists as conecta-demo.mv.db, media in media-data/ unless configured. Keep both server windows open. Stop both before backup, branch switching or restarting. Do not delete H2 or media directories; back them up together.
+
+Manual alternatives (separate shells):
+```sh
+./mvnw spring-boot:run -Dspring-boot.run.profiles=demo
+cd frontend
+npm ci
+NEXT_PUBLIC_DEMO_MODE=true npm run dev -- --hostname 127.0.0.1 --port 3000
+```
+PowerShell: set `$env:NEXT_PUBLIC_DEMO_MODE="true"` in frontend shell; use `mvnw.cmd` for Java.
+
+## Configuration
+| Setting | Purpose |
+|---|---|
+| BACKEND_API_URL | Next server API base; defaults localhost:8081 |
+| NEXT_PUBLIC_DEMO_MODE | true for local sample UI, baked into production frontend build |
+| CONECTA_PREVIEW_MODULES | comma-separated experiencias,escola-digital,mercado; unset shows all in demo, none otherwise; none disables all |
+| CONECTA_DESIGN_ENABLED | unset enables /design only in Next development or demo; true/false explicitly overrides; invalid values disabled |
+| DATABASE_URL, DATABASE_USERNAME, DATABASE_PASSWORD | Normal PostgreSQL config; demo profile overrides with local H2 |
+| JWT_SECRET | Required non-demo secret; never commit real values, use strong managed secrets |
+| MEDIA_DIRECTORY | Persistent private media volume, default media-data |
+| PORT | Java API port, default 8081 |
+
+Frontend overrides go in ignored `frontend/.env.local`; restart server after change. Reference page: http://127.0.0.1:3000/design. Do not publish a development or demo build; explicit enablement is not authentication. Hidden preview and design links/routes are not access control. Source and public sample images are not confidential.
+
+## Production considerations — not deployed
+Build a normal (non-demo) frontend with preview and design flags unset or disabled. Host Java behind HTTPS/private network, use secure session cookies and real PostgreSQL with least privilege. Add versioned migrations before public launch (`ddl-auto=update` currently); plan rollback/backup and media reconciliation. Back up database and private media together, test restores. Disable demo profile and seed credentials; manage secrets, update dependencies, complete auth/CSRF/rate-limit/security/privacy review, monitoring/logs, alerting, rate limits and moderation before deployment. Choose payment, mapping and video providers only when relevant modules require them. No cloud resources provisioned in this phase.

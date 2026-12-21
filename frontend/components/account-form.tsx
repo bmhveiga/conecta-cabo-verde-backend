@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Input, Button, State } from "./ui/primitives";
 import { api, errorMessage, type Role } from "@/lib/api-client";
 
 export function AccountForm({ mode }: { mode: "login" | "register" }) {
@@ -28,11 +29,11 @@ export function AccountForm({ mode }: { mode: "login" | "register" }) {
     <h1>{mode === "login" ? "Bem-vindo de volta" : "Registar o seu negócio"}</h1>
     <p className="muted">{mode === "login" ? "Entre para gerir o seu negócio." : "Crie uma conta de proprietário para submeter um negócio para análise."}</p>
     <form onSubmit={submit}>
-      {mode === "register" && <label>Nome completo<input name="fullName" required /></label>}
-      <label>E-mail<input name="email" type="email" required /></label>
-      <label>Palavra-passe<input name="password" type="password" minLength={6} required /></label>
-      {error && <p role="alert" className="form-error">{error}</p>}
-      <button className="button" disabled={busy}>{busy ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}</button>
+      {mode === "register" && <label>Nome completo<Input name="fullName" required /></label>}
+      <label>E-mail<Input name="email" type="email" required /></label>
+      <label>Palavra-passe<Input name="password" type="password" minLength={6} required /></label>
+      {error && <State kind="error" className="form-error">{error}</State>}
+      <Button type="submit" className="button" disabled={busy}>{busy ? "Aguarde…" : mode === "login" ? "Entrar" : "Criar conta"}</Button>
     </form>
     <p>{mode === "login" ? <>É novo por aqui? <Link href="/register">Criar uma conta</Link></> : <>Já tem conta? <Link href="/login">Entrar</Link></>}</p>
   </div></div>;

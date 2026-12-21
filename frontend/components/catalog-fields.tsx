@@ -1,18 +1,19 @@
 "use client";
 
+import { Field, Select } from "./ui/primitives";
 import { changeClassification, prioritizeCategories, type Catalog, type CatalogOption, type Classification } from "@/lib/catalog";
 
 function SelectField({ name, label, options, value, placeholder, required, disabled, onChange }: {
   name: keyof Classification; label: string; options: CatalogOption[]; value: string;
   placeholder: string; required: boolean; disabled?: boolean; onChange: (id: string) => void;
 }) {
-  return <label className="catalog-field">{label}
-    <select name={name} value={value} required={required} disabled={disabled}
+  return <Field className="catalog-field" label={label}>
+    <Select name={name} value={value} required={required} disabled={disabled}
       onChange={event => onChange(event.target.value)}>
       <option value="">{placeholder}</option>
       {options.map(option => <option key={option.id} value={option.id}>{option.name}</option>)}
-    </select>
-  </label>;
+    </Select>
+  </Field>;
 }
 
 export function CatalogFields({ catalog, values, onChange, required = false, disabled = false }: {

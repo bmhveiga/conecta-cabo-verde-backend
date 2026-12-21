@@ -1,6 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Button, Field, SearchInput, Select, State, FilterPanel, ListingGrid, SectionHeading } from "./ui/primitives";
+import { ModuleListingCard } from "./module-listing-card";
 import { filterPreviewListings, type PreviewListing } from "@/lib/modules";
 
 export function ModulePreviewList({ listings, title, searchPlaceholder, locationLabel, emptyMessage }: {
@@ -14,20 +16,14 @@ export function ModulePreviewList({ listings, title, searchPlaceholder, location
   const filtered = useMemo(() => filterPreviewListings(listings, query, category, location), [listings, query, category, location]);
 
   return <section className="module-preview-list" aria-labelledby="preview-list-heading">
-    <div className="module-list-heading"><h2 id="preview-list-heading">{title}</h2><span>Exemplos ilustrativos</span></div>
-    <div className="module-preview-filters">
-      <label className="module-preview-search">Pesquisar<input type="search" value={query} onChange={e => setQuery(e.target.value)} placeholder={searchPlaceholder} /></label>
-      <label>Categoria<select value={category} onChange={e => setCategory(e.target.value)}><option value="">Todas as categorias</option>{categories.map(value => <option key={value} value={value}>{value}</option>)}</select></label>
-      {locationLabel && <label>{locationLabel}<select value={location} onChange={e => setLocation(e.target.value)}><option value="">Todas as ilhas</option>{locations.map(value => <option key={value} value={value}>{value}</option>)}</select></label>}
-      {(query || category || location) && <button type="button" className="clear-filters" onClick={() => {setQuery(""); setCategory(""); setLocation("");}}>Limpar filtros</button>}
-    </div>
+    <SectionHeading className="module-list-heading" id="preview-list-heading" title={title} aside="Exemplos ilustrativos"/>
+    <FilterPanel className="module-preview-filters">
+      <Field className="module-preview-search" label="Pesquisar"><SearchInput value={query} onChange={e => setQuery(e.target.value)} placeholder={searchPlaceholder}/></Field>
+      <Field label="Categoria"><Select value={category} onChange={e => setCategory(e.target.value)}><option value="">Todas as categorias</option>{categories.map(value => <option key={value} value={value}>{value}</option>)}</Select></Field>
+      {locationLabel && <Field label={locationLabel}><Select value={location} onChange={e => setLocation(e.target.value)}><option value="">Todas as ilhas</option>{locations.map(value => <option key={value} value={value}>{value}</option>)}</Select></Field>}
+      {(query || category || location) && <Button variant="text" className="clear-filters" onClick={() => {setQuery(""); setCategory(""); setLocation("");}}>Limpar filtros</Button>}
+    </FilterPanel>
     <p className="module-result-count" aria-live="polite">{filtered.length} {filtered.length === 1 ? "exemplo" : "exemplos"} · Preços ilustrativos</p>
-    {filtered.length > 0 ? <div className="module-preview-grid">{filtered.map(item => <article key={item.id} className="module-preview-card">
-      <img src={item.image} alt="" loading="lazy" width={506} height={506} />
-      <div className="module-card-body">
-        <p className="module-card-category">{item.category}</p><h3>{item.title}</h3><p className="module-card-detail">{[item.location,item.detail].join(" · ")}</p>
-        <p className="module-card-description">{item.description}</p><p className="module-card-price">{item.price}</p>
-      </div>
-    </article>)}</div> : <div className="empty-state">{emptyMessage}</div>}
+    {filtered.length > 0 ? <ListingGrid className="module-preview-grid">{filtered.map(item => <ModuleListingCard key={item.id} item={item}/>)}</ListingGrid> : <State className="empty-state">{emptyMessage}</State>}
   </section>;
 }

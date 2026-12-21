@@ -1,0 +1,23 @@
+# Roadmap
+
+Adjust priorities as product learning and capacity change. Each module must have its own release criteria and visibility controls; previews are not public transactions.
+
+| Order | Phase | Dependency / scope |
+|---|---|---|
+| 1 | Engineering foundations + design system | Current phase; document architecture, tokens and reusable UI |
+| 2 | Comunidade and Eventos previews | Shared navigation/visibility; leave community purpose open |
+| 3 | Mercado → Classificados | Preview first; simple quick ads for products, jobs, housing, services, requests and donations |
+| 4 | Diáspora geography | Add countries/cities without misclassifying as an island; safe migration and backward compatibility |
+| 5 | Interactive map | Geographical data, municipality filters, independent enabled module layers, privacy for exact locations |
+| 6 | Unified accounts & personal dashboard | Identity boundaries, purchaser/creator activities, contextual navigation |
+| 7 | Global search & favourites | Published/visible results only, query and pagination |
+| 8 | Reviews, messaging, notifications | Moderation, permissions, abuse prevention |
+| 9 | Functional Classificados | Ads CRUD, expiry, moderation, contact; no cart required |
+| 10 | Functional Eventos | Publish, discover, organizer, optional attendance |
+| 11 | Experiences & reservations | Hosts, availability, capacity, cancelation, payment decisions |
+| 12 | Escola Digital & LMS | Instructor studio, video service, purchases, enrollment, Os meus cursos, lesson progress |
+| 13 | Comunidade | Decide purpose, groups/discussions, moderation |
+| 14 | Production security & deployment | Continuous security work throughout; explicit migration, storage, backups, monitoring, privacy and load gates before any real public release |
+| 15 | Mobile | Reuse API/identity, responsive experience and store readiness |
+
+No deadline or provider is committed. Before making a module live, confirm actual functionality, test isolated workflows, operations and user adoption strategy.

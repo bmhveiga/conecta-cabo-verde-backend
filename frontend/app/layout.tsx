@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import "../styles/tokens.css";
+import "../styles/components.css";
 import "./globals.css";
 import { getSession } from "@/lib/session";
 import { SignOut } from "@/components/sign-out";

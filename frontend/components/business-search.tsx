@@ -5,6 +5,7 @@ import Link from "next/link";
 import { filterBusinesses, type Business } from "@/lib/business";
 import { availableDiscoveryServices, emptyClassification, type Catalog, type Classification } from "@/lib/catalog";
 import { CatalogFields } from "./catalog-fields";
+import { SearchInput, Select, Button, State, ListingGrid } from "./ui/primitives";
 import { BusinessCard } from "./business-card";
 
 export function BusinessSearch({ businesses, catalog, error = false, listHref }: {
@@ -41,10 +42,10 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
           <p className="home-hero-copy">Descubra quem cria, produz, ensina e presta serviços nas nossas ilhas. Valorize o talento local.</p>
           <form className="home-hero-search" onSubmit={search} aria-label="Pesquisar no diretório de negócios">
             <label htmlFor="hero-search">O que procura?</label>
-            <input id="hero-search" type="search" value={heroQuery} onChange={e => setHeroQuery(e.target.value)} placeholder="Ex.: bolos, eletricista, aulas…" disabled={error}/>
+            <SearchInput id="hero-search" value={heroQuery} onChange={e => setHeroQuery(e.target.value)} placeholder="Ex.: bolos, eletricista, aulas…" disabled={error}/>
             <div className="home-search-row">
-              <label className="home-island-select"><span className="sr-only">Escolher uma ilha</span><select value={heroIsland} onChange={e => setHeroIsland(e.target.value)} disabled={error}><option value="">Todas as ilhas</option>{islands.map(i => <option value={i.id} key={i.id}>{i.name}</option>)}</select></label>
-              <button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></button>
+              <label className="home-island-select"><span className="sr-only">Escolher uma ilha</span><Select value={heroIsland} onChange={e => setHeroIsland(e.target.value)} disabled={error}><option value="">Todas as ilhas</option>{islands.map(i => <option value={i.id} key={i.id}>{i.name}</option>)}</Select></label>
+              <Button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></Button>
             </div>
           </form>
           <div className="home-hero-links"><Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas <span aria-hidden="true">→</span></a><a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
@@ -76,22 +77,22 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref }:
       </section>}
       <section id="directory" className="home-section home-directory directory" aria-labelledby="directory-heading">
         <div className="home-section-heading"><div><p className="home-overline">Diretório de negócios locais</p><h2 id="directory-heading" tabIndex={-1}>Explore negócios e serviços locais</h2></div><p className="home-section-copy">Conheça artesãos, profissionais independentes e pequenos negócios de todas as ilhas.</p></div>
-        {error ? <div role="alert" className="error-state">O diretório está temporariamente indisponível. Tente novamente mais tarde.</div> : <>
+        {error ? <State kind="error" className="error-state">O diretório está temporariamente indisponível. Tente novamente mais tarde.</State> : <>
           <div className="directory-filters home-filter-panel">
             <label htmlFor="business-search" className="search-label">Pesquisar profissionais, serviços ou localidades</label>
-            <input id="business-search" className="search-input" type="search" value={query}
+            <SearchInput id="business-search" className="search-input" value={query}
               onChange={event => setQuery(event.target.value)} placeholder="Nome, serviço, profissão ou bairro" />
             <div className="filter-grid"><CatalogFields catalog={catalog} values={filters} onChange={setFilters} /></div>
             <div className="filter-footer"><p className="result-count" aria-live="polite">{results.length} {results.length === 1 ? "negócio encontrado" : "negócios encontrados"}</p>
-              {(query || Object.values(filters).some(Boolean)) && <button type="button" className="clear-filters" onClick={() => { setQuery(""); setFilters(emptyClassification); }}>Limpar filtros</button>}
+              {(query || Object.values(filters).some(Boolean)) && <Button variant="text" className="clear-filters" onClick={() => { setQuery(""); setFilters(emptyClassification); }}>Limpar filtros</Button>}
             </div>
           </div>
-          {results.length ? <div className="business-grid home-business-grid">{results.map(business => <BusinessCard key={business.id} business={business} />)}</div> : <div className="empty-state">Ainda não há negócios nesta pesquisa. Altere os filtros ou convide um profissional a registar-se.</div>}
+          {results.length ? <ListingGrid className="business-grid home-business-grid">{results.map(business => <BusinessCard key={business.id} business={business} />)}</ListingGrid> : <State className="empty-state">Ainda não há negócios nesta pesquisa. Altere os filtros ou convide um profissional a registar-se.</State>}
         </>}
       </section>
       <section className="home-section home-islands" id="islands" aria-labelledby="islands-heading">
         <div className="home-section-heading"><div><p className="home-overline">Por todo o arquipélago</p><h2 id="islands-heading">Explore as ilhas</h2></div><p className="home-section-copy">Cada ilha tem a sua identidade. Descubra negócios e serviços nos lugares que mais lhe interessam.</p></div>
-        {error ? <div className="empty-state">Os dados das ilhas estão temporariamente indisponíveis.</div> : <div className="home-island-grid">{islands.map(island => <button type="button" key={island.id} className="home-island-card"
+        {error ? <State className="empty-state">Os dados das ilhas estão temporariamente indisponíveis.</State> : <div className="home-island-grid">{islands.map(island => <button type="button" key={island.id} className="home-island-card"
           onClick={() => discover({...emptyClassification, islandId:island.id})}>
           <div><strong>{island.name}</strong><span>{count("islandId", island.id)} {count("islandId", island.id) === 1 ? "negócio" : "negócios"} · {island.municipalities.length} {island.municipalities.length === 1 ? "município" : "municípios"}</span></div><span aria-hidden="true">→</span>
         </button>)}</div>}
