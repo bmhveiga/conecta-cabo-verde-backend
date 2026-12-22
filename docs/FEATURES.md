@@ -18,7 +18,7 @@ Statuses: **Implemented** = working feature in local demo/code; **Partial** = li
 | Mercado | Preview only | 30 fictional ads; filters, details, local publication preview; no persistent CRUD/contact/transactions |
 | Community / forum | Preview only | Fictional conversations, themes and locations; live purpose remains undecided |
 | Events | Preview only | Fictional agenda with category, island, municipality and price filters |
-| Diaspora location data | Planned | Countries/cities alongside island discovery |
+| Diaspora location data | Partial / preview only | 15-country geography catalog, shared selectors, URL filters, 26 fictional examples; international persistence not implemented |
 | Interactive map | Planned | Existing profiles only link externally |
 | Unified dashboard/identity | Partial | Owner/admin accounts; no multi-module personal activity |
 | Global search, favourites, ratings, messaging, notifications | Planned | No implementations in this phase |

@@ -61,3 +61,6 @@ Production requires hosted PostgreSQL, private secrets, proper migrations, and d
 After creating a listing in My businesses, the image manager opens below the owner dashboard. Existing listings have an Images button, and editing a listing also opens the image manager. Choose or drop a logo, cover or gallery photos; gallery uploads run sequentially and show progress. Use the arrow buttons to reorder gallery photos and Remove to delete. Administrators can manage images in the review dashboard and for approved or rejected listings. Open any approved business to view its photos and enlarge them.
 
 The Next.js route handler forwards multipart uploads and binary image responses to the Java API using the same HTTP-only cookie authentication as the existing JSON requests. Set `BACKEND_API_URL` as before. The backend owns persistent image storage; see the repository README for storage and limits.
+
+
+Diáspora preview: /diaspora, CONECTA_DIASPORA_ENABLED (default enabled in local demo only). Shared geography selectors preserve existing domestic catalog IDs. International content is illustrative, not persisted. See ../docs/DIASPORA.md.

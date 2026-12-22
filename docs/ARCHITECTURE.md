@@ -52,3 +52,6 @@ flowchart TD
 
 ## Known debt / production gates
 Hibernate `ddl-auto=update` is not a migration strategy; adopt versioned migrations before production. Need deployment/secret rotation, backup/restore drills, auth/rate-limit and CSRF review, dependency/security review, observability, privacy/moderation policies, data lifecycle, production storage, pagination and dedicated detail/query endpoints. Full-list fetching / client-side filtering won't scale indefinitely. Existing global CSS has historical cascade overrides; consolidate gradually with regression tests rather than wholesale rewrite. UI test coverage is not exhaustive. Demo users and seed data must stay isolated.
+
+## Development 05
+Shared frontend geography, validated URL context and international preview are documented in [DIASPORA](DIASPORA.md). Existing Java domestic catalog remains authoritative; no migration or international persistence yet.

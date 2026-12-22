@@ -8,6 +8,7 @@ const basePort = Number(process.env.DESIGN_TEST_PORT ?? 3090);
 for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200], [2, "false", 404], [3, "false", 404]]) {
   const port = basePort + index;
   const env = {...process.env, NEXT_PUBLIC_DEMO_MODE: "false", CONECTA_PREVIEW_MODULES: index===3?"comunidade,eventos,mercado":"none"};
+  if(index===1 || index===3) env.CONECTA_DIASPORA_ENABLED="true"; else if(index===2) env.CONECTA_DIASPORA_ENABLED="false"; else delete env.CONECTA_DIASPORA_ENABLED;
   if (setting === undefined) delete env.CONECTA_DESIGN_ENABLED; else env.CONECTA_DESIGN_ENABLED = setting;
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {env, stdio:"pipe"});
   let logs = "";
@@ -39,9 +40,22 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
     }
     for(const path of ["/mercado/publicar","/mercado/telemovel"]) assert.equal((await fetch(base+path)).status,index===3?200:404,path);
     assert.equal((await fetch(base+"/mercado/does-not-exist")).status,404);
+    const diaspora=await fetch(base+"/diaspora");
+    assert.equal(diaspora.status,index===1||index===3?200:404);
+    if(diaspora.ok){
+      const body=await diaspora.text();
+      assert.match(body,/noindex, nofollow/);
+      assert.match(body,/Conteúdo fictício/);
+      assert.match(body,index===1?/5 exemplos encontrados/:/18 exemplos encontrados/);
+      const filtered=await (await fetch(base+"/diaspora?country=US&region=US-MA&city=US-MA%3Aquincy&module=negocios")).text();
+      assert.match(filtered,/1 exemplo encontrado/);
+      assert.match(filtered,/Serviços de eletricidade/);
+      assert.ok(!filtered.includes("Bolos caseiros com sabor de Cabo Verde"));
+    }
     const directory=await fetch(base+"/negocios");
     assert.equal(directory.status,200);
     const home=await (await fetch(base)).text();
+    assert.equal(home.includes('href="/diaspora"'),index===1||index===3);
     for(const label of ["Comunidade","Eventos e oportunidades","Aplicações móveis"]) assert.ok(home.includes(label));
     for(const module of ["comunidade","eventos","mercado"]) assert.equal(home.includes('href="/'+module+'"'),index===3);
     console.log(`Design route with ${setting ?? "default"}: ${expected}; preview route visibility verified`);

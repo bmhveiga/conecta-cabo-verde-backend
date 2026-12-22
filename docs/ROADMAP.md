@@ -7,7 +7,7 @@ Adjust priorities as product learning and capacity change. Each module must have
 | 1 | Engineering foundations + design system | Implemented; document architecture, tokens and reusable UI |
 | 2 | Comunidade and Eventos previews | Implemented in Development 03; central registry and previews; leave community purpose open |
 | 3 | Mercado → Classificados | Development 04: interactive preview; quick ads for products, jobs, housing, services, requests and donations |
-| 4 | Diáspora geography | Add countries/cities without misclassifying as an island; safe migration and backward compatibility |
+| 4 | Diáspora geography | Development 05: geography foundation and discovery preview; persistence and additive migration remain future work |
 | 5 | Interactive map | Geographical data, municipality filters, independent enabled module layers, privacy for exact locations |
 | 6 | Unified accounts & personal dashboard | Identity boundaries, purchaser/creator activities, contextual navigation |
 | 7 | Global search & favourites | Published/visible results only, query and pagination |
@@ -21,3 +21,6 @@ Adjust priorities as product learning and capacity change. Each module must have
 | 15 | Mobile | Reuse API/identity, responsive experience and store readiness |
 
 No deadline or provider is committed. Before making a module live, confirm actual functionality, test isolated workflows, operations and user adoption strategy.
+
+## Future candidates (no change to approved sequence)
+See [exploratory initiatives](FUTURE_INITIATIVES.md) for problem, audience, integration, dependencies, possible monetization and open questions. Evaluate after committed development milestones.

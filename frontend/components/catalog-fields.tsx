@@ -1,5 +1,6 @@
 "use client";
 
+import { GeographySelector } from "./geography-selector";
 import { Field, Select } from "./ui/primitives";
 import { changeClassification, prioritizeCategories, type Catalog, type CatalogOption, type Classification } from "@/lib/catalog";
 
@@ -21,8 +22,6 @@ export function CatalogFields({ catalog, values, onChange, required = false, dis
   required?: boolean; disabled?: boolean;
 }) {
   const category = catalog.categories.find(c => c.id === values.categoryId);
-  const islands = catalog.islands.filter(island => island.inhabited && island.municipalities.length > 0);
-  const island = islands.find(i => i.id === values.islandId);
   const update = (key: keyof Classification, id: string) => onChange(changeClassification(values, key, id));
   return <>
     <div className="catalog-pair">
@@ -35,13 +34,8 @@ export function CatalogFields({ catalog, values, onChange, required = false, dis
         onChange={id => update("subcategoryId", id)} />
     </div>
     <div className="catalog-pair">
-      <SelectField name="islandId" label="Ilha" options={islands} value={values.islandId}
-        required={required} disabled={disabled} placeholder={required ? "Selecionar ilha" : "Todas as ilhas"}
-        onChange={id => update("islandId", id)} />
-      <SelectField name="municipalityId" label="Município" options={island?.municipalities ?? []} value={values.municipalityId}
-        required={required} disabled={disabled || !island}
-        placeholder={!island ? "Escolha primeiro uma ilha" : required ? "Selecionar município" : "Todos os municípios"}
-        onChange={id => update("municipalityId", id)} />
+      <GeographySelector value={{context:"domestic",country:"CV",region:values.islandId,city:values.municipalityId}} islands={catalog.islands}
+        onChange={geo=>onChange({...values,islandId:geo.region,municipalityId:geo.city})} required={required} disabled={disabled} clear={false}/>
     </div>
   </>;
 }

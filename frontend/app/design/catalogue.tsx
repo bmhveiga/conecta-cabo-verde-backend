@@ -1,5 +1,8 @@
 "use client";
 
+import { GeographySelector, GeographyBreadcrumb, CountryCard } from "@/components/geography-selector";
+import { diasporaCountries, emptyGeography } from "@/lib/geography";
+import type { Island } from "@/lib/catalog";
 import { useState, type ReactNode } from "react";
 import { BusinessCard } from "@/components/business-card";
 import { ModuleListingCard } from "@/components/module-listing-card";
@@ -12,7 +15,7 @@ import { Dialog, Pagination } from "@/components/ui/interactive";
 
 const sections = [
   ["identidade","Identidade e cores"], ["tipografia","Tipografia e espaçamento"], ["botoes","Botões e estados"],
-  ["formularios","Formulários"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["imagens","Imagens e perfil"],
+  ["formularios","Formulários"], ["geografia","Geografia"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["imagens","Imagens e perfil"],
   ["mensagens","Feedback e diálogos"]
 ];
 const colors = [
@@ -30,7 +33,8 @@ function Section({ id, title, children }: {id: string; title: string; children: 
   return <section className="design-section" id={id} aria-labelledby={id+"-title"}><SectionHeading title={title} id={id+"-title"}/>{children}</section>;
 }
 
-export function DesignCatalogue({ modules }: {modules: PreviewModule[]}) {
+export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];islands:Island[]}) {
+  const [geo,setGeo]=useState(emptyGeography("domestic"));
   const [name, setName] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [choice, setChoice] = useState("santiago");
@@ -79,6 +83,11 @@ export function DesignCatalogue({ modules }: {modules: PreviewModule[]}) {
             <div><Button type="submit">Validar formulário</Button></div>
             {formNotice && <State kind="success">{formNotice}</State>}
           </form></Card>
+        </Section>
+        <Section id="geografia" title="Seleção geográfica">
+          <Card><GeographySelector value={geo} onChange={setGeo} islands={islands} allowContext/><GeographyBreadcrumb value={geo} islands={islands}/></Card>
+          <div className="geo-country-grid">{diasporaCountries.slice(0,3).map(c=><CountryCard key={c.id} country={c} selected={geo.country===c.id} onSelect={()=>setGeo({...emptyGeography(),country:c.id})}/>)}</div>
+          <div className="design-states"><GeographySelector value={emptyGeography()} onChange={()=>{}} loading/><GeographySelector value={emptyGeography()} onChange={()=>{}} error/><State>Nenhuma localidade encontrada.</State></div>
         </Section>
         <Section id="navegacao" title="Navegação">
           <Card><ModuleNavigation modules={modules}/><ModuleSecondaryLinks module={platformModules[1]} role={null}/><p className="design-note">A navegação real utiliza a configuração dos módulos disponíveis.</p></Card>

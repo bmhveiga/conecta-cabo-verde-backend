@@ -14,9 +14,12 @@ Conecta Cabo Verde is a regional digital ecosystem for residents of Cabo Verde a
 | Comunidade | Discussions and local interaction, exact product purpose still open | Fictional discussion preview; purpose still open |
 | Eventos | Publish/discover events in islands and diaspora | Fictional agenda preview |
 | Mapa Interativo | Geographic discovery across enabled modules, municipality filters and independent toggles | Planned |
-| Diáspora | Countries/cities abroad alongside island discovery; not literally an island in data | Planned |
+| Diáspora | Countries/cities abroad alongside island discovery; not literally an island in data | Geography foundation and discovery preview |
 | Android/iOS | Reuse platform API and accounts | Long-term |
 
 The permanent directory differs from temporary classified advertisements. Course purchase should create a protected enrollment; learners continue under **Os meus cursos**. Hosts manage activities and bookings; course creators manage lessons and sales. One personal dashboard should show only relevant activities and enabled modules. Design each workflow independently.
 
 Release in phases, starting with a valuable directory. Prioritize accessibility, trust, privacy, moderation and local adoption. No payment or video vendor has been selected. Avoid claiming reservations or purchases work until server-side flows are implemented and verified.
+
+## Exploratory extensions
+[Future product initiatives](FUTURE_INITIATIVES.md) records Conecta Profissional, Oportunidades, Associações e organizações, Produção nacional, Transportes e logística, Guia de Cabo Verde, Projetos e colaboração and Descobrir Cabo Verde. These are discovery candidates, not approved modules or changes to sequence.

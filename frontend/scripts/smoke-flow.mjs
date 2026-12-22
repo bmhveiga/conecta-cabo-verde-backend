@@ -54,6 +54,11 @@ for (const [route, title, examples] of [
     assert.ok((await photo.arrayBuffer()).byteLength > 0);
   }
 }
+const diaspora=(await request("/diaspora")).text;
+assert.match(diaspora,/26 exemplos encontrados/);
+assert.match(diaspora,/Conteúdo fictício/);
+assert.match((await request("/diaspora?country=US&region=US-MA&city=US-MA%3Aquincy&module=negocios")).text,/1 exemplo encontrado/);
+assert.ok(directory.includes('href="/diaspora"'));
 const market=(await request("/mercado")).text;
 assert.match(market,/30 anúncios de exemplo/);
 assert.match((await request("/mercado/telemovel")).text,/Anúncio fictício/);

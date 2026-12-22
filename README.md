@@ -135,3 +135,6 @@ Run `node --experimental-strip-types --test scripts/modules.test.mjs` from `fron
 Start with [AGENTS.md](AGENTS.md) for contributor/AI instructions. The [vision](docs/VISION.md), [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [features](docs/FEATURES.md), [roadmap](docs/ROADMAP.md), [testing](docs/TESTING.md) and [deployment](docs/DEPLOYMENT.md) documents distinguish implemented behavior from future decisions.
 
 The development reference page is available at http://127.0.0.1:3000/design in the demo or development mode. Use `CONECTA_DESIGN_ENABLED=false` in `frontend/.env.local` to hide it; explicit true enables it in other environments. It is not linked in public navigation, is noindex, and is disabled by default in non-demo production. It uses shared components and fictional local examples without changing records. No database migration, Java changes or new runtime dependencies.
+
+## Development 05 — Diáspora
+International geographical discovery preview at /diaspora; enabled by default in local demo, independently configurable with CONECTA_DIASPORA_ENABLED. The 15-country catalog and cross-module fictional examples do not change the business database. See [geography architecture](docs/DIASPORA.md) and [future product initiatives](docs/FUTURE_INITIATIVES.md).

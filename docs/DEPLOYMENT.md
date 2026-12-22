@@ -28,3 +28,6 @@ Frontend overrides go in ignored `frontend/.env.local`; restart server after cha
 
 ## Production considerations — not deployed
 Build a normal (non-demo) frontend with preview and design flags unset or disabled. Host Java behind HTTPS/private network, use secure session cookies and real PostgreSQL with least privilege. Add versioned migrations before public launch (`ddl-auto=update` currently); plan rollback/backup and media reconciliation. Back up database and private media together, test restores. Disable demo profile and seed credentials; manage secrets, update dependencies, complete auth/CSRF/rate-limit/security/privacy review, monitoring/logs, alerting, rate limits and moderation before deployment. Choose payment, mapping and video providers only when relevant modules require them. No cloud resources provisioned in this phase.
+
+### Diaspora preview
+CONECTA_DIASPORA_ENABLED=true/false overrides the default (enabled only in demo). It acts independently of CONECTA_PREVIEW_MODULES and CONECTA_DESIGN_ENABLED. Restart Next after changing configuration. /diaspora is noindex and returns 404 when disabled. Do not enable unreleased preview on production. No new DB migrations or services.
