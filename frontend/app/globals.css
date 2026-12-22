@@ -631,3 +631,6 @@
 @media(max-width:850px){.map-workspace{grid-template-columns:minmax(220px,285px) minmax(0,1fr);height:560px}.map-sidebar-hidden{grid-template-columns:145px minmax(0,1fr)}.map-layer-actions{margin-left:0}}
 @media(max-width:600px){.map-header{align-items:flex-start;flex-direction:column}.map-header-actions{justify-content:flex-start}.map-toolbar{flex-wrap:wrap}.map-search{flex-basis:60%}.map-scope{width:100%;justify-content:space-around}.map-scope button{flex:1}.map-workspace,.map-sidebar-hidden{display:flex;flex-direction:column;height:auto}.map-map-panel{order:-1;height:400px;min-height:400px}.map-sidebar{border-right:0;border-top:1px solid var(--cv-line)}.map-results{max-height:360px}.map-location-short .geo-selector{grid-template-columns:repeat(2,minmax(0,1fr))}.map-layer-toggle{font-size:11px;padding:4px 6px}.map-layer-icon{width:18px;height:18px}.map-key{font-size:10px}.map-extra-filters>.geo-selector{min-width:100%}}
 .map-nav-link{white-space:nowrap;color:var(--cv-primary)!important;font-weight:700}
+
+/* Leaflet styles load with the lazy map; use a more specific selector for ocean color. */
+.map-canvas.leaflet-container{background:#dceaf0}.map-header-actions .secondary-button,.map-toolbar .secondary-button{min-height:36px;padding:8px 14px;font-size:13px}

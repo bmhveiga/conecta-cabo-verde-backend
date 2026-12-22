@@ -18,7 +18,7 @@ export default function MapCanvas({entries=[],focus,selected,onSelect,onView,onP
  useEffect(()=>{
   if(!node.current)return;
   let alive=true;
-  const m=L.map(node.current,{minZoom:2,maxZoom:18,maxBounds:[[-85,-180],[85,180]],maxBoundsViscosity:1,worldCopyJump:false,zoomControl:false,scrollWheelZoom:true});
+  const m=L.map(node.current,{minZoom:2,maxZoom:18,zoomSnap:0.25,zoomDelta:0.75,maxBounds:[[-85,-180],[85,180]],maxBoundsViscosity:1,worldCopyJump:false,zoomControl:false,scrollWheelZoom:true});
   map.current=m;
   L.control.zoom({position:"topright",zoomInTitle:"Aproximar",zoomOutTitle:"Afastar"}).addTo(m);
   m.attributionControl.setPrefix(false);
