@@ -5,7 +5,7 @@ on:
     branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography]
 jobs:
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -13,7 +13,7 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
-      - run: chmod +x mvnw && ./mvnw package
+      - run: mvn package
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/conecta-api.log 2>&1 &
+          mvn spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/conecta-api.log 2>&1 &
           api_pid=$!
           (cd frontend && BACKEND_API_URL=http://127.0.0.1:8081 NEXT_PUBLIC_DEMO_MODE=true npm run dev -- --hostname 127.0.0.1 --port 3000) > /tmp/conecta-web.log 2>&1 &
           web_pid=$!
@@ -44,7 +44,7 @@ jobs:
             exit 1
           fi
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: frontend

@@ -25,3 +25,4 @@ For feature visibility, test both default demo/all and allowlist/none, including
 
 ### Development 05
 The geography unit tests check IDs, catalog hierarchy, dependent resets, context, URLs, fixture relations and visibility. Route and connected smoke checks cover /diaspora, default/explicit disablement, module allowlists and geography filtering. Optional browser verification after production build: `npm install --no-save --package-lock=false playwright@1.56.1`, `npx playwright install --with-deps chromium`, `node scripts/diaspora-browser.mjs` (from frontend). CI runs this regression at 390, 768, 1259 and 1888 px. No runtime dependency added.
+CI uses a stable Ubuntu 24.04 runner for Playwright compatibility and its installed Maven executable; local development still uses the existing Maven wrapper.
