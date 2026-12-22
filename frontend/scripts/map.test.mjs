@@ -40,6 +40,7 @@ test("module, geo, category, text, viewport and URL filters",()=>{
  assert.equal(filterMapEntries(all,{...options,bounds:{south:0,north:1,west:0,east:1}}).length,0);
  assert.deepEqual(parseLayerIds("negocios,eventos,invalid",["negocios","mercado"]),["negocios"]);assert.deepEqual(parseLayerIds("none",["negocios"]),[]);
  assert.equal(parseView("NaN,0,5"),undefined);assert.equal(parseView("15,-24,35"),undefined);assert.deepEqual(parseView("15,-24,8"),{latitude:15,longitude:-24,zoom:8});
+ assert.deepEqual(parseView("15,-24,8.75"),{latitude:15,longitude:-24,zoom:8.75});assert.equal(parseView("15,-24,8.123"),undefined);
  const url=new URL(mapHref({...options,inView:true,view:{latitude:15,longitude:-24,zoom:8}}),"https://example.test");
  assert.equal(url.searchParams.get("region"),"santiago");assert.equal(url.searchParams.get("city"),"praia");assert.equal(url.searchParams.get("layers"),"negocios");
 });

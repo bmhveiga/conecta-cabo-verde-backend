@@ -51,7 +51,7 @@ export function parseView(value:string|undefined):MapView|undefined{
  const fields=value.split(",");
  if(fields.length!==3||fields.some(v=>!v.trim()))return;
  const [latitude,longitude,zoom]=fields.map(Number),p={latitude,longitude};
- if(validPoint(p)&&Number.isInteger(zoom)&&zoom>=2&&zoom<=18)return {...p,zoom};
+ if(validPoint(p)&&Number.isInteger(zoom*4)&&zoom>=2&&zoom<=18)return {...p,zoom};
 }
 export function mapHref(opts:{scope:MapScope;geo:Geography;layers:readonly LayerId[];query:string;category:string;inView:boolean;view?:MapView}){
  const q=new URLSearchParams({context:opts.scope,layers:opts.layers.length?opts.layers.join(","):"none"});
