@@ -1,3 +1,4 @@
+import { isSearchVisible } from "@/lib/search-visibility";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isMapVisible,mapStreetTiles } from "@/lib/map-visibility";
@@ -24,6 +25,6 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
  const scope:MapScope=field("context")==="world"?"world":field("context")==="diaspora"&&diasporaEnabled?"diaspora":"domestic";
  const context=scope==="diaspora"?"diaspora":"domestic";
  const geo=validateGeography({...emptyGeography(context),country:context==="domestic"?"CV":field("country")??"",region:field("region")??"",city:field("city")??""},islands);
- return <InteractiveMap entries={entries} layers={layers} islands={islands} diasporaEnabled={diasporaEnabled} streetTiles={mapStreetTiles()}
+ return <InteractiveMap searchEnabled={isSearchVisible()} entries={entries} layers={layers} islands={islands} diasporaEnabled={diasporaEnabled} streetTiles={mapStreetTiles()}
   unavailable={catalog.status==="rejected"||businesses.status==="rejected"} initial={{scope,geo,layers:parseLayerIds(field("layers"),enabled),query:(field("q")??"").slice(0,150),category:(field("category")??"").slice(0,150),inView:field("inView")==="1",view:parseView(field("view"))}}/>;
 }

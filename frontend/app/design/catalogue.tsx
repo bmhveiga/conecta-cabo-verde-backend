@@ -1,5 +1,7 @@
 "use client";
 
+import { SearchBox } from "@/components/search/search-box";
+import { SearchResultCard } from "@/components/search/search-results";
 import { MapSurface } from "@/components/map/map-surface";
 import { LocationEditor,type LocationDraft } from "@/components/map/location-editor";
 import { cvBounds,mapLayers } from "@/lib/map-model";
@@ -18,7 +20,7 @@ import { Dialog, Pagination } from "@/components/ui/interactive";
 
 const sections = [
   ["identidade","Identidade e cores"], ["tipografia","Tipografia e espaçamento"], ["botoes","Botões e estados"],
-  ["formularios","Formulários"], ["geografia","Geografia"], ["mapa","Mapa"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["imagens","Imagens e perfil"],
+  ["formularios","Formulários"], ["geografia","Geografia"], ["mapa","Mapa"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["pesquisa-global","Pesquisa global"], ["imagens","Imagens e perfil"],
   ["mensagens","Feedback e diálogos"]
 ];
 const colors = [
@@ -112,6 +114,11 @@ export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];i
           {filtered.length ? <ListingGrid>{filtered.slice((currentPage-1)*pageSize,currentPage*pageSize).map(item=><ModuleListingCard key={item.id} item={item}/>)}</ListingGrid> : <State>Não foram encontrados exemplos. Altere os filtros.</State>}
           <Pagination page={currentPage} totalPages={totalPages} onChange={setPage}/>
           <div className="design-business-example"><BusinessCard business={sampleBusiness} example/></div>
+        </Section>
+        <Section id="pesquisa-global" title="Pesquisa global">
+          <SearchBox preview settings={{q:"costura",module:"",scope:"world",geo:emptyGeography("domestic"),category:"",sort:"relevance",page:1,online:false}}/>
+          <SearchResultCard hit={{id:"design",module:"escola-digital",title:"Costura e confeção: primeiros passos",category:"Artes e ofícios",description:"Exemplo de curso online.",geo:null,place:"Online",href:"/escola-digital",image:"/images/previews/escola-digital/costura.jpg",example:true,online:true,mapEligible:false,score:12}}/>
+          <div className="design-states"><State kind="loading">A pesquisar…</State><State>Nenhum resultado encontrado.</State><State kind="error">Pesquisa indisponível.</State></div>
         </Section>
         <Section id="imagens" title="Imagens e perfil">
           <div className="design-media-grid"><Card><MediaImage src="/images/previews/experiencias/cachupa.jpg" alt="Exemplo de fotografia de uma atividade culinária"/><p>Imagem de capa</p></Card><Card><Placeholder>CV</Placeholder><p>Sem fotografia</p></Card></div>

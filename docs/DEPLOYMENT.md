@@ -34,3 +34,6 @@ CONECTA_DIASPORA_ENABLED=true/false overrides the default (enabled only in demo)
 
 ## Development 06 — Mapa Interativo
 Map: CONECTA_MAP_ENABLED=true enables /mapa; default demo only. CONECTA_MAP_STREET_TILES=true exposes opt-in OSM tiles; default off. Apply the additive SQL migration after backup and rehearsal before production. See [MAP.md](MAP.md).
+
+## Development 07 — Pesquisa Global
+Set CONECTA_SEARCH_ENABLED=true on Java and Next to release global search; default demo-only. No database migration required. See [SEARCH.md](SEARCH.md).

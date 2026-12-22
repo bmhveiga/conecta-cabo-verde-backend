@@ -67,3 +67,6 @@ Diáspora preview: /diaspora, CONECTA_DIASPORA_ENABLED (default enabled in local
 
 ## Development 06 — Mapa Interativo
 The /mapa preview uses Leaflet and a local geographic outline. See ../docs/MAP.md for feature flags, data provenance, optional street tiles and browser verification.
+
+## Development 07 — Pesquisa Global
+Global search, autocomplete and map links: see ../docs/SEARCH.md.

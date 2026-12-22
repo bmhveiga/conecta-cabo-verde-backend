@@ -2,7 +2,7 @@ name: Build web app
 on:
   pull_request:
   push:
-    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map]
+    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search]
 jobs:
   backend:
     runs-on: ubuntu-24.04
@@ -58,9 +58,10 @@ jobs:
       - run: npm run build
       - run: node scripts/design-routes.mjs
 
-      - name: Verify diaspora and map in Chromium
+      - name: Verify diaspora, map and search in Chromium
         run: |
           npm install --no-save --package-lock=false playwright@1.56.1
           npx playwright install --with-deps chromium
           node scripts/diaspora-browser.mjs
           node scripts/map-browser.mjs
+          node scripts/search-browser.mjs

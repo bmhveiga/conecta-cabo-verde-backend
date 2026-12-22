@@ -141,3 +141,6 @@ International geographical discovery preview at /diaspora; enabled by default in
 
 ## Development 06 — Mapa Interativo
 Development 06 introduces the Portuguese interactive map at /mapa, with opt-in public business locations, approximate municipality areas and independent discovery layers. See [Map guide](docs/MAP.md).
+
+## Development 07 — Pesquisa Global
+Global search at /pesquisa discovers approved businesses and independently enabled illustrative modules. See [Search guide](docs/SEARCH.md).

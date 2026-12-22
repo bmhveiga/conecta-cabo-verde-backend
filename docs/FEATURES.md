@@ -27,3 +27,6 @@ Statuses: **Implemented** = working feature in local demo/code; **Partial** = li
 
 ## Development 06 — Mapa Interativo
 Development 06: interactive map preview, independent enabled module layers, domestic and diaspora scopes, filters and shareable selection, and owner-controlled location visibility. See [MAP.md](MAP.md).
+
+## Development 07 — Pesquisa Global
+Global search is a gated discovery feature, supporting real approved businesses and labeled preview results, without releasing preview modules. See [SEARCH.md](SEARCH.md).

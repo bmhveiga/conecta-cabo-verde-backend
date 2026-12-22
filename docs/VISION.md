@@ -23,3 +23,6 @@ Release in phases, starting with a valuable directory. Prioritize accessibility,
 
 ## Exploratory extensions
 [Future product initiatives](FUTURE_INITIATIVES.md) records Conecta Profissional, Oportunidades, Associações e organizações, Produção nacional, Transportes e logística, Guia de Cabo Verde, Projetos e colaboração and Descobrir Cabo Verde. These are discovery candidates, not approved modules or changes to sequence.
+
+## Development 07 — Pesquisa Global
+A unified global search connects independent modules without duplicating their data ownership. See [SEARCH.md](SEARCH.md).

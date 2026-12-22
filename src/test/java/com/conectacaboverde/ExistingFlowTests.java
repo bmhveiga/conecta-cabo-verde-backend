@@ -230,7 +230,19 @@ class ExistingFlowTests {
         long id=created.get("id").asLong();String path="/api/businesses/"+id;
         try {
             mvc.perform(get("/api/businesses")).andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == "+id+")]").isEmpty());
+            mvc.perform(get("/api/search").param("q","map listing")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
             mvc.perform(put(path+"/approve").header("Authorization",admin)).andExpect(status().isOk());
+            mvc.perform(get("/api/search").param("q","MÁP listing").param("region","santiago").param("city","praia"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1))
+                .andExpect(jsonPath("$.items[0].id").value("business:"+id)).andExpect(jsonPath("$.items[0].mapEligible").value(true))
+                .andExpect(jsonPath("$.items[0].address").doesNotExist()).andExpect(jsonPath("$.items[0].email").doesNotExist())
+                .andExpect(jsonPath("$.items[0].mapLatitude").doesNotExist());
+            mvc.perform(get("/api/search").param("q","Private address example")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+            mvc.perform(get("/api/search").param("q","map listing").param("region","sal")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+            mvc.perform(get("/api/search").param("q","map listing").param("category","Outros")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
+            mvc.perform(get("/api/search").param("limit","241")).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/search").param("q","x".repeat(151))).andExpect(status().isBadRequest());
+            mvc.perform(get("/api/search").param("q","' OR 1=1 --")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
             var publicExact=json.readTree(mvc.perform(get("/api/businesses")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
             boolean found=false;for(JsonNode entry:publicExact)if(entry.path("id").asLong()==id){found=true;assertEquals(14.93,entry.path("mapLatitude").asDouble());}assertTrue(found);
             payload.put("mapVisibility","AREA");payload.remove("mapLatitude");payload.remove("mapLongitude");
@@ -260,9 +272,12 @@ class ExistingFlowTests {
             mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(payload))).andExpect(status().isOk()).andExpect(jsonPath("$.mapVisibility").value("NONE"));
             assertNull(businesses.findById(id).orElseThrow().getMapLatitude());
+            mvc.perform(get("/api/search").param("q","map listing")).andExpect(status().isOk()).andExpect(jsonPath("$.items[0].mapEligible").value(false));
             payload.put("mapVisibility","NONE");payload.put("mapLatitude",15.0);
             mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
                     .content(json.writeValueAsString(payload))).andExpect(status().isBadRequest());
+            mvc.perform(put(path+"/reject").header("Authorization",admin)).andExpect(status().isOk());
+            mvc.perform(get("/api/search").param("q","map listing")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
         } finally { mvc.perform(delete(path).header("Authorization",owner)).andExpect(status().isOk()); }
     }
 

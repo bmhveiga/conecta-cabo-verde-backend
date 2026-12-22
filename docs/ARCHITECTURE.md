@@ -58,3 +58,6 @@ Shared frontend geography, validated URL context and international preview are d
 
 ## Development 06 — Mapa Interativo
 The map uses a lazy-loaded Leaflet canvas, pure map model, geographic coordinate catalog and module adapters, backed by existing approved business DTOs. Public location consent is separate from geographic classification. See [MAP.md](MAP.md).
+
+## Development 07 — Pesquisa Global
+Search uses bounded Java business projections, a server-side SearchProvider interface and existing preview adapters. See [SEARCH.md](SEARCH.md).

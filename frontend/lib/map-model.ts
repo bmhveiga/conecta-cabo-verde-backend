@@ -1,3 +1,4 @@
+import { relevance } from "./search-model.ts";
 import type { GeoPoint, Geography } from "./geography";
 import type { Business } from "./business";
 export type LayerId = "negocios"|"mercado"|"experiencias"|"escola-digital"|"comunidade"|"eventos";
@@ -39,7 +40,7 @@ export function filterMapEntries(entries:readonly MapEntry[],opts:{scope:MapScop
  const term=norm(opts.query);
  return entries.filter(e=>opts.layers.includes(e.layer)&&(opts.scope==="world"||(e.geo.context===opts.scope&&
  (!opts.geo.country||e.geo.country===opts.geo.country)&&(!opts.geo.region||e.geo.region===opts.geo.region)&&(!opts.geo.city||e.geo.city===opts.geo.city)))&&
- (!opts.category||e.category===opts.category)&&(!term||norm([e.title,e.category,e.description,e.place].join(" ")).includes(term))&&(!opts.bounds||insideBounds(e.point,opts.bounds)));
+ (!opts.category||e.category===opts.category)&&(!term||relevance(opts.query,e.title,e.category,e.description,e.place)>=0)&&(!opts.bounds||insideBounds(e.point,opts.bounds)));
 }
 export function parseLayerIds(value:string|undefined,enabled:readonly LayerId[]):LayerId[]{
  if(value===undefined)return [...enabled];

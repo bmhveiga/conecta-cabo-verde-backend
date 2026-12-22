@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/businesses", "/api/catalog", "/api/businesses/*/images", "/api/businesses/*/images/*", "/api/businesses/*/images/*/thumbnail").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/businesses", "/api/catalog", "/api/search", "/api/businesses/*/images", "/api/businesses/*/images/*", "/api/businesses/*/images/*/thumbnail").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users", "/api/users/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/users/*").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/businesses/pending", "/api/businesses/admin").hasRole("ADMIN")

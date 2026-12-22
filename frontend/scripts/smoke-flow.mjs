@@ -54,6 +54,12 @@ for (const [route, title, examples] of [
     assert.ok((await photo.arrayBuffer()).byteLength > 0);
   }
 }
+const previewSearch=(await request("/api/search?q=costura")).json();
+assert.ok(previewSearch.items.some(h=>h.module==="mercado"));
+assert.ok(previewSearch.items.some(h=>h.module==="escola-digital"&&h.online&&!h.mapEligible));
+assert.ok(previewSearch.items.some(h=>h.module==="eventos"));
+assert.ok((await request("/pesquisa?q=costura")).text.includes("Pesquisa global"));
+assert.ok(directory.includes('href="/pesquisa"'));
 const mapPage=(await request("/mapa")).text;
 assert.match(mapPage,/O mapa do Conecta/);
 assert.ok(directory.includes('href="/mapa"'));
@@ -128,6 +134,7 @@ assert.equal((await fetch(base + photoPath)).status, 404);
 assert.equal((await fetch(base + photoPath, {headers:{Cookie:owner}})).status, 200);
 assert.ok((await request("/api/backend/businesses/my", { cookie: owner })).json().some(b => b.id === submitted.id));
 assert.ok(!(await request("/")).text.includes(listingName));
+assert.equal((await request("/api/search?q="+encodeURIComponent(listingName))).json().total,0);
 await request(path + "/approve", { method: "PUT", cookie: owner, status: 403 });
 
 const admin = await login("demo.admin@example.test", "DemoAdmin123!", "ADMIN");
@@ -135,6 +142,10 @@ assert.match((await request("/admin", { cookie: admin })).text, /Analisar negóc
 assert.ok((await request("/api/backend/businesses/pending", { cookie: admin })).json().some(b => b.id === submitted.id));
 await request(path + "/approve", { method: "PUT", cookie: admin });
 assert.ok((await request("/")).text.includes(listingName));
+let searchListing=(await request("/api/search?q="+encodeURIComponent(listingName))).json();
+assert.equal(searchListing.total,1);assert.equal(searchListing.items[0].href,"/businesses/"+submitted.id);
+assert.ok(searchListing.items[0].image);assert.ok(!("email" in searchListing.items[0]));assert.ok(!("mapLatitude" in searchListing.items[0]));
+assert.ok((await request("/api/search/suggestions?q="+encodeURIComponent(listingName))).json().items.some(h=>h.title===listingName));
 const businessPage = (await request(`/businesses/${submitted.id}`)).text;
 assert.ok(businessPage.includes(listingName));
 assert.ok(businessPage.includes(photoPath));
@@ -165,8 +176,12 @@ assert.equal(mapPublic.mapVisibility,"AREA");assert.equal(mapPublic.mapLatitude,
 assert.ok(!(await request("/mapa?layers=negocios")).text.includes("Morada interna teste"));
 await request(path,{method:"PUT",cookie:owner,body:{...fields,mapVisibility:"NONE"}});
 assert.ok(!(await request("/mapa?layers=negocios")).text.includes(listingName));
+searchListing=(await request("/api/search?q="+encodeURIComponent(listingName))).json();
+assert.equal(searchListing.total,1);assert.equal(searchListing.items[0].mapEligible,false);
+assert.equal((await request("/api/search?q=Morada%20interna%20teste")).json().total,0);
 
 await request(path + "/reject", { method: "PUT", cookie: admin });
+assert.equal((await request("/api/search?q="+encodeURIComponent(listingName))).json().total,0);
 assert.ok(!(await request("/")).text.includes(listingName));
 assert.equal((await fetch(base + photoPath)).status, 404);
 await request(path, { method: "DELETE", cookie: owner });

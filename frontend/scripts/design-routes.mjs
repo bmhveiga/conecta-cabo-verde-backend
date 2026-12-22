@@ -9,6 +9,7 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
   const port = basePort + index;
   const env = {...process.env, NEXT_PUBLIC_DEMO_MODE: "false", CONECTA_PREVIEW_MODULES: index===3?"comunidade,eventos,mercado":"none"};
   if(index===1 || index===3) env.CONECTA_DIASPORA_ENABLED="true"; else if(index===2) env.CONECTA_DIASPORA_ENABLED="false"; else delete env.CONECTA_DIASPORA_ENABLED;
+  if(index===1||index===3)env.CONECTA_SEARCH_ENABLED="true";else if(index===2)env.CONECTA_SEARCH_ENABLED="false";else delete env.CONECTA_SEARCH_ENABLED;
   if(index===1||index===3)env.CONECTA_MAP_ENABLED="true";else if(index===2)env.CONECTA_MAP_ENABLED="false";else delete env.CONECTA_MAP_ENABLED;
   if (setting === undefined) delete env.CONECTA_DESIGN_ENABLED; else env.CONECTA_DESIGN_ENABLED = setting;
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {env, stdio:"pipe"});
@@ -63,9 +64,21 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
       assert.equal(filtered.includes('aria-label="Localizar Bicicleta de passeio"'),index===3);
       const none=await (await fetch(base+"/mapa?layers=none")).text();assert.match(none,/Nenhum resultado nesta seleção/);
     }
+    const search=await fetch(base+"/pesquisa?q=costura");
+    assert.equal(search.status,index===1||index===3?200:404);
+    const searchApi=await fetch(base+"/api/search?q=costura");
+    assert.equal(searchApi.status,index===1||index===3?200:404);
+    const suggest=await fetch(base+"/api/search/suggestions?q=costura");
+    assert.equal(suggest.status,index===1||index===3?200:404);
+    if(searchApi.ok){
+      const data=await searchApi.json();
+      assert.ok(!data.items.some(h=>h.module==="escola-digital"));
+      assert.equal(data.items.some(h=>h.module==="mercado"),index===3);
+    }
     const directory=await fetch(base+"/negocios");
     assert.equal(directory.status,200);
     const home=await (await fetch(base)).text();
+    assert.equal(home.includes('href="/pesquisa"'),index===1||index===3);
     assert.equal(home.includes('href="/mapa"'),index===1||index===3);
     assert.equal(home.includes('href="/diaspora"'),index===1||index===3);
     for(const label of ["Comunidade","Eventos e oportunidades","Aplicações móveis"]) assert.ok(home.includes(label));

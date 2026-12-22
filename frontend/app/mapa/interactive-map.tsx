@@ -30,7 +30,7 @@ function focusFor(scope:MapScope,g:Geography,islands:Island[],key:string):MapFoc
 }
 const layerLabel=(layers:MapLayer[],id:LayerId)=>layers.find(l=>l.id===id);
 function Precision({entry}:{entry:MapEntry}){return <span className="map-precision">{entry.example?"Exemplo fictício · ":""}{entry.precision==="PUBLIC"?"Ponto público":entry.precision==="AREA"?"Área de serviço · Município":"Localidade ilustrativa"}</span>}
-export function InteractiveMap({entries,layers,islands,diasporaEnabled,streetTiles,unavailable,initial}:{entries:MapEntry[];layers:MapLayer[];islands:Island[];diasporaEnabled:boolean;streetTiles:boolean;unavailable:boolean;initial:Settings}){
+export function InteractiveMap({entries,layers,islands,diasporaEnabled,streetTiles,unavailable,initial,searchEnabled}:{entries:MapEntry[];layers:MapLayer[];islands:Island[];diasporaEnabled:boolean;streetTiles:boolean;unavailable:boolean;initial:Settings;searchEnabled:boolean}){
  const [settings,setSettings]=useState(initial),[bounds,setBounds]=useState<Bounds>(),[selected,setSelected]=useState<string>(),[sidebar,setSidebar]=useState(true),[filters,setFilters]=useState(false);
  const [focus,setFocus]=useState<MapFocus>(()=>initial.view?{key:"initial",point:initial.view,zoom:initial.view.zoom}:focusFor(initial.scope,initial.geo,islands,"initial"));
  const [view,setView]=useState<MapView|undefined>(initial.view);
@@ -53,7 +53,7 @@ export function InteractiveMap({entries,layers,islands,diasporaEnabled,streetTil
  function select(id:string){setSelected(id);setSidebar(true);}
  async function share(){try{await navigator.clipboard.writeText(window.location.href);setShareStatus("Ligação copiada.");}catch{setShareStatus("Copie a ligação na barra de endereço.");}}
  return <div className="map-page">
-  <section className="map-header home-width"><div><p className="home-kicker">Explorar por localização</p><h1>O mapa do Conecta</h1><p>Descubra quem cria, trabalha e partilha nas ilhas e além-fronteiras.</p></div><div className="map-header-actions"><button type="button" className="secondary-button" onClick={share}>Partilhar mapa</button><button type="button" className="secondary-button" onClick={reset}>Repor mapa</button><span role="status" className="map-share-status">{shareStatus}</span></div></section>
+  <section className="map-header home-width"><div><p className="home-kicker">Explorar por localização</p><h1>O mapa do Conecta</h1><p>Descubra quem cria, trabalha e partilha nas ilhas e além-fronteiras.</p></div><div className="map-header-actions">{searchEnabled&&<Link className="secondary-button" href={"/pesquisa?"+new URLSearchParams({q:settings.query,context:settings.scope,region:settings.geo.region,city:settings.geo.city,country:settings.geo.country,...(settings.layers.length===1?{module:settings.layers[0]}:{})})}>Pesquisa global</Link>}<button type="button" className="secondary-button" onClick={share}>Partilhar mapa</button><button type="button" className="secondary-button" onClick={reset}>Repor mapa</button><span role="status" className="map-share-status">{shareStatus}</span></div></section>
   <div className="map-main home-width">
    <div className="map-toolbar">
     <div className="map-scope" aria-label="Área geográfica">{(["domestic",...(diasporaEnabled?["diaspora"]:[]),"world"] as MapScope[]).map(s=><button type="button" key={s} aria-pressed={settings.scope===s} onClick={()=>changeGeo(s,emptyGeography(s==="diaspora"?"diaspora":"domestic"))}>{s==="domestic"?"Cabo Verde":s==="diaspora"?"Diáspora":"Mundo"}</button>)}</div>

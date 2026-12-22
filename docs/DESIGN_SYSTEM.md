@@ -20,3 +20,6 @@ Development 05 adds GeographySelector (domestic/international, canonical IDs, de
 
 ## Development 06 — Mapa Interativo
 Map controls, layer chips, cluster markers, responsive result list and privacy-aware location editor are reusable; the /design catalogue demonstrates the location editor. See [MAP.md](MAP.md).
+
+## Development 07 — Pesquisa Global
+The global search input, suggestion list, filters and result rows are reusable; see /design and [SEARCH.md](SEARCH.md).

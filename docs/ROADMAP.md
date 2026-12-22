@@ -27,3 +27,6 @@ See [exploratory initiatives](FUTURE_INITIATIVES.md) for problem, audience, inte
 
 ## Development 06 — Mapa Interativo
 Development 06 — Mapa Interativo: implemented as a gated preview with live approved opt-in domestic business entries; future work includes real international persistence, released module data adapters, detailed municipal polygons and production tile capacity. See [MAP.md](MAP.md).
+
+## Development 07 — Pesquisa Global
+Development 07 — Pesquisa Global: shared discovery, module and geography filters, autocomplete and map links. Next: personal account area; later indexed and semantic search. See [SEARCH.md](SEARCH.md).

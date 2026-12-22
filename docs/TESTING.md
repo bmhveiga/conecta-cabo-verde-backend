@@ -29,3 +29,6 @@ CI uses a stable Ubuntu 24.04 runner for Playwright compatibility and its instal
 
 ## Development 06 — Mapa Interativo
 Map verification: frontend/scripts/map.test.mjs, design-routes.mjs and map-browser.mjs; Java ExistingFlowTests and connected smoke-flow.mjs cover map authorization, validation, privacy and migration. See [MAP.md](MAP.md).
+
+## Development 07 — Pesquisa Global
+Search checks: SearchRankingTests, ExistingFlowTests, frontend/scripts/search.test.mjs, search-browser.mjs, design-routes.mjs and smoke-flow.mjs. See [SEARCH.md](SEARCH.md).

@@ -20,3 +20,6 @@ Before deployment back up the DB and media and apply docs/migrations/006-busines
 
 ## Verification
 Frontend: npm ci; node --experimental-strip-types --test scripts/*.test.mjs; npm run build; node scripts/design-routes.mjs. For real rendering: npm install --no-save --package-lock=false playwright@1.56.1; npx playwright install chromium; node scripts/map-browser.mjs. Backend: mvn package; connected demo: node frontend/scripts/smoke-flow.mjs (both local servers running). The CI workflow executes these tests. Browser tests exercise layers, result selection, geographic filters, URL persistence, layout and location editor. Java integration tests cover map consent, permissions, compatibility, validation and additive migration.
+
+## Development 07 — Pesquisa Global
+Global search links preserve compatible filters and exclude online-only courses; map privacy remains authoritative. See [SEARCH.md](SEARCH.md).
