@@ -208,4 +208,79 @@ class ExistingFlowTests {
         mvc.perform(delete("/api/users/" + userId).header("Authorization", admin)).andExpect(status().isOk());
         mvc.perform(get("/api/businesses/my").header("Authorization", owner)).andExpect(status().isUnauthorized());
     }
+    @Test
+    void publicMapConsentAndPrivacy() throws Exception {
+        String email = "map.owner@example.test", password = "MapOwner123!";
+        mvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(Map.of("fullName", "Map Owner", "email", email,
+                        "password", password, "role", "BUSINESS_OWNER")))).andExpect(status().isOk());
+        String owner = login(email,password), other = login("demo.owner@example.test","DemoOwner123!"),
+                admin = login("demo.admin@example.test","DemoAdmin123!");
+        var payload = new java.util.HashMap<String,Object>(Map.of("name","Map Listing","description","Test",
+                "phone","000","address","Private address example","categoryId","food-drink",
+                "subcategoryId","cafes-bakeries","islandId","santiago","municipalityId","praia"));
+        payload.put("mapVisibility","PUBLIC");payload.put("mapLatitude",42.0);payload.put("mapLongitude",-71.0);
+        mvc.perform(post("/api/businesses").header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
+                .content(json.writeValueAsString(payload))).andExpect(status().isBadRequest());
+        payload.put("mapLatitude",14.93);payload.put("mapLongitude",-23.51);
+        var created = json.readTree(mvc.perform(post("/api/businesses").header("Authorization",owner)
+                .contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(payload)))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.mapVisibility").value("PUBLIC"))
+                .andReturn().getResponse().getContentAsString());
+        long id=created.get("id").asLong();String path="/api/businesses/"+id;
+        try {
+            mvc.perform(get("/api/businesses")).andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == "+id+")]").isEmpty());
+            mvc.perform(put(path+"/approve").header("Authorization",admin)).andExpect(status().isOk());
+            var publicExact=json.readTree(mvc.perform(get("/api/businesses")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
+            boolean found=false;for(JsonNode entry:publicExact)if(entry.path("id").asLong()==id){found=true;assertEquals(14.93,entry.path("mapLatitude").asDouble());}assertTrue(found);
+            payload.put("mapVisibility","AREA");payload.remove("mapLatitude");payload.remove("mapLongitude");
+            mvc.perform(put(path).header("Authorization",other).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(payload))).andExpect(status().isForbidden());
+            mvc.perform(put(path).contentType(MediaType.APPLICATION_JSON).content(json.writeValueAsString(payload)))
+                    .andExpect(status().isUnauthorized());
+            mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(payload))).andExpect(status().isOk()).andExpect(jsonPath("$.mapVisibility").value("AREA"));
+            var stored=businesses.findById(id).orElseThrow();
+            assertNull(stored.getMapLatitude());assertNull(stored.getMapLongitude());
+            assertEquals("Private address example",stored.getAddress());
+            JsonNode published=json.readTree(mvc.perform(get("/api/businesses")).andExpect(status().isOk())
+                    .andReturn().getResponse().getContentAsString());
+            for(JsonNode entry:published)if(entry.path("id").asLong()==id){
+                assertTrue(entry.path("address").isNull());assertTrue(entry.path("mapLatitude").isNull());assertTrue(entry.path("mapLongitude").isNull());
+            }
+            // Legacy PUT omitting the location fields preserves privacy.
+            payload.remove("mapVisibility");
+            mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(payload))).andExpect(status().isOk()).andExpect(jsonPath("$.mapVisibility").value("AREA"));
+            payload.put("mapVisibility","PUBLIC");payload.put("mapLatitude",14.93);payload.put("mapLongitude",-23.51);
+            mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(payload))).andExpect(status().isOk());
+            payload.remove("mapVisibility");payload.remove("mapLatitude");payload.remove("mapLongitude");
+            payload.put("islandId","sal");payload.put("municipalityId","sal");
+            mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(payload))).andExpect(status().isOk()).andExpect(jsonPath("$.mapVisibility").value("NONE"));
+            assertNull(businesses.findById(id).orElseThrow().getMapLatitude());
+            payload.put("mapVisibility","NONE");payload.put("mapLatitude",15.0);
+            mvc.perform(put(path).header("Authorization",owner).contentType(MediaType.APPLICATION_JSON)
+                    .content(json.writeValueAsString(payload))).andExpect(status().isBadRequest());
+        } finally { mvc.perform(delete(path).header("Authorization",owner)).andExpect(status().isOk()); }
+    }
+
+    @Test
+    void additiveMapMigrationPreservesPopulatedRows() throws Exception {
+        String sql=java.nio.file.Files.readString(java.nio.file.Path.of("docs/migrations/006-business-map-location.sql"));
+        try(var conn=java.sql.DriverManager.getConnection("jdbc:h2:mem:map-migration-test;MODE=PostgreSQL","sa","");
+            var statement=conn.createStatement()){
+            statement.execute("CREATE TABLE businesses(id BIGINT PRIMARY KEY, name VARCHAR(255), address VARCHAR(255))");
+            statement.execute("INSERT INTO businesses VALUES(7,'Legacy','Old address')");
+            // Exercise the checked-in migration twice; no rows or prior columns are removed.
+            for(int i=0;i<2;i++)org.h2.tools.RunScript.execute(conn,new java.io.StringReader(sql));
+            try(var rs=statement.executeQuery("SELECT * FROM businesses WHERE id=7")){
+                assertTrue(rs.next());assertEquals("Legacy",rs.getString("name"));assertEquals("Old address",rs.getString("address"));
+                assertNull(rs.getString("map_visibility"));assertNull(rs.getObject("map_latitude"));assertNull(rs.getObject("map_longitude"));
+            }
+        }
+    }
+
 }
+

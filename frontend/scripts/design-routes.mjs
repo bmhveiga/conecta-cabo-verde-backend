@@ -9,6 +9,7 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
   const port = basePort + index;
   const env = {...process.env, NEXT_PUBLIC_DEMO_MODE: "false", CONECTA_PREVIEW_MODULES: index===3?"comunidade,eventos,mercado":"none"};
   if(index===1 || index===3) env.CONECTA_DIASPORA_ENABLED="true"; else if(index===2) env.CONECTA_DIASPORA_ENABLED="false"; else delete env.CONECTA_DIASPORA_ENABLED;
+  if(index===1||index===3)env.CONECTA_MAP_ENABLED="true";else if(index===2)env.CONECTA_MAP_ENABLED="false";else delete env.CONECTA_MAP_ENABLED;
   if (setting === undefined) delete env.CONECTA_DESIGN_ENABLED; else env.CONECTA_DESIGN_ENABLED = setting;
   const child = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "--hostname", "127.0.0.1", "--port", String(port)], {env, stdio:"pipe"});
   let logs = "";
@@ -52,9 +53,20 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
       assert.match(filtered,/Serviços de eletricidade/);
       assert.ok(!filtered.includes("Bolos caseiros com sabor de Cabo Verde"));
     }
+    const map=await fetch(base+"/mapa");
+    assert.equal(map.status,index===1||index===3?200:404);
+    if(map.ok){
+      const html=await map.text();assert.match(html,/O mapa do Conecta/);assert.match(html,/noindex, nofollow/);
+      assert.match(html,/Negócios e serviços/);
+      assert.equal(html.includes('aria-label="Localizar Telemóvel desbloqueado"'),index===3);
+      const filtered=await (await fetch(base+"/mapa?context=domestic&region=santiago&city=praia&layers=mercado")).text();
+      assert.equal(filtered.includes('aria-label="Localizar Bicicleta de passeio"'),index===3);
+      const none=await (await fetch(base+"/mapa?layers=none")).text();assert.match(none,/Nenhum resultado nesta seleção/);
+    }
     const directory=await fetch(base+"/negocios");
     assert.equal(directory.status,200);
     const home=await (await fetch(base)).text();
+    assert.equal(home.includes('href="/mapa"'),index===1||index===3);
     assert.equal(home.includes('href="/diaspora"'),index===1||index===3);
     for(const label of ["Comunidade","Eventos e oportunidades","Aplicações móveis"]) assert.ok(home.includes(label));
     for(const module of ["comunidade","eventos","mercado"]) assert.equal(home.includes('href="/'+module+'"'),index===3);

@@ -4,22 +4,32 @@ import { useState, type FormEvent } from "react";
 import type { Business } from "@/lib/business";
 import { emptyClassification, type Catalog, type Classification } from "@/lib/catalog";
 import { Input, Textarea, Button } from "./ui/primitives";
+import { LocationEditor,draftPoint,type LocationDraft } from "./map/location-editor";
 import { CatalogFields } from "./catalog-fields";
 
-export type BusinessFields = Pick<Business, "name" | "description" | "phone" | "email" | "address" | "tagline" | "services" | "openingHours" | "website" | "whatsapp" | "facebook" | "instagram" | "linkedin"> & Classification;
+export type BusinessFields = Pick<Business, "name" | "description" | "phone" | "email" | "address" | "tagline" | "services" | "openingHours" | "website" | "whatsapp" | "facebook" | "instagram" | "linkedin"|"mapVisibility"|"mapLatitude"|"mapLongitude"> & Classification;
 
-export function BusinessForm({ business, catalog, busy, onSave, onCancel }: {
-  business?: Business; catalog: Catalog; busy: boolean;
+export function BusinessForm({ business, catalog, busy, onSave, onCancel,mapEnabled=false,streetTiles=false }: {
+  business?: Business; catalog: Catalog; busy: boolean;mapEnabled?:boolean;streetTiles?:boolean;
   onSave: (fields: BusinessFields) => Promise<boolean>; onCancel: () => void;
 }) {
   const [classification, setClassification] = useState<Classification>({
     categoryId: business?.categoryId ?? "", subcategoryId: business?.subcategoryId ?? "",
     islandId: business?.islandId ?? "", municipalityId: business?.municipalityId ?? "",
   });
+  const [location,setLocation]=useState<LocationDraft>({mode:business?.mapVisibility??"LEGACY",latitude:business?.mapLatitude==null?"":String(business.mapLatitude),longitude:business?.mapLongitude==null?"":String(business.mapLongitude)});
+  const [locationError,setLocationError]=useState("");
+  function changeClassification(next:Classification){
+    if(location.mode==="PUBLIC"&&next.municipalityId!==classification.municipalityId)setLocation({mode:"NONE",latitude:"",longitude:""});
+    setClassification(next);
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
+    const point=draftPoint(location);
+    if(location.mode==="PUBLIC"&&!point){setLocationError("Selecione coordenadas públicas válidas de Cabo Verde.");return;}
+    setLocationError("");
     const fields = {
       name: String(data.get("name")).trim(), description: String(data.get("description")).trim(),
       tagline: String(data.get("tagline") ?? "").trim(),
@@ -32,10 +42,12 @@ export function BusinessForm({ business, catalog, busy, onSave, onCancel }: {
       linkedin: String(data.get("linkedin") ?? "").trim(),
       phone: String(data.get("phone")).trim(), email: String(data.get("email")).trim() || null,
       address: String(data.get("address")).trim() || null, ...classification,
+      ...(location.mode==="LEGACY"?{}:{mapVisibility:location.mode,mapLatitude:location.mode==="PUBLIC"?point?.latitude:null,mapLongitude:location.mode==="PUBLIC"?point?.longitude:null}),
     };
     if (await onSave(fields)) {
       form.reset();
       setClassification(emptyClassification);
+      setLocation({mode:"LEGACY",latitude:"",longitude:""});
     }
   }
   return <section className="form-panel">
@@ -43,10 +55,12 @@ export function BusinessForm({ business, catalog, busy, onSave, onCancel }: {
     <form onSubmit={submit}>
       <label>Nome do negócio<Input name="name" defaultValue={business?.name} required maxLength={255} /></label>
       <label>Descrição<Textarea name="description" defaultValue={business?.description ?? ""} rows={4} maxLength={1000} /></label>
-      <CatalogFields catalog={catalog} values={classification} onChange={setClassification} required disabled={busy} />
-      <label>Rua, bairro ou ponto de referência (opcional)
+      <CatalogFields catalog={catalog} values={classification} onChange={changeClassification} required disabled={busy} />
+      <label>Rua, bairro ou ponto de referência (opcional; indique apenas a morada comercial, não a residência)
         <Input name="address" defaultValue={business?.address ?? ""} maxLength={255} placeholder="Ex.: Plateau, Rua 5 de Julho" />
       </label>
+      {(mapEnabled||location.mode!=="LEGACY")&&<LocationEditor value={location} onChange={setLocation} island={classification.islandId} municipality={classification.municipalityId} disabled={busy} streetTiles={streetTiles} showMap={mapEnabled}/>}
+      {locationError&&<p className="form-error" role="alert">{locationError}</p>}
       <label>Telefone<Input name="phone" defaultValue={business?.phone} required maxLength={255} /></label>
       <label>E-mail<Input name="email" type="email" defaultValue={business?.email ?? ""} maxLength={255} /></label>
       <details className="profile-editor" open={business ? true : undefined}>
@@ -68,3 +82,4 @@ export function BusinessForm({ business, catalog, busy, onSave, onCancel }: {
     </form>
   </section>;
 }
+

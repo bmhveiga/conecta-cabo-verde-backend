@@ -8,8 +8,8 @@ import { CatalogFields } from "./catalog-fields";
 import { SearchInput, Select, Button, State, ListingGrid } from "./ui/primitives";
 import { BusinessCard } from "./business-card";
 
-export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;
+export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false, mapEnabled = false }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean;
 }) {
   const [heroQuery, setHeroQuery] = useState("");
   const [heroIsland, setHeroIsland] = useState("");
@@ -48,7 +48,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
               <Button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></Button>
             </div>
           </form>
-          <div className="home-hero-links"><Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} <span aria-hidden="true">→</span></a><a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
+          <div className="home-hero-links"><Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} <span aria-hidden="true">→</span></a>{mapEnabled&&<Link href="/mapa">Ver mapa ↗</Link>}<a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
         </div>
         <div className="home-hero-image">
           <img src="/images/cabo-verde-hero.webp" alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
@@ -92,7 +92,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
       </section>
       <section className="home-section home-islands" id="islands" aria-labelledby="islands-heading">
         <div className="home-section-heading"><div><p className="home-overline">Por todo o arquipélago</p><h2 id="islands-heading">Explore as ilhas{diasporaEnabled ? " e a diáspora" : ""}</h2></div><p className="home-section-copy">Cada ilha tem a sua identidade. Descubra negócios e serviços nos lugares que mais lhe interessam.</p></div>
-        {error && <State className="empty-state">Os dados das ilhas estão temporariamente indisponíveis.</State>}<div className="home-island-grid">{!error && islands.map(island => <button type="button" key={island.id} className="home-island-card"
+        {error && <State className="empty-state">Os dados das ilhas estão temporariamente indisponíveis.</State>}{mapEnabled&&<p><Link className="home-text-link" href="/mapa">Explorar localidades no mapa ↗</Link></p>}<div className="home-island-grid">{!error && islands.map(island => <button type="button" key={island.id} className="home-island-card"
           onClick={() => discover({...emptyClassification, islandId:island.id})}>
           <div><strong>{island.name}</strong><span>{count("islandId", island.id)} {count("islandId", island.id) === 1 ? "negócio" : "negócios"} · {island.municipalities.length} {island.municipalities.length === 1 ? "município" : "municípios"}</span></div><span aria-hidden="true">→</span>
         </button>)}{diasporaEnabled && <Link className="home-island-card home-diaspora-card" href="/diaspora"><div><strong>Diáspora</strong><span>Cabo Verde pelo mundo · Prévia</span></div><span aria-hidden="true">↗</span></Link>}</div>

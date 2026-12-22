@@ -17,3 +17,6 @@ Keep the homepage hero full bleed, no large rounded outer card. Typical cards 5:
 Use semantic HTML, labels/aria-describedby for validation, explicit button types in forms, disabled states and visible focus. Prefer real links for navigation, buttons for actions. Do not add inert actions to production UI. Test 390, 768, 1259, 1888 widths and keyboard with the actual page. Check contrast and text/controls at normal zoom; formal accessibility audit remains a production gate.
 
 Development 05 adds GeographySelector (domestic/international, canonical IDs, dependent states), GeographyBreadcrumb and CountryCard. /design includes both contexts and loading/error/empty states; /diaspora uses compact 5–6 column desktop cards, existing illustrative image assets and independent feature visibility.
+
+## Development 06 — Mapa Interativo
+Map controls, layer chips, cluster markers, responsive result list and privacy-aware location editor are reusable; the /design catalogue demonstrates the location editor. See [MAP.md](MAP.md).

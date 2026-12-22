@@ -24,3 +24,6 @@ No deadline or provider is committed. Before making a module live, confirm actua
 
 ## Future candidates (no change to approved sequence)
 See [exploratory initiatives](FUTURE_INITIATIVES.md) for problem, audience, integration, dependencies, possible monetization and open questions. Evaluate after committed development milestones.
+
+## Development 06 — Mapa Interativo
+Development 06 — Mapa Interativo: implemented as a gated preview with live approved opt-in domestic business entries; future work includes real international persistence, released module data adapters, detailed municipal polygons and production tile capacity. See [MAP.md](MAP.md).

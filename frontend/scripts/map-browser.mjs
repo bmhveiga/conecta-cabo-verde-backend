@@ -1,0 +1,60 @@
+import assert from "node:assert/strict";
+import { spawn } from "node:child_process";
+import { once } from "node:events";
+import { setTimeout as delay } from "node:timers/promises";
+import { chromium } from "playwright";
+const port=3099,base="http://127.0.0.1:"+port;
+const child=spawn(process.execPath,["node_modules/next/dist/bin/next","start","--hostname","127.0.0.1","--port",String(port)],{env:{...process.env,CONECTA_MAP_ENABLED:"true",CONECTA_MAP_STREET_TILES:"false",CONECTA_DIASPORA_ENABLED:"true",CONECTA_DESIGN_ENABLED:"true",CONECTA_PREVIEW_MODULES:"mercado,experiencias,escola-digital,comunidade,eventos"},stdio:"inherit"});
+const exited=once(child,"exit");
+let browser;
+try{
+ for(let i=0;i<60;i++){try{if((await fetch(base+"/mapa")).ok)break;}catch{}await delay(500);}
+ browser=await chromium.launch({headless:true});
+ for(const width of [390,768,1259,1888]){
+  const page=await browser.newPage({viewport:{width,height:900}});
+  const errors=[];page.on("pageerror",e=>errors.push(e.message));
+  await page.goto(base+"/mapa",{waitUntil:"networkidle"});
+  await page.locator(".leaflet-container").waitFor();
+  await page.locator(".leaflet-baseOutline-pane svg path").first().waitFor({state:"attached"});
+  await page.locator(".map-cluster-icon, .map-pin-icon").first().waitFor();
+  assert.ok(await page.locator(".map-result").count()>40);
+  assert.equal(await page.locator(".map-layer-toggle").count(),6);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"overflow at "+width);
+  await page.getByRole("button",{name:"Nenhuma",exact:true}).click();
+  await page.getByText("Nenhum resultado nesta seleção").waitFor();
+  await page.getByRole("button",{name:/Mercado/}).filter({has:page.locator(".map-layer-icon")}).click();
+  await page.locator('select[name=islandId]').selectOption("santiago");
+  await page.locator('select[name=municipalityId]').selectOption("praia");
+  await page.waitForFunction(()=>location.search.includes("city=praia"));
+  const rows=await page.locator(".map-result").count();assert.ok(rows>0&&rows<30);
+  await page.getByRole("button",{name:"Localizar Bicicleta de passeio"}).click();
+  await page.getByRole("article",{name:"Resultado selecionado"}).waitFor();
+  assert.match(await page.locator(".map-selected").innerText(),/Bicicleta de passeio/);
+  await page.getByRole("button",{name:"Fechar seleção"}).click();
+  await page.getByRole("button",{name:"Ocultar lista"}).click();
+  await page.getByRole("button",{name:"Mostrar lista"}).click();
+  await page.getByRole("button",{name:"Diáspora",exact:true}).click();
+  await page.locator('select[name=country]').selectOption("US");
+  await page.locator('select[name=region]').selectOption("US-MA");
+  await page.waitForFunction(()=>location.search.includes("region=US-MA"));
+  assert.ok(await page.locator(".map-result").count()>=1);
+  await page.reload({waitUntil:"networkidle"});
+  assert.equal(await page.locator('select[name=region]').inputValue(),"US-MA");
+  assert.equal(await page.getByRole("button",{name:/Mercado/}).filter({has:page.locator(".map-layer-icon")}).getAttribute("aria-pressed"),"true");
+  await page.getByRole("button",{name:"Repor mapa"}).click();
+  assert.equal(await page.locator('select[name=islandId]').inputValue(),"");
+  assert.ok(!(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth)));
+  assert.deepEqual(errors,[]);
+  await page.close();
+  console.log("Map layer, cluster, geo, shareable URL and responsive checks passed:",width);
+ }
+ const design=await browser.newPage({viewport:{width:1000,height:900}});
+ await design.goto(base+"/design",{waitUntil:"networkidle"});
+ await design.getByLabel("Visibilidade da localização").selectOption("PUBLIC");
+ await design.getByLabel("Latitude").fill("14.93");await design.getByLabel("Longitude").fill("-23.51");
+ await design.getByText("Ponto público selecionado.",{exact:false}).waitFor();
+ await design.getByRole("button",{name:"Remover ponto público"}).click();
+ assert.equal(await design.getByLabel("Visibilidade da localização").inputValue(),"NONE");
+ await design.close();
+ console.log("Location editor privacy and removal checked");
+}finally{await browser?.close();if(child.exitCode===null)child.kill("SIGTERM");await exited;}

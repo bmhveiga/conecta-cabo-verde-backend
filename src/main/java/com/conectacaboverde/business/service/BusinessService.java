@@ -5,6 +5,7 @@ import com.conectacaboverde.business.dto.BusinessResponseDTO;
 import com.conectacaboverde.business.entity.Business;
 import com.conectacaboverde.business.image.BusinessImageService;
 import com.conectacaboverde.business.entity.BusinessStatus;
+import com.conectacaboverde.business.entity.MapVisibility;
 import com.conectacaboverde.business.repository.BusinessRepository;
 import com.conectacaboverde.catalog.service.CatalogService;
 import com.conectacaboverde.exception.BusinessNotFoundException;
@@ -44,7 +45,7 @@ public class BusinessService {
 
     @Transactional(readOnly = true)
     public List<BusinessResponseDTO> getApprovedBusinesses() {
-        return businessRepository.findByStatus(BusinessStatus.APPROVED).stream().map(this::toResponse).toList();
+        return businessRepository.findByStatus(BusinessStatus.APPROVED).stream().map(this::toPublicResponse).toList();
     }
 
     @Transactional(readOnly = true)
@@ -116,7 +117,47 @@ public class BusinessService {
         business.setEmail(request.getEmail());
         business.setAddress(request.getAddress());
         business.setSubcategory(classification.subcategory());
+        applyMapLocation(business, request, classification.municipality().getId());
         business.setMunicipality(classification.municipality());
+    }
+
+    private static void applyMapLocation(Business business, BusinessRequestDTO request, String municipalityId) {
+        var mode = request.getMapVisibility();
+        var latitude = request.getMapLatitude();
+        var longitude = request.getMapLongitude();
+        // Older clients omit all map fields. Preserve consent, except when a public point's municipality changes.
+        if (mode == null && latitude == null && longitude == null) {
+            if (business.getMapVisibility() == MapVisibility.PUBLIC && business.getMunicipality() != null &&
+                    !business.getMunicipality().getId().equals(municipalityId)) {
+                business.setMapVisibility(MapVisibility.NONE);
+                business.setMapLatitude(null);
+                business.setMapLongitude(null);
+            }
+            return;
+        }
+        if (mode == null || (mode != MapVisibility.PUBLIC && (latitude != null || longitude != null))) {
+            throw invalidLocation("Coordenadas só são aceites com autorização de localização pública.");
+        }
+        if (mode == MapVisibility.PUBLIC) {
+            if (latitude == null || longitude == null || !Double.isFinite(latitude) || !Double.isFinite(longitude) ||
+                    latitude < 14.65 || latitude > 17.35 || longitude < -25.42 || longitude > -22.52)
+                throw invalidLocation("Selecione um ponto válido no arquipélago de Cabo Verde.");
+        }
+        business.setMapVisibility(mode);
+        business.setMapLatitude(mode == MapVisibility.PUBLIC ? latitude : null);
+        business.setMapLongitude(mode == MapVisibility.PUBLIC ? longitude : null);
+    }
+
+    private static org.springframework.web.server.ResponseStatusException invalidLocation(String message) {
+        return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, message);
+    }
+
+    private BusinessResponseDTO toPublicResponse(Business business) {
+        var response = toResponse(business);
+        // Explicit privacy modes conceal the stored address from public profiles/API, not just the map.
+        if (business.getMapVisibility() == MapVisibility.AREA || business.getMapVisibility() == MapVisibility.NONE)
+            response.setAddress(null);
+        return response;
     }
 
     // Missing optional fields preserve profiles updated by older clients; an empty string clears them.
@@ -167,6 +208,11 @@ public class BusinessService {
         response.setPhone(business.getPhone());
         response.setEmail(business.getEmail());
         response.setAddress(business.getAddress());
+        response.setMapVisibility(business.getMapVisibility());
+        if (business.getMapVisibility() == MapVisibility.PUBLIC) {
+            response.setMapLatitude(business.getMapLatitude());
+            response.setMapLongitude(business.getMapLongitude());
+        }
         response.setStatus(business.getStatus());
         response.setOwnerId(business.getOwner().getId());
         response.setCreatedAt(business.getCreatedAt());

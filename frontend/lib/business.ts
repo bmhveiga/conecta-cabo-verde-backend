@@ -17,6 +17,9 @@ export type Business = {
   phone: string;
   email: string | null;
   address: string | null;
+  mapVisibility?: "NONE"|"AREA"|"PUBLIC"|null;
+  mapLatitude?: number|null;
+  mapLongitude?: number|null;
   categoryId: string | null;
   categoryName: string | null;
   subcategoryId: string | null;

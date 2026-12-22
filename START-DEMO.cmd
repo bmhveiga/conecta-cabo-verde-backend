@@ -57,7 +57,11 @@ exit /b %errorlevel%
 cd /d "%~dp0frontend"
 set "BACKEND_API_URL=http://127.0.0.1:8081"
 set "NEXT_PUBLIC_DEMO_MODE=true"
-if not exist node_modules\next\package.json (
+set "NEED_INSTALL="
+if not exist node_modules\next\package.json set "NEED_INSTALL=1"
+if not exist node_modules\leaflet\package.json set "NEED_INSTALL=1"
+if not exist node_modules\leaflet.markercluster\package.json set "NEED_INSTALL=1"
+if defined NEED_INSTALL (
   call npm ci --no-fund
   if errorlevel 1 exit /b 1
 )
@@ -69,3 +73,4 @@ exit /b %errorlevel%
 echo.
 pause
 exit /b 1
+

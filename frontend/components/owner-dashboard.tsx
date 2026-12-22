@@ -9,7 +9,7 @@ import { Badge, State } from "./ui/primitives";
 import { ImageManager } from "./image-manager";
 import { BusinessForm, type BusinessFields } from "./business-form";
 
-export function OwnerDashboard({ catalog }: { catalog: Catalog }) {
+export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false }: { catalog: Catalog;mapEnabled?:boolean;streetTiles?:boolean }) {
   const router = useRouter();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [mediaBusiness, setMediaBusiness] = useState<Business>();
@@ -61,7 +61,7 @@ export function OwnerDashboard({ catalog }: { catalog: Catalog }) {
     {error && <State className="form-error" kind="error">{error}</State>}
     {notice && <State className="form-notice" kind="success">{notice}</State>}
     <div className="dashboard-grid">
-      <BusinessForm key={editing?.id ?? "new"} business={editing} catalog={catalog} busy={busy || mediaBusy} onSave={save} onCancel={() => setEditing(undefined)} />
+      <BusinessForm mapEnabled={mapEnabled} streetTiles={streetTiles} key={editing?.id ?? "new"} business={editing} catalog={catalog} busy={busy || mediaBusy} onSave={save} onCancel={() => setEditing(undefined)} />
       <section><h2>Negócios submetidos</h2>
         {loading ? <State kind="loading">A carregar os seus negócios…</State> :
           businesses.length ? businesses.map(b => <article className="listing-row" key={b.id}>
@@ -81,4 +81,5 @@ export function OwnerDashboard({ catalog }: { catalog: Catalog }) {
     </div>}
   </div>;
 }
+
 

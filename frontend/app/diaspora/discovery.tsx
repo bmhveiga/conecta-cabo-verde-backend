@@ -7,7 +7,7 @@ import { Badge, Button, Card, Field, ListingGrid, MediaImage, Select, State } fr
 import { diasporaCountries, diasporaHref, emptyGeography, geographyLabels, type Geography } from "@/lib/geography";
 import { filterDiaspora } from "@/lib/diaspora-data";
 
-export function DiasporaDiscovery({initial,initialModule,modules}:{initial:Geography;initialModule:string;modules:{id:string;label:string}[]}) {
+export function DiasporaDiscovery({initial,initialModule,modules,mapEnabled=false}:{initial:Geography;initialModule:string;modules:{id:string;label:string}[];mapEnabled?:boolean}) {
   const router=useRouter();
   const [geo,setGeo]=useState(initial);
   const [module,setModule]=useState(initialModule);
@@ -30,7 +30,7 @@ export function DiasporaDiscovery({initial,initialModule,modules}:{initial:Geogr
       <section id="diaspora-listagens" aria-labelledby="diaspora-results-heading">
         <div className="diaspora-heading"><h2 id="diaspora-results-heading">Descubra a diáspora</h2><Badge tone="warning">Prévia · Conteúdo fictício</Badge></div>
         <div className="diaspora-filter ui-card">
-          <GeographyBreadcrumb value={geo}/>
+          <GeographyBreadcrumb value={geo}/>{mapEnabled&&<Link className="home-text-link" href={"/mapa?"+new URLSearchParams({context:"diaspora",country:geo.country,region:geo.region,city:geo.city,...(module?{layers:module}:{})})}>Ver seleção no mapa ↗</Link>}
           <GeographySelector value={geo} onChange={next=>update(next)} clear={false}/>
           <div className="diaspora-module-filter"><Field label="O que procura?"><Select value={module} onChange={e=>update(geo,e.target.value)}><option value="">Todos</option>{modules.map(m=><option key={m.id} value={m.id}>{m.label}</option>)}</Select></Field><Button variant="text" onClick={()=>update(emptyGeography(),"")}>Limpar filtros</Button></div>
         </div>

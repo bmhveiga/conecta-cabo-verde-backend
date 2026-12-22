@@ -54,6 +54,10 @@ for (const [route, title, examples] of [
     assert.ok((await photo.arrayBuffer()).byteLength > 0);
   }
 }
+const mapPage=(await request("/mapa")).text;
+assert.match(mapPage,/O mapa do Conecta/);
+assert.ok(directory.includes('href="/mapa"'));
+assert.match(mapPage,/Área de serviço/);
 const diaspora=(await request("/diaspora")).text;
 assert.match(diaspora,/26 exemplos encontrados/);
 assert.match(diaspora,/Conteúdo fictício/);
@@ -150,6 +154,18 @@ await request(path, { method:"PUT", cookie:owner, body:{...fields, tagline:"", s
 const clearedPage = (await request(`/businesses/${submitted.id}`)).text;
 assert.ok(!clearedPage.includes("Coffee tasting"));
 assert.ok(!clearedPage.includes("Horário de funcionamento"));
+await request(path,{method:"PUT",cookie:owner,body:{...fields,mapVisibility:"PUBLIC",mapLatitude:42,mapLongitude:-71},status:400});
+await request(path,{method:"PUT",cookie:owner,body:{...fields,mapVisibility:"PUBLIC",mapLatitude:14.93,mapLongitude:-23.51}});
+let mapPublic=(await request("/api/backend/businesses")).json().find(b=>b.id===submitted.id);
+assert.equal(mapPublic.mapVisibility,"PUBLIC");assert.equal(mapPublic.mapLatitude,14.93);
+assert.ok((await request("/mapa?layers=negocios")).text.includes(listingName));
+await request(path,{method:"PUT",cookie:owner,body:{...fields,address:"Morada interna teste",mapVisibility:"AREA"}});
+mapPublic=(await request("/api/backend/businesses")).json().find(b=>b.id===submitted.id);
+assert.equal(mapPublic.mapVisibility,"AREA");assert.equal(mapPublic.mapLatitude,null);assert.equal(mapPublic.address,null);
+assert.ok(!(await request("/mapa?layers=negocios")).text.includes("Morada interna teste"));
+await request(path,{method:"PUT",cookie:owner,body:{...fields,mapVisibility:"NONE"}});
+assert.ok(!(await request("/mapa?layers=negocios")).text.includes(listingName));
+
 await request(path + "/reject", { method: "PUT", cookie: admin });
 assert.ok(!(await request("/")).text.includes(listingName));
 assert.equal((await fetch(base + photoPath)).status, 404);

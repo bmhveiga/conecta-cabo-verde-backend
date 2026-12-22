@@ -55,3 +55,6 @@ Hibernate `ddl-auto=update` is not a migration strategy; adopt versioned migrati
 
 ## Development 05
 Shared frontend geography, validated URL context and international preview are documented in [DIASPORA](DIASPORA.md). Existing Java domestic catalog remains authoritative; no migration or international persistence yet.
+
+## Development 06 — Mapa Interativo
+The map uses a lazy-loaded Leaflet canvas, pure map model, geographic coordinate catalog and module adapters, backed by existing approved business DTOs. Public location consent is separate from geographic classification. See [MAP.md](MAP.md).

@@ -1,5 +1,8 @@
 "use client";
 
+import { MapSurface } from "@/components/map/map-surface";
+import { LocationEditor,type LocationDraft } from "@/components/map/location-editor";
+import { cvBounds,mapLayers } from "@/lib/map-model";
 import { GeographySelector, GeographyBreadcrumb, CountryCard } from "@/components/geography-selector";
 import { diasporaCountries, emptyGeography } from "@/lib/geography";
 import type { Island } from "@/lib/catalog";
@@ -15,7 +18,7 @@ import { Dialog, Pagination } from "@/components/ui/interactive";
 
 const sections = [
   ["identidade","Identidade e cores"], ["tipografia","Tipografia e espaçamento"], ["botoes","Botões e estados"],
-  ["formularios","Formulários"], ["geografia","Geografia"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["imagens","Imagens e perfil"],
+  ["formularios","Formulários"], ["geografia","Geografia"], ["mapa","Mapa"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["imagens","Imagens e perfil"],
   ["mensagens","Feedback e diálogos"]
 ];
 const colors = [
@@ -34,6 +37,7 @@ function Section({ id, title, children }: {id: string; title: string; children: 
 }
 
 export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];islands:Island[]}) {
+  const [location,setLocation]=useState<LocationDraft>({mode:"AREA",latitude:"",longitude:""});
   const [geo,setGeo]=useState(emptyGeography("domestic"));
   const [name, setName] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -88,6 +92,12 @@ export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];i
           <Card><GeographySelector value={geo} onChange={setGeo} islands={islands} allowContext/><GeographyBreadcrumb value={geo} islands={islands}/></Card>
           <div className="geo-country-grid">{diasporaCountries.slice(0,3).map(c=><CountryCard key={c.id} country={c} selected={geo.country===c.id} onSelect={()=>setGeo({...emptyGeography(),country:c.id})}/>)}</div>
           <div className="design-states"><GeographySelector value={emptyGeography()} onChange={()=>{}} loading/><GeographySelector value={emptyGeography()} onChange={()=>{}} error/><State>Nenhuma localidade encontrada.</State></div>
+        </Section>
+        <Section id="mapa" title="Mapa e privacidade">
+          <div className="map-layer-bar">{mapLayers.map(layer=><span className="map-layer-toggle" key={layer.id}><span className="map-layer-icon" style={{background:layer.color}}>{layer.symbol}</span>{layer.label}</span>)}</div>
+          <div style={{height:280,display:"flex",position:"relative"}}><MapSurface focus={{key:"design",bounds:cvBounds}} entries={[{id:"design-example",layer:"negocios",title:"Ateliê (exemplo)",category:"Artesanato",description:"Exemplo de referência municipal",place:"Praia, Santiago",point:{latitude:14.93152,longitude:-23.51254},geo:{context:"domestic",country:"CV",region:"santiago",city:"praia"},precision:"EXAMPLE",example:true,href:"#mapa"}]}/></div>
+          <div className="map-key"><span><i/> Ponto público</span><span><i className="area"/> Área / exemplo</span></div>
+          <LocationEditor value={location} onChange={setLocation} island="santiago" municipality="praia"/>
         </Section>
         <Section id="navegacao" title="Navegação">
           <Card><ModuleNavigation modules={modules}/><ModuleSecondaryLinks module={platformModules[1]} role={null}/><p className="design-note">A navegação real utiliza a configuração dos módulos disponíveis.</p></Card>

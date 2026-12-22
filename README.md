@@ -138,3 +138,6 @@ The development reference page is available at http://127.0.0.1:3000/design in t
 
 ## Development 05 — Diáspora
 International geographical discovery preview at /diaspora; enabled by default in local demo, independently configurable with CONECTA_DIASPORA_ENABLED. The 15-country catalog and cross-module fictional examples do not change the business database. See [geography architecture](docs/DIASPORA.md) and [future product initiatives](docs/FUTURE_INITIATIVES.md).
+
+## Development 06 — Mapa Interativo
+Development 06 introduces the Portuguese interactive map at /mapa, with opt-in public business locations, approximate municipality areas and independent discovery layers. See [Map guide](docs/MAP.md).

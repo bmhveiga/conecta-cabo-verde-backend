@@ -1,3 +1,4 @@
+import { isMapVisible } from "@/lib/map-visibility";
 import { isDiasporaVisible } from "@/lib/diaspora-visibility";
 import Link from "next/link";
 import { BusinessSearch } from "@/components/business-search";
@@ -8,7 +9,7 @@ export default async function Home() {
   const {businesses,catalog,error,listHref,session}=await loadDirectory();
   const previews=getVisiblePreviewModules();
   return <div className="conecta-home">
-    <BusinessSearch businesses={businesses} catalog={catalog} error={error} listHref={listHref} diasporaEnabled={isDiasporaVisible()} />
+    <BusinessSearch businesses={businesses} catalog={catalog} error={error} listHref={listHref} diasporaEnabled={isDiasporaVisible()} mapEnabled={isMapVisible()} />
     <section className="home-vision" id="vision" aria-labelledby="vision-heading">
       <div className="home-width">
         <div className="home-vision-intro">

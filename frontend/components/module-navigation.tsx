@@ -29,18 +29,19 @@ export function ModuleNavigation({ modules }: { modules: PreviewModule[] }) {
   </div>;
 }
 
-export function ModuleSecondaryNavigation({ modules, role, diasporaEnabled=false }: {modules: PreviewModule[]; role: NavigationRole;diasporaEnabled?:boolean}) {
+export function ModuleSecondaryNavigation({ modules, role, diasporaEnabled=false,mapEnabled=false }: {modules: PreviewModule[]; role: NavigationRole;diasporaEnabled?:boolean;mapEnabled?:boolean}) {
   const path=usePathname();
   const module=visibleNavigation(modules).find(m=>m.id===activeModule(path));
   if(!module || !module.secondary.length) return null;
   // Keep administration and authentication screens uncluttered; contextual navigation is public-facing.
   if(path==="/owner" || path.startsWith("/owner/") || path==="/admin" || path.startsWith("/admin/")) return null;
-  return <ModuleSecondaryLinks module={module} role={role} diasporaEnabled={diasporaEnabled}/>;
+  return <ModuleSecondaryLinks module={module} role={role} diasporaEnabled={diasporaEnabled} mapEnabled={mapEnabled}/>;
 }
 
-export function ModuleSecondaryLinks({module,role,diasporaEnabled=false}:{module:PlatformModule;role:NavigationRole;diasporaEnabled?:boolean}) {
+export function ModuleSecondaryLinks({module,role,diasporaEnabled=false,mapEnabled=false}:{module:PlatformModule;role:NavigationRole;diasporaEnabled?:boolean;mapEnabled?:boolean}) {
   return <div className="platform-secondary"><Navigation className="container platform-secondary-inner" aria-label={`Navegação de ${module.label}`}>
     {secondaryNavigation(module,role).map(link=><Link className="platform-secondary-link" key={link.href} href={link.href}>{link.label}</Link>)}
+    {mapEnabled&&<Link className="platform-secondary-link" href={"/mapa?layers="+encodeURIComponent(module.id)}>Ver no mapa ↗</Link>}
     {diasporaEnabled && <Link className="platform-secondary-link" href={"/diaspora?module="+encodeURIComponent(module.id)}>Explorar na diáspora ↗</Link>}
   </Navigation></div>;
 }

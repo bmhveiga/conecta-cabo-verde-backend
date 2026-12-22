@@ -64,3 +64,6 @@ The Next.js route handler forwards multipart uploads and binary image responses 
 
 
 Diáspora preview: /diaspora, CONECTA_DIASPORA_ENABLED (default enabled in local demo only). Shared geography selectors preserve existing domestic catalog IDs. International content is illustrative, not persisted. See ../docs/DIASPORA.md.
+
+## Development 06 — Mapa Interativo
+The /mapa preview uses Leaflet and a local geographic outline. See ../docs/MAP.md for feature flags, data provenance, optional street tiles and browser verification.

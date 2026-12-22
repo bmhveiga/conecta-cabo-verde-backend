@@ -6,6 +6,7 @@ import "./globals.css";
 import { getSession } from "@/lib/session";
 import { SignOut } from "@/components/sign-out";
 import { ModuleNavigation, ModuleSecondaryNavigation } from "@/components/module-navigation";
+import { isMapVisible } from "@/lib/map-visibility";
 import { isDiasporaVisible } from "@/lib/diaspora-visibility";
 import { getVisiblePreviewModules } from "@/lib/modules";
 
@@ -17,6 +18,7 @@ export const metadata: Metadata = {
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   const session = await getSession();
   const modules = getVisiblePreviewModules();
+  const mapEnabled=isMapVisible();
   return (
     <html lang="pt"><body>
       <header className="site-header">
@@ -24,6 +26,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <Link className="brand conecta-brand" href="/" aria-label="Página inicial do Conecta Cabo Verde"><span className="brand-symbol" aria-hidden="true"></span><span className="brand-wordmark">conecta<span>CV</span><span className="brand-dot">.</span><small>CABO VERDE</small></span></Link>
           <ModuleNavigation modules={modules} />
           <nav className="account-navigation" aria-label="Conta e gestão">
+            {mapEnabled&&<Link className="map-nav-link" href="/mapa">⌖ Mapa</Link>}
             {session?.role === "ADMIN" ? <><Link href="/admin">Analisar negócios</Link><Link href="/admin/users">Utilizadores</Link></>
               : session ? <Link href="/owner">Os meus negócios</Link>
               : <><Link className="nav-list-business" href="/register">Registar negócio</Link><Link href="/login">Entrar</Link></>}
@@ -32,7 +35,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         </div>
       </header>
       {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && <div className="demo-banner">Demonstração local · Dados de exemplo</div>}
-      <ModuleSecondaryNavigation diasporaEnabled={isDiasporaVisible()} modules={modules} role={session?.role ?? null}/>
+      <ModuleSecondaryNavigation mapEnabled={mapEnabled} diasporaEnabled={isDiasporaVisible()} modules={modules} role={session?.role ?? null}/>
       <main>{children}</main>
       <footer className="site-footer"><div className="container footer-inner">
         <span className="brand">conecta<span>CV</span><span className="brand-dot">.</span></span>

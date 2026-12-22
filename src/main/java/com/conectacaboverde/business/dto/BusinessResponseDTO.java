@@ -48,6 +48,16 @@ public class BusinessResponseDTO {
     private String phone;
     private String email;
     private String address;
+    private com.conectacaboverde.business.entity.MapVisibility mapVisibility;
+    private Double mapLatitude;
+    private Double mapLongitude;
+    public com.conectacaboverde.business.entity.MapVisibility getMapVisibility() { return mapVisibility; }
+    public void setMapVisibility(com.conectacaboverde.business.entity.MapVisibility value) { this.mapVisibility = value; }
+    public Double getMapLatitude() { return mapLatitude; }
+    public void setMapLatitude(Double value) { this.mapLatitude = value; }
+    public Double getMapLongitude() { return mapLongitude; }
+    public void setMapLongitude(Double value) { this.mapLongitude = value; }
+
     private String categoryId;
     private String categoryName;
     private String subcategoryId;
@@ -157,3 +167,4 @@ public class BusinessResponseDTO {
     public String getMunicipalityName() { return municipalityName; }
     public void setMunicipalityName(String municipalityName) { this.municipalityName = municipalityName; }
 }
+

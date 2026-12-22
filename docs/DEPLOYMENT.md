@@ -31,3 +31,6 @@ Build a normal (non-demo) frontend with preview and design flags unset or disabl
 
 ### Diaspora preview
 CONECTA_DIASPORA_ENABLED=true/false overrides the default (enabled only in demo). It acts independently of CONECTA_PREVIEW_MODULES and CONECTA_DESIGN_ENABLED. Restart Next after changing configuration. /diaspora is noindex and returns 404 when disabled. Do not enable unreleased preview on production. No new DB migrations or services.
+
+## Development 06 — Mapa Interativo
+Map: CONECTA_MAP_ENABLED=true enables /mapa; default demo only. CONECTA_MAP_STREET_TILES=true exposes opt-in OSM tiles; default off. Apply the additive SQL migration after backup and rehearsal before production. See [MAP.md](MAP.md).

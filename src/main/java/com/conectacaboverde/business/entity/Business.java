@@ -146,6 +146,20 @@ public class Business {
     private String email;
 
     private String address;
+    @Enumerated(EnumType.STRING)
+    @Column(name = "map_visibility", length = 16)
+    private MapVisibility mapVisibility;
+    @Column(name = "map_latitude")
+    private Double mapLatitude;
+    @Column(name = "map_longitude")
+    private Double mapLongitude;
+    public MapVisibility getMapVisibility() { return mapVisibility; }
+    public void setMapVisibility(MapVisibility value) { this.mapVisibility = value; }
+    public Double getMapLatitude() { return mapLatitude; }
+    public void setMapLatitude(Double value) { this.mapLatitude = value; }
+    public Double getMapLongitude() { return mapLongitude; }
+    public void setMapLongitude(Double value) { this.mapLongitude = value; }
+
 
     // Parent categories and islands are derived from these two foreign keys.
     // Nullable for listings created before the catalog was introduced.

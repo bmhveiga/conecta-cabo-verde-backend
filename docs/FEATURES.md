@@ -24,3 +24,6 @@ Statuses: **Implemented** = working feature in local demo/code; **Partial** = li
 | Global search, favourites, ratings, messaging, notifications | Planned | No implementations in this phase |
 | Production readiness | Partial | Local demo and CI; migration, security, hosting & operations still needed |
 | Android/iOS | Planned | No apps |
+
+## Development 06 — Mapa Interativo
+Development 06: interactive map preview, independent enabled module layers, domestic and diaspora scopes, filters and shareable selection, and owner-controlled location visibility. See [MAP.md](MAP.md).
