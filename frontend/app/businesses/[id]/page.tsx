@@ -57,7 +57,8 @@ export default async function BusinessPage({ params }: Props) {
   const map = hasLocation && business.mapVisibility!=="NONE" && business.mapVisibility!=="AREA" ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location + ", Cabo Verde")}` : undefined;
   return <article className="business-profile">
     <div className="container profile-breadcrumb"><Link href="/negocios#directory">← Explorar negócios</Link><span aria-hidden="true">/</span><span>{business.categoryName || "Negócio local"}</span></div>
-    <div className="container profile-top">
+    <div className="profile-card-shell">
+    <div className="profile-top">
       <BusinessPhotos name={business.name} images={images} variant="cover" />
       <div className="profile-identity">
         <BusinessPhotos name={business.name} images={images} variant="logo" />
@@ -73,7 +74,7 @@ export default async function BusinessPage({ params }: Props) {
         <a href="#about">Visão geral</a>{services.length > 0 && <a href="#services">Serviços</a>}{hasPhotos && <a href="#photos">Fotografias</a>}{hours.length > 0 && <a href="#hours">Horário</a>}<a href="#contact">Contacto e localização</a>
       </nav>
     </div>
-    <div className="container profile-content">
+    <div className="profile-content">
       <div className="profile-main">
         <section className="profile-section" id="about">
           <h2>Sobre {business.name}</h2>
@@ -98,6 +99,7 @@ export default async function BusinessPage({ params }: Props) {
           {hasLocation && <div className="profile-location-card"><h3>{business.mapVisibility==="AREA"?"Área de serviço":"Localização"}</h3><p>{location}</p>{(await serverMap())&&(business.mapVisibility==="PUBLIC"||business.mapVisibility==="AREA")&&<Link className="profile-outline" href={"/mapa?"+new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId??"",city:business.municipalityId??"",q:business.name})}>Ver no mapa do Conecta ↗</Link>}{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
         </section>
       </aside>
+    </div>
     </div>
     {!!acts?.items.length&&<section className="container profile-related"><h2>Aulas e Atividades</h2><ActivityCards items={acts.items} islands={activityIslands}/></section>}
     {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/negocios#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</ListingGrid></section>}

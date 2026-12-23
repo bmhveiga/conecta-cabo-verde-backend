@@ -46,7 +46,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
           <div className="home-image-caption"><small>Cabo Verde · Imagem ilustrativa</small></div>
         </div>
       </section>}
-    <div className="home-impact-band"><div className="home-width home-impact">
+    <div className="home-impact-band"><div className={`home-width home-impact${error ? " home-impact-unavailable" : ""}`}>
         {!error && <div className="home-stats" aria-label="Cobertura atual do diretório">
           <div><strong>{businesses.length}</strong><span>negócios registados</span></div>
           <div><strong>{islands.length}</strong><span>ilhas habitadas</span></div>

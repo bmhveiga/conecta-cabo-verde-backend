@@ -34,3 +34,16 @@ filters. Photos come from approved businesses with cover/gallery images; missing
 photos use initials. All categories remain available in the directory. No database
 migration, API changes, new dependency, or new module activation is involved.
 At 1280px and wider the listing grid shows six columns, and at typical phone widths two.
+
+## Compact viewing density and centered business profiles
+The compact layout approximates a more zoomed-out desktop view using natural CSS
+dimensions, not browser zoom, transforms, or a reduced base font size. The full-width
+hero is shorter, navigation and section spacing are tighter, and wide directory
+screens (1600px+) show seven listings per row; standard desktop remains six and
+phones remain two. Statistics use three equal tracks and a separate geography
+label, with shared page gutters; narrow screens stack the geography label.
+Business profiles are now one centered white card, up to 1040px wide, with a shorter
+cover, compact identity/actions, navigation, content and contact sidebar. Related
+listings remain outside the card. Mobile stacks contact under the content. Existing
+cover/gallery lightbox, favorites, share, location privacy and all other features
+are unchanged.

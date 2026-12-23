@@ -20,9 +20,25 @@ try {
    if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
   };
   await check("/",".home-hero","home");
-  const measure=await page.evaluate(()=>{const hero=document.querySelector(".home-hero").getBoundingClientRect();const impact=document.querySelector(".home-impact").getBoundingClientRect();return {left:hero.left,right:hero.right,bottom:impact.bottom,columns:getComputedStyle(document.querySelector(".home-business-grid")).gridTemplateColumns.split(" ").length}});
+  const measure=await page.evaluate(()=>{
+   const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+   const hero=rect(".home-hero"),impact=rect(".home-impact"),stats=rect(".home-stats"),location=rect(".home-impact>p");
+   const metrics=[...document.querySelectorAll(".home-stats>div")].map(el=>el.getBoundingClientRect());
+   return {left:hero.left,right:hero.right,height:hero.height,bottom:impact.bottom,
+    impactLeft:impact.left,impactRight:impact.right,statsLeft:stats.left,statsRight:stats.right,
+    locationLeft:location.left,locationRight:location.right,metrics:metrics.map(m=>({left:m.left,right:m.right,width:m.width,top:m.top})),
+    categoryBottom:rect(".home-categories").bottom,columns:getComputedStyle(document.querySelector(".home-business-grid")).gridTemplateColumns.split(" ").length,
+    zoom:getComputedStyle(document.documentElement).zoom,bodyZoom:getComputedStyle(document.body).zoom};
+  });
   assert.ok(measure.left<=1&&measure.right>=width-1,"hero is full width");
-  if(width>=1280){assert.ok(measure.bottom<=900,"hero and stats fit initial view "+JSON.stringify(measure));assert.equal(measure.columns,6);}
+  assert.ok(measure.statsLeft-measure.impactLeft>=10&&measure.impactRight-measure.locationRight>=10,"stats have page gutters");
+  assert.ok(measure.metrics.every(m=>Math.abs(m.width-measure.metrics[0].width)<2),"equal statistic tracks");
+  assert.ok(["1","normal"].includes(measure.zoom)&&["1","normal"].includes(measure.bodyZoom),"no CSS zoom");
+  if(width>=1280){
+   assert.ok(measure.height<=280&&measure.categoryBottom<=780,"compact hero and categories fit initial view "+JSON.stringify(measure));
+   assert.ok(measure.statsRight<=measure.locationLeft,"geography follows the metrics without overlap");
+   assert.equal(measure.columns,width>=1600?7:6);
+  }
   if(width<600)assert.equal(measure.columns,2);
   assert.equal(await page.locator(".shelf-card").count(),12,"6 actual ads and 6 actual activities");
   assert.equal(await page.locator(".home-module-strip .home-module-link").count(),7);
@@ -43,7 +59,24 @@ try {
   await page.getByLabel("Pesquisar em todas as áreas").fill("capoeira");
   await page.locator(".header-search button").click();await page.waitForURL("**/pesquisa?q=capoeira");
   await check("/negocios",".home-business-grid","directory");
-  await check("/businesses/"+rows[0].id,".profile-identity","profile");
+  const featured=rows.find(row=>row.images?.some(image=>image.type==="COVER"))??rows[0];
+  await check("/businesses/"+featured.id,".profile-card-shell","profile");
+  const profile=await page.evaluate(()=>{
+   const card=document.querySelector(".profile-card-shell"),r=card.getBoundingClientRect(),cover=card.querySelector(".profile-cover").getBoundingClientRect(),body=card.querySelector(".profile-content").getBoundingClientRect();
+   return {left:r.left,right:r.right,width:r.width,coverHeight:cover.height,bodyLeft:body.left,bodyRight:body.right,
+    background:getComputedStyle(card).backgroundColor,profileColumns:getComputedStyle(card.querySelector(".profile-content")).gridTemplateColumns.split(" ").length};
+  });
+  assert.ok(profile.width<=1041&&profile.left>=10&&Math.abs(profile.left-(width-profile.right))<2,"centered card "+JSON.stringify(profile));
+  assert.ok(profile.coverHeight<=206&&profile.bodyLeft>=profile.left&&profile.bodyRight<=profile.right,"compact cover and contained details");
+  assert.equal(profile.background,"rgb(255, 255, 255)");
+  assert.equal(profile.profileColumns,width>760?2:1);
+  await page.waitForLoadState("networkidle");
+  if(await page.getByRole("button",{name:"Ampliar imagem de capa"}).count()){
+   await page.getByRole("button",{name:"Ampliar imagem de capa"}).click();
+   await page.locator("dialog[open]").waitFor();
+   await page.locator("dialog[open]").getByRole("button",{name:"Fechar"}).click();
+   await page.locator("dialog[open]").waitFor({state:"hidden"});
+  }
   await check("/mercado",".classified-card","market");
   await check("/mercado/"+ad.id,".classified-detail-grid","market-detail");
   await check("/atividades",".activity-card","activities");

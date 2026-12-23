@@ -45,3 +45,8 @@ shortcuts, selection of the parent without a subcategory, the seven-module demo 
 four future photo tiles, self-hosted typography and removal of redundant hero search.
 The production feature-visibility test checks that the new discovery surfaces respect
 the existing preview flags. The frontend unit suite checks parent-category matching.
+
+Compact layout regression checks: natural zoom, bounded hero height, categories
+visible within the desktop initial view, equal-width statistics with gutters,
+seven business columns on wide screens, centered profile width and contained
+details, responsive contact/sidebar, and opening/closing a real profile cover.
