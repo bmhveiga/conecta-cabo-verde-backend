@@ -88,7 +88,7 @@ public class ProfileService {
     public ProfileDTO upload(String email, MultipartFile file) {
         User user = current(email, true);
         var image = processor.process(file);
-        String key = UUID.randomUUID() + "-avatar." + image.extension();
+        String key = UUID.randomUUID() + "-thumb." + image.extension();
         cleanup.removeOnRollback(key);
         try { storage.put(key, image.thumb()); }
         catch (IOException ex) { throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Não foi possível guardar a fotografia.", ex); }
