@@ -3,11 +3,12 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { isMapVisible,mapStreetTiles } from "@/lib/map-visibility";
 import { isDiasporaVisible } from "@/lib/diaspora-visibility";
-import { getVisiblePreviewModules } from "@/lib/modules";
+import { fetchMarket } from "@/lib/market";
+import { mercadoMode,getVisiblePreviewModules } from "@/lib/modules";
 import { getApprovedBusinesses } from "@/lib/business";
 import { getCatalog } from "@/lib/catalog";
 import { previewIslands } from "@/lib/classified-geography";
-import { mapEntries } from "@/lib/map-entries";
+import { realMarketEntries,mapEntries } from "@/lib/map-entries";
 import { emptyGeography,validateGeography } from "@/lib/geography";
 import { mapLayers,parseLayerIds,parseView,type MapScope } from "@/lib/map-model";
 import { InteractiveMap } from "./interactive-map";
@@ -21,10 +22,13 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
  const enabled=layers.map(l=>l.id);
  const [catalog,businesses]=await Promise.allSettled([getCatalog(),getApprovedBusinesses()]);
  const islands=catalog.status==="fulfilled"?catalog.value.islands:previewIslands;
- const entries=mapEntries(catalog.status==="fulfilled"&&businesses.status==="fulfilled"?businesses.value:[],islands,enabled,demo,diasporaEnabled);
+ const functional=mercadoMode()==="functional";
+ const market= functional?await fetchMarket({size:"200"}).catch(()=>null):null;
+ const entries=mapEntries(catalog.status==="fulfilled"&&businesses.status==="fulfilled"?businesses.value:[],islands,functional?enabled.filter(m=>m!=="mercado"):enabled,demo,diasporaEnabled);
+ if(market)entries.push(...realMarketEntries(market.items,islands));
  const scope:MapScope=field("context")==="world"?"world":field("context")==="diaspora"&&diasporaEnabled?"diaspora":"domestic";
  const context=scope==="diaspora"?"diaspora":"domestic";
  const geo=validateGeography({...emptyGeography(context),country:context==="domestic"?"CV":field("country")??"",region:field("region")??"",city:field("city")??""},islands);
  return <InteractiveMap searchEnabled={isSearchVisible()} entries={entries} layers={layers} islands={islands} diasporaEnabled={diasporaEnabled} streetTiles={mapStreetTiles()}
-  unavailable={catalog.status==="rejected"||businesses.status==="rejected"} initial={{scope,geo,layers:parseLayerIds(field("layers"),enabled),query:(field("q")??"").slice(0,150),category:(field("category")??"").slice(0,150),inView:field("inView")==="1",view:parseView(field("view"))}}/>;
+  unavailable={(functional&&!market)||catalog.status==="rejected"||businesses.status==="rejected"} initial={{scope,geo,layers:parseLayerIds(field("layers"),enabled),query:(field("q")??"").slice(0,150),category:(field("category")??"").slice(0,150),inView:field("inView")==="1",view:parseView(field("view"))}}/>;
 }

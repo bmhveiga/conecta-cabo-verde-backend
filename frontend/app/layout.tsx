@@ -10,7 +10,7 @@ import { ModuleNavigation, ModuleSecondaryNavigation } from "@/components/module
 import { isSearchVisible } from "@/lib/search-visibility";
 import { isMapVisible } from "@/lib/map-visibility";
 import { isDiasporaVisible } from "@/lib/diaspora-visibility";
-import { getVisiblePreviewModules } from "@/lib/modules";
+import { mercadoMode,getVisiblePreviewModules } from "@/lib/modules";
 
 export const metadata: Metadata = {
   title: "Conecta Cabo Verde | Descobrir, Conectar, Pertencer",
@@ -26,11 +26,11 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <header className="site-header">
         <div className="container header-inner">
           <Link className="brand conecta-brand" href="/" aria-label="Página inicial do Conecta Cabo Verde"><span className="brand-symbol" aria-hidden="true"></span><span className="brand-wordmark">conecta<span>CV</span><span className="brand-dot">.</span><small>CABO VERDE</small></span></Link>
-          <ModuleNavigation modules={modules} />
+          <ModuleNavigation modules={modules} marketFunctional={mercadoMode()==="functional"}/>
           <nav className="account-navigation" aria-label="Conta e gestão">
             {isSearchVisible()&&<Link className="global-search-nav" href="/pesquisa" aria-label="Pesquisa global" title="Pesquisa global"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Pesquisar</span></Link>}
             {mapEnabled&&<Link className="map-nav-link" href="/mapa">⌖ Mapa</Link>}
-            <CreateMenu modules={modules} role={session?.role ?? null}/>
+            <CreateMenu marketFunctional={mercadoMode()==="functional"} modules={modules} role={session?.role ?? null}/>
             {session?.role === "ADMIN" && <><Link href="/admin">Administração</Link><Link href="/admin/users">Utilizadores</Link></>}
             {session ? <Link href="/area-pessoal">Área pessoal</Link> : <Link href="/login">Entrar</Link>}
             {session && <SignOut />}

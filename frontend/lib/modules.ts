@@ -33,8 +33,15 @@ export function resolvePreviewModules(setting: string | undefined, demo: boolean
   const requested = new Set(setting.split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
   return previewModules.filter(module => requested.has(module.id));
 }
+export function mercadoMode(): "hidden"|"preview"|"functional" {
+  const explicit=process.env.CONECTA_MERCADO_MODE;
+  if(explicit!==undefined)return explicit==="functional"?"functional":explicit==="preview"?"preview":"hidden";
+  return resolvePreviewModules(process.env.CONECTA_PREVIEW_MODULES,process.env.NEXT_PUBLIC_DEMO_MODE==="true").some(m=>m.id==="mercado")?"preview":"hidden";
+}
 export function getVisiblePreviewModules(): PreviewModule[] {
-  return resolvePreviewModules(process.env.CONECTA_PREVIEW_MODULES, process.env.NEXT_PUBLIC_DEMO_MODE === "true");
+  const mode=mercadoMode();
+  const modules=resolvePreviewModules(process.env.CONECTA_PREVIEW_MODULES, process.env.NEXT_PUBLIC_DEMO_MODE === "true").filter(m=>m.id!=="mercado");
+  return previewModules.filter(m=>m.id==="mercado"?mode!=="hidden":modules.some(p=>p.id===m.id));
 }
 export function isPreviewVisible(id: PreviewModuleId): boolean {
   return getVisiblePreviewModules().some(module => module.id === id);

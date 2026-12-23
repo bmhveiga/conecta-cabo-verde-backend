@@ -20,7 +20,8 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     (path === "me/avatar" && ["GET","POST","DELETE"].includes(request.method)) ||
     (path === "me/favorites" && request.method === "GET") ||
     (/^me\/favorites\/businesses\/[1-9][0-9]*$/.test(path) && ["PUT","DELETE"].includes(request.method));
-  if ((!allowed.test(path) && !mediaAllowed && !personal) || (path === "catalog" && request.method !== "GET"))
+  const market = /^mercado\/(?:listings(?:\/[1-9][0-9]*(?:\/images\/[0-9a-f-]{36}(?:\/thumbnail)?|\/reports)?)?|mine(?:\/[1-9][0-9]*(?:\/action|\/images(?:\/(?:order|[0-9a-f-]{36}))?)?)?|favorites(?:\/[1-9][0-9]*)?|admin\/reports(?:\/[1-9][0-9]*)?)$/.test(path);
+  if ((!allowed.test(path) && !mediaAllowed && !personal && !market) || (path === "catalog" && request.method !== "GET"))
     return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
   const headers: Record<string, string> = {};
@@ -36,13 +37,13 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
       method: request.method, headers, body: hasBody ? request.body : undefined, cache: "no-store",
       ...(hasBody ? { duplex: "half" as const } : {})
     };
-    const response = await fetch(`${apiUrl}/api/${path}`, options);
+    const response = await fetch(`${apiUrl}/api/${path}${market?new URL(request.url).search:""}`, options);
     const responseHeaders = new Headers();
     for (const name of ["content-type", "cache-control", "x-content-type-options"]) {
       const value = response.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
-    if (match || personal) responseHeaders.set("Cache-Control", "no-store");
+    if (match || personal || market) responseHeaders.set("Cache-Control", "no-store");
     return new Response(response.body, { status: response.status, headers: responseHeaders });
   } catch { return NextResponse.json({ error: "Servidor indisponível" }, { status: 503 }); }
 }

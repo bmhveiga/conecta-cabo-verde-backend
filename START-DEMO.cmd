@@ -43,6 +43,7 @@ echo Ready. Keep both server windows open while using the app.
 exit /b 0
 
 :backend
+set "CONECTA_MERCADO_MODE=functional"
 set "SPRING_PROFILES_ACTIVE=demo"
 set "SPRING_DATASOURCE_URL=jdbc:h2:file:./conecta-demo;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DB_CLOSE_ON_EXIT=FALSE"
 set "SPRING_DATASOURCE_DRIVER_CLASS_NAME=org.h2.Driver"
@@ -54,6 +55,7 @@ call mvnw.cmd spring-boot:run
 exit /b %errorlevel%
 
 :frontend
+set "CONECTA_MERCADO_MODE=functional"
 cd /d "%~dp0frontend"
 set "BACKEND_API_URL=http://127.0.0.1:8081"
 set "NEXT_PUBLIC_DEMO_MODE=true"

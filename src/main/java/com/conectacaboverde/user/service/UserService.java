@@ -26,18 +26,20 @@ public class UserService {
     private final JwtService jwtService;
     private final com.conectacaboverde.user.profile.FavoriteRepository favorites;
     private final com.conectacaboverde.media.MediaCleanup cleanup;
+    private final com.conectacaboverde.market.MarketService market;
 
     // Constructor injection
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
                        com.conectacaboverde.user.profile.FavoriteRepository favorites,
-                       com.conectacaboverde.media.MediaCleanup cleanup) {
+                       com.conectacaboverde.media.MediaCleanup cleanup, com.conectacaboverde.market.MarketService market) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.favorites = favorites;
         this.cleanup = cleanup;
+        this.market = market;
     }
 
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
@@ -99,6 +101,7 @@ public class UserService {
         var user = userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
         user = userRepository.lockByEmail(user.getEmail()).orElseThrow();
         favorites.removeUser(id);
+        market.removeUser(id);
         if (user.getAvatarKey() != null) cleanup.removeAfterCommit(user.getAvatarKey());
         userRepository.delete(user);
         userRepository.flush();

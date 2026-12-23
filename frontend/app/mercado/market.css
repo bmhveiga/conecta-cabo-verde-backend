@@ -53,3 +53,6 @@
 @media(max-width:800px){.classified-filters{grid-template-columns:repeat(3,minmax(0,1fr))}.classified-advanced-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.classified-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.classified-advanced{grid-column:1/-1}.classified-filters>.ui-button{grid-column:1/-1}}
 @media(max-width:340px){.classified-filters,.classified-advanced-grid{grid-template-columns:1fr}.classified-advanced{grid-column:1/-1}}
+
+
+.market-placeholder{display:grid;place-items:center;aspect-ratio:5/3;background:var(--cv-success-bg);color:var(--cv-muted);font-size:12px}

@@ -45,3 +45,7 @@ export function mapEntries(businesses:Business[],islands:Island[],enabled:LayerI
  }
  return entries;
 }
+
+export function realMarketEntries(ads:import("./market").MarketAd[],islands:Island[]):MapEntry[]{
+ return ads.flatMap(a=>{const geo:Geography={context:a.country==="CV"?"domestic":"diaspora",country:a.country,region:a.region,city:a.city};const p=a.country==="CV"?municipalityPoints[a.city]:diasporaPoints[a.city];if(!p)return [];return [{id:"market:"+a.id,layer:"mercado",title:a.title,category:a.subcategory,description:a.description,geo,point:{latitude:p.latitude,longitude:p.longitude},place:geographyLabels(geo,islands).reverse().join(", "),precision:a.example?"EXAMPLE":"AREA",example:a.example,href:"/mercado/"+a.id,image:a.thumbnails[0]}];});
+}

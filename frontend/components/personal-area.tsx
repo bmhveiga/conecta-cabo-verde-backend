@@ -10,9 +10,10 @@ import { emptyGeography, type Geography } from "@/lib/geography";
 import { GeographySelector } from "./geography-selector";
 import { Button, Input, Textarea, State } from "./ui/primitives";
 import { SignOut } from "./sign-out";
+import { MyMarket } from "./classifieds/functional-market";
 import { BusinessCard } from "./business-card";
 
-export function PersonalArea({islands,initialTab}:{islands?:Island[];initialTab:string}) {
+export function PersonalArea({islands,initialTab,marketEnabled=false}:{islands?:Island[];initialTab:string;marketEnabled?:boolean}) {
   const router=useRouter();
   const [profile,setProfile]=useState<PersonalProfile>(),[tab,setTab]=useState(initialTab),[error,setError]=useState(""),[loading,setLoading]=useState(true);
   const handleError=useCallback((err:unknown)=>{
@@ -26,7 +27,7 @@ export function PersonalArea({islands,initialTab}:{islands?:Island[];initialTab:
   useEffect(()=>{void load();},[load]);
   if(loading)return <div className="container personal-page"><State kind="loading">A carregar a sua área pessoal…</State></div>;
   if(!profile)return <div className="container personal-page"><State kind="error">{error||"Não foi possível carregar o perfil."}</State><Button onClick={load}>Tentar novamente</Button></div>;
-  const sections=personalSections(profile.businessCount);
+  const sections=[...personalSections(profile.businessCount),...(marketEnabled?[{id:"anuncios",label:"Os meus anúncios"}]:[])];
   return <div className="container personal-page">
     <header className="personal-heading"><div><p className="eyebrow">ÁREA PESSOAL</p><h1>Olá, {profile.fullName.split(" ")[0]}!</h1><p className="muted">A sua conta Conecta.</p></div>
       <Link className="nav-list-business" href={profile.role==="ADMIN"?"/admin":"/owner"}>{profile.role==="ADMIN"?"Administração":profile.businessCount?"Gerir negócios":"Divulgar o meu negócio"}</Link>
@@ -39,7 +40,8 @@ export function PersonalArea({islands,initialTab}:{islands?:Island[];initialTab:
       <section className="personal-content">
         {error&&<State kind="error">{error}</State>}
         {tab==="perfil"&&<ProfileEditor profile={profile} islands={islands} onChange={setProfile}/>}
-        {tab==="favoritos"&&<Favorites/>}
+        {tab==="favoritos"&&<><Favorites/>{marketEnabled&&<MyMarket favorites/>}</>}
+        {tab==="anuncios"&&marketEnabled&&<MyMarket/>}
         {tab==="notificacoes"&&<><h2>Notificações</h2><State>As notificações estarão disponíveis numa próxima atualização.</State></>}
         {tab==="definicoes"&&<><h2>Definições</h2><p><strong>Privacidade</strong></p><p>O seu perfil pessoal, fotografia, localização e contacto são privados. Os contactos publicados nos seus negócios são geridos separadamente.</p><p><strong>E-mail da conta</strong></p><p>{profile.email}</p><SignOut/></>}
       </section>

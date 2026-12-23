@@ -148,3 +148,15 @@ Global search at /pesquisa discovers approved businesses and independently enabl
 ### Development 08 — Área Pessoal Adaptativa
 
 Registo pessoal gratuito, perfil privado, favoritos de negócios e integração com a gestão existente de negócios. O menu Criar respeita as prévias ativadas; não publica conteúdos dos módulos futuros. Ver [Área Pessoal](docs/PERSONAL_AREA.md) e [migração 008](docs/migrations/008-personal-area.sql). Antes de atualizar uma base de dados persistente, faça uma cópia da base e da pasta de imagens.
+
+### Development 09 — Mercado funcional
+
+O Mercado permite anúncios gratuitos, pessoais ou associados a um negócio aprovado do próprio anunciante. Não processa pagamentos, reservas, mensagens ou comissões. O contacto escolhido no anúncio é público; os dados privados da conta não são copiados automaticamente.
+
+Defina `CONECTA_MERCADO_MODE=functional` **nos dois servidores**. O `START-DEMO.cmd` já ativa esse modo. `preview` mostra apenas a prévia, sem operações reais; `hidden` desativa a página e o API. Sem configuração explícita, o frontend conserva as regras anteriores de prévia e o backend não permite operações do Mercado. `MERCADO_EXPIRY_DAYS` define a validade (60 dias por omissão). O modo demo inclui 30 exemplos fictícios sem contactos reais; produção não cria exemplos.
+
+O Hibernate cria, de forma aditiva, as tabelas market_listings, market_attributes, market_photos, market_favorites e market_reports. As fotografias reais usam o armazenamento privado existente, com miniaturas e remoção transacional. Faça cópias de segurança da base de dados e do volume de imagens antes de migrar. As datas de expiração são verificadas em todas as consultas públicas; os anúncios vencidos podem ser renovados. A pesquisa e o mapa utilizam apenas anúncios publicados não expirados no modo funcional.
+
+API: GET /api/mercado/listings (filtros, page, size), GET /listings/{id} e /images/{id}[/thumbnail]; GET/POST /mine, GET/PUT /mine/{id}, PUT /mine/{id}/action, POST /mine/{id}/images, PUT /mine/{id}/images/order, DELETE /mine/{id}/images/{photo}; GET /favorites, PUT/DELETE /favorites/{id}; POST /listings/{id}/reports; GET /admin/reports e PUT /admin/reports/{id}. Todos estes caminhos estão sob /api/mercado.
+
+Teste com `mvn test`, `npm ci --prefix frontend`, `npm run build --prefix frontend` e `node --experimental-strip-types --test frontend/scripts/*.test.mjs`. O teste MarketTests verifica criação, validação, propriedade, publicação, pesquisa, imagens, favoritos, pausa e moderação.

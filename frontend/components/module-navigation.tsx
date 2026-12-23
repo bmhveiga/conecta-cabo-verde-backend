@@ -6,7 +6,7 @@ import Link from "next/link";
 import { Navigation, NavigationLink, Badge } from "./ui/primitives";
 import { activeModule, visibleNavigation, secondaryNavigation, type PreviewModule, type NavigationRole, type PlatformModule } from "@/lib/modules";
 
-export function ModuleNavigation({ modules }: { modules: PreviewModule[] }) {
+export function ModuleNavigation({ modules,marketFunctional=false }: { modules: PreviewModule[];marketFunctional?:boolean }) {
   const pathname = usePathname();
   const selected = activeModule(pathname);
   const nav = useRef<HTMLDivElement>(null);
@@ -23,7 +23,7 @@ export function ModuleNavigation({ modules }: { modules: PreviewModule[] }) {
   return <div className="platform-nav-wrap" ref={nav}>
     <Navigation className="module-navigation" aria-label="Áreas do Conecta">
       {visibleNavigation(modules).map(module => <NavigationLink key={module.id} href={module.href!} className={selected===module.id?"module-nav-link module-nav-active":"module-nav-link"} active={selected===module.id}>
-        {module.label}{module.status==="preview"&&<Badge tone="warning" className="module-nav-preview" title="Prévia">Prévia</Badge>}
+        {module.label}{module.status==="preview"&&!(module.id==="mercado"&&marketFunctional)&&<Badge tone="warning" className="module-nav-preview" title="Prévia">Prévia</Badge>}
       </NavigationLink>)}
     </Navigation>
   </div>;
