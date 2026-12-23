@@ -2,7 +2,7 @@
 
 **One platform. One account. Multiple independent digital services.**
 
-Conecta Cabo Verde is a regional digital ecosystem for residents of Cabo Verde and its diaspora. It helps independent professionals, home producers, artisans, small businesses, instructors, hosts and community members become discoverable. People can find talent and opportunities without needing several accounts. The Portuguese interface prioritizes compact, usable discovery on mobile and desktop, with careful attention to connectivity.
+konekta.cv is a regional digital ecosystem for residents of Cabo Verde and its diaspora. It helps independent professionals, home producers, artisans, small businesses, instructors, hosts and community members become discoverable. People can find talent and opportunities without needing several accounts. The Portuguese interface prioritizes compact, usable discovery on mobile and desktop, with careful attention to connectivity.
 
 ## Product areas
 | Area | Purpose | Status at foundation phase |
@@ -22,7 +22,7 @@ The permanent directory differs from temporary classified advertisements. Course
 Release in phases, starting with a valuable directory. Prioritize accessibility, trust, privacy, moderation and local adoption. No payment or video vendor has been selected. Avoid claiming reservations or purchases work until server-side flows are implemented and verified.
 
 ## Exploratory extensions
-[Future product initiatives](FUTURE_INITIATIVES.md) records Conecta Profissional, Oportunidades, Associações e organizações, Produção nacional, Transportes e logística, Guia de Cabo Verde, Projetos e colaboração and Descobrir Cabo Verde. These are discovery candidates, not approved modules or changes to sequence.
+[Future product initiatives](FUTURE_INITIATIVES.md) records konekta.cv Profissional, Oportunidades, Associações e organizações, Produção nacional, Transportes e logística, Guia de Cabo Verde, Projetos e colaboração and Descobrir Cabo Verde. These are discovery candidates, not approved modules or changes to sequence.
 
 ## Development 07 — Pesquisa Global
 A unified global search connects independent modules without duplicating their data ownership. See [SEARCH.md](SEARCH.md).

@@ -33,7 +33,7 @@ export function SearchBox({settings,onSearch,preview=false}:{settings:SearchSett
  const options=showRecent?recent.map((title,i)=>({id:"recent-"+i,title,module:undefined,example:false})):items;
  return <div ref={wrapper} className="global-search-box" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget)){setOpen(false);setActive(-1);}}}>
   <form className="global-search-form" role="search" onSubmit={e=>{e.preventDefault();submit(active>=0&&options[active]?options[active].title:q);}}>
-   <input role="combobox" aria-label="Pesquisar em todo o Conecta" aria-autocomplete="list" aria-expanded={open} aria-controls={open?id:undefined} aria-activedescendant={open&&active>=0?id+"-"+active:undefined} autoComplete="off" maxLength={MAX_QUERY} type="search" value={q} placeholder="O que procura? Ex.: costura, emprego, capoeira" onFocus={()=>setOpen(true)}
+   <input role="combobox" aria-label="Pesquisar em todo o konekta.cv" aria-autocomplete="list" aria-expanded={open} aria-controls={open?id:undefined} aria-activedescendant={open&&active>=0?id+"-"+active:undefined} autoComplete="off" maxLength={MAX_QUERY} type="search" value={q} placeholder="O que procura? Ex.: costura, emprego, capoeira" onFocus={()=>setOpen(true)}
     onChange={e=>{setQ(e.target.value);setOpen(true);setActive(-1);}}
     onKeyDown={e=>{if(e.key==="Escape"){setOpen(false);setActive(-1);}else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();setOpen(true);setActive(i=>options.length?(i<0?(e.key==="ArrowDown"?0:options.length-1):(i+(e.key==="ArrowDown"?1:options.length-1)+options.length)%options.length):-1);}}}/>
    <button type="submit" className="primary-button">Pesquisar</button>

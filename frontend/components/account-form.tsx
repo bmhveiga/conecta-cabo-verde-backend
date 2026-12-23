@@ -30,7 +30,7 @@ export function AccountForm({ mode, next }: { mode: "login" | "register"; next?:
   return <div className="container auth-page"><div className="form-panel">
     <p className="eyebrow">A CONEXÃO COMEÇA AQUI</p>
     <h1>{mode === "login" ? "Bem-vindo de volta" : "Criar conta"}</h1>
-    <p className="muted">{next==="/owner"?"Entre ou crie uma conta gratuita para divulgar o seu negócio.":mode==="login"?"Entre para aceder à sua área pessoal.":"Uma conta gratuita para descobrir e participar no Conecta."}</p>
+    <p className="muted">{next==="/owner"?"Entre ou crie uma conta gratuita para divulgar o seu negócio.":mode==="login"?"Entre para aceder à sua área pessoal.":"Uma conta gratuita para descobrir e participar no konekta.cv."}</p>
     <form onSubmit={submit}>
       {mode === "register" && <label>Nome completo<Input name="fullName" autoComplete="name" maxLength={150} required /></label>}
       <label>E-mail<Input name="email" type="email" autoComplete="email" required /></label>

@@ -16,7 +16,7 @@ import { emptyGeography,validateGeography } from "@/lib/geography";
 import { mapLayers,parseLayerIds,parseView,type MapScope } from "@/lib/map-model";
 import { InteractiveMap } from "./interactive-map";
 export const dynamic="force-dynamic";
-export const metadata:Metadata={title:"Mapa interativo | Conecta Cabo Verde",description:"Explore negócios, serviços e a comunidade cabo-verdiana no mapa.",robots:{index:false,follow:false}};
+export const metadata:Metadata={title:"Mapa interativo | konekta.cv",description:"Explore negócios, serviços e a comunidade cabo-verdiana no mapa.",robots:{index:false,follow:false}};
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  if(!(await serverMap()))notFound();
  const q=await searchParams,field=(k:string)=>typeof q[k]==="string"?q[k] as string:undefined;

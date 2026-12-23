@@ -6,6 +6,9 @@ import "../styles/components.css";
 import "./globals.css";
 import "./atividades/activities.css";
 import "../styles/redesign.css";
+import "../styles/brand.css";
+import { BrandLogo } from "@/components/brand-logo";
+import { brand, brandOpenGraph, siteOrigin } from "@/lib/brand";
 import { getSession } from "@/lib/session";
 import { CreateMenu } from "@/components/create-menu";
 import { SignOut } from "@/components/sign-out";
@@ -16,8 +19,17 @@ import { ModuleNavigation, ModuleSecondaryNavigation } from "@/components/module
 
 
 export const metadata: Metadata = {
-  title: "Conecta Cabo Verde | Descobrir, Conectar, Pertencer",
-  description: "Descubra negócios locais, explore as ilhas de Cabo Verde e encontre pessoas e oportunidades em todo o arquipélago.",
+  metadataBase: siteOrigin(process.env.SITE_URL),
+  title: brand.name + " | " + brand.tagline,
+  description: brand.description,
+  applicationName: brand.name,
+  icons: {
+    icon: [{url:"/brand/compact.svg",type:"image/svg+xml"},{url:"/brand/favicon-32.png",sizes:"32x32",type:"image/png"}],
+    apple: {url:"/brand/apple-touch-icon.png",sizes:"180x180"}
+  },
+  manifest: "/manifest.webmanifest",
+  openGraph: brandOpenGraph,
+  twitter: {card:"summary_large_image",title:brand.name,description:brand.description,images:[brandOpenGraph.images[0].url]},
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -30,8 +42,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <a href="#main-content" className="skip-link">Saltar para o conteúdo</a>
       <header className="site-header">
         <div className="container header-inner">
-          <Link className="brand conecta-brand" href="/" aria-label="Página inicial do Conecta Cabo Verde"><span className="brand-symbol" aria-hidden="true"></span><span className="brand-wordmark">conecta<span>CV</span><span className="brand-dot">.</span><small>CABO VERDE</small></span></Link>
-          {searchEnabled&&<form className="header-search" action="/pesquisa" role="search" aria-label="Pesquisar no Conecta">
+          <Link className="brand conecta-brand" href="/" aria-label="Página inicial de konekta.cv"><BrandLogo decorative/></Link>
+          {searchEnabled&&<form className="header-search" action="/pesquisa" role="search" aria-label="Pesquisar no konekta.cv">
             <Link href="/pesquisa" aria-label="Abrir pesquisa global" className="header-search-icon"><span aria-hidden="true">⌕</span></Link>
             <input name="q" aria-label="Pesquisar em todas as áreas" placeholder="O que procura em Cabo Verde?" autoComplete="off"/>
             <button type="submit">Pesquisar</button>
@@ -57,8 +69,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       <ModuleSecondaryNavigation businessEnabled={businessEnabled} mapEnabled={mapEnabled} diasporaEnabled={(await serverDiaspora())} modules={modules} role={session?.role ?? null}/>
       <main id="main-content">{children}</main>
       <footer className="site-footer"><div className="container footer-inner">
-        <span className="brand">conecta<span>CV</span><span className="brand-dot">.</span></span>
-        <span>Descobrir · Conectar · Pertencer</span><Link href="/suporte">Suporte</Link>
+        <Link href="/" aria-label="Página inicial de konekta.cv" className="brand-footer"><BrandLogo dark decorative/></Link>
+        <span>Descubra. Conecte-se. Faça parte.</span><Link href="/suporte">Suporte</Link>
       </div></footer>
     </body></html>
   );

@@ -21,7 +21,7 @@ export function ModuleNavigation({ modules,marketFunctional=false,businessEnable
     }
   },[pathname]);
   return <div className="platform-nav-wrap" ref={nav}>
-    <Navigation className="module-navigation" aria-label="Áreas do Conecta">
+    <Navigation className="module-navigation" aria-label="Áreas do konekta.cv">
       {visibleNavigation(modules).filter(m=>businessEnabled||m.id!=="negocios").map(module => <NavigationLink key={module.id} href={module.href!} className={selected===module.id?"module-nav-link module-nav-active":"module-nav-link"} active={selected===module.id}>
         {module.label}{module.status==="preview"&&module.id!=="atividades"&&!(module.id==="mercado"&&marketFunctional)&&<Badge tone="warning" className="module-nav-preview" title="Prévia">Prévia</Badge>}
       </NavigationLink>)}

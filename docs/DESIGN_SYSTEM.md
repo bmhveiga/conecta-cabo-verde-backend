@@ -1,6 +1,6 @@
 # Design system
 
-The visual identity is the existing Conecta brand. Portuguese (Cabo Verde context), compact readable discovery, consistent visual hierarchy; preserve user-entered language. Outfit for headings and DM Sans for body. Do not duplicate proprietary interfaces.
+The visual identity is the existing konekta.cv brand. Portuguese (Cabo Verde context), compact readable discovery, consistent visual hierarchy; preserve user-entered language. Self-hosted Manrope for headings and body. Do not duplicate proprietary interfaces.
 
 ## Tokens and responsive behavior
 Canonical values: `frontend/styles/tokens.css`. Ink #152c29, primary #17664d, navy #102f40, teal #08766f, gold #efc168, canvas #f7f7f1, directory background #f8f7f2, white surface; legacy aliases remain stable. Tokens cover states, focus, typography, weights, spacing (4–32px), borders, radii (6–16px), shadow, content width and control height. Use custom properties in new component styles. Breakpoints are documented as literal values because CSS media queries do not resolve custom properties: <=340 one card, 341–560 two, 561–800 three, 801–1199 four, >=1200 five, >=1500 six on wide discovery grids. Compact layouts can use fewer columns in constrained containers. Never force horizontal page overflow; nav can scroll locally.
@@ -27,3 +27,7 @@ The global search input, suggestion list, filters and result rows are reusable; 
 ## Development 12
 
 Consulte [UX_REDESIGN.md](UX_REDESIGN.md). O catálogo /design inclui três conceitos e uma direção combinada. Os tokens canónicos continuam em frontend/styles/tokens.css, os componentes em styles/components.css e o refinamento transversal em styles/redesign.css.
+
+Development 13: see [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md) for konekta.cv's current
+visual identity, vector/raster assets, color tokens, typography, and accessibility.
+The compact Concept D layout is unchanged.

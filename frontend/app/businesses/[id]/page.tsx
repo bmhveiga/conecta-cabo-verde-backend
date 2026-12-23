@@ -5,6 +5,7 @@ import {serverBusiness,serverActivities,recordMetric} from "@/lib/platform-serve
 import {notFound as moduleNotFound} from "next/navigation";
 import { serverMap } from "@/lib/platform-server";
 import type { Metadata } from "next";
+import {brandOpenGraph} from "@/lib/brand";
 
 import { cache } from "react";
 import { ProfileHeader, ListingGrid } from "@/components/ui/primitives";
@@ -29,10 +30,10 @@ async function load(id: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { business } = await load((await params).id);
-  if (!business) return { title: "Negócio não encontrado | Conecta CV", robots: { index: false } };
-  const title = `${business.name} | Conecta Cabo Verde`;
+  if (!business) return { title: "Negócio não encontrado | konekta.cv", robots: { index: false } };
+  const title = `${business.name} | konekta.cv`;
   const description = (business.tagline || business.description || [businessCategory(business), businessLocation(business)].filter(Boolean).join(" · ")).slice(0, 160);
-  return { title, description, openGraph: { title, description, type: "website" } };
+  return { title, description, openGraph: { ...brandOpenGraph, title, description } };
 }
 
 export default async function BusinessPage({ params }: Props) {
@@ -96,7 +97,7 @@ export default async function BusinessPage({ params }: Props) {
           {website && <div className="profile-contact-item"><span>Site</span><a href={website} target="_blank" rel="noopener noreferrer">Visitar site ↗</a></div>}
           {whatsapp && <a className="profile-solid profile-contact-button" href={whatsapp} target="_blank" rel="noopener noreferrer">Enviar mensagem por WhatsApp ↗</a>}
           {socials.length > 0 && <div className="profile-socials">{socials.map(([label,url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>}
-          {hasLocation && <div className="profile-location-card"><h3>{business.mapVisibility==="AREA"?"Área de serviço":"Localização"}</h3><p>{location}</p>{(await serverMap())&&(business.mapVisibility==="PUBLIC"||business.mapVisibility==="AREA")&&<Link className="profile-outline" href={"/mapa?"+new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId??"",city:business.municipalityId??"",q:business.name})}>Ver no mapa do Conecta ↗</Link>}{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
+          {hasLocation && <div className="profile-location-card"><h3>{business.mapVisibility==="AREA"?"Área de serviço":"Localização"}</h3><p>{location}</p>{(await serverMap())&&(business.mapVisibility==="PUBLIC"||business.mapVisibility==="AREA")&&<Link className="profile-outline" href={"/mapa?"+new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId??"",city:business.municipalityId??"",q:business.name})}>Ver no mapa do konekta.cv ↗</Link>}{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
         </section>
       </aside>
     </div>

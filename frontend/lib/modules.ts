@@ -16,7 +16,7 @@ export const platformModules = [
     secondary:[{label:"Explorar conversas",hash:"discussoes"},{label:"Temas e localidades",hash:"filtros"},{label:"Ideias para a comunidade",hash:"ideias"}] },
   { id:"eventos", label:"Eventos", href:"/eventos", roadmapLabel:"Eventos e oportunidades", summary:"Encontre eventos, emprego e novas oportunidades.", icon:"calendar", status:"preview", roadmapOrder:5,
     secondary:[{label:"Explorar eventos",hash:"listagens"},{label:"Filtrar eventos",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
-  { id:"aplicacoes", label:"Aplicações móveis", href:null, summary:"Leve o Conecta consigo, onde quer que esteja.", icon:"smartphone", status:"planned", roadmapOrder:6, secondary:[] },
+  { id:"aplicacoes", label:"Aplicações móveis", href:null, summary:"Leve o konekta.cv consigo, onde quer que esteja.", icon:"smartphone", status:"planned", roadmapOrder:6, secondary:[] },
 ] as const satisfies readonly ModuleDefinition[];
 
 export type PlatformModule = typeof platformModules[number];

@@ -1,4 +1,4 @@
-# Conecta Cabo Verde — development instructions
+# konekta.cv — development instructions
 
 Read this file first. Follow the user's current request and any more specific repository instructions. Inspect the current branch, code, docs and tests before editing. Never assume planned modules are implemented.
 

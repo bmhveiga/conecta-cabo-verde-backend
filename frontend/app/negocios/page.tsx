@@ -7,7 +7,7 @@ import type { Metadata } from "next";
 import { BusinessSearch } from "@/components/business-search";
 import { loadDirectory } from "@/lib/directory-data";
 
-export const metadata: Metadata = {title:"Negócios e serviços | Conecta Cabo Verde", description:"Encontre profissionais, artesãos e negócios em Cabo Verde."};
+export const metadata: Metadata = {title:"Negócios e serviços | konekta.cv", description:"Encontre profissionais, artesãos e negócios em Cabo Verde."};
 export default async function Page(){
   if(!(await serverBusiness()))moduleNotFound();
   const {businesses,catalog,error,listHref}=await loadDirectory();

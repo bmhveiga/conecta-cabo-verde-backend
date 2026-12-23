@@ -8,7 +8,7 @@ export function ShareProfile({ name }: { name: string }) {
     const url = window.location.href.split("#")[0];
     setMessage("");
     try {
-      if (navigator.share) await navigator.share({ title: name, url });
+      if (navigator.share) await navigator.share({ title: name + " | konekta.cv", url });
       else if (navigator.clipboard) { await navigator.clipboard.writeText(url); setMessage("Ligação copiada"); }
       else setMessage(url);
     } catch (error) {

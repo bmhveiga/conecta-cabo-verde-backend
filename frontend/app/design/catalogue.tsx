@@ -26,7 +26,7 @@ const sections = [
   ["mensagens","Feedback e diálogos"]
 ];
 const colors = [
-  ["Primária","--cv-primary"],["Marinho","--cv-navy"],["Verde mar","--cv-teal"],["Ouro","--cv-gold"],
+  ["Esmeralda da marca","--cv-brand-emerald"],["Ouro da marca","--cv-brand-gold"],["Primária","--cv-primary"],["Marinho","--cv-navy"],["Verde mar","--cv-teal"],["Ouro","--cv-gold"],
   ["Fundo","--cv-canvas"],["Superfície","--cv-surface"],["Texto","--cv-ink"],["Secundário","--cv-muted"],
   ["Sucesso","--cv-success"],["Aviso","--cv-warning"],["Erro","--cv-danger"],["Contorno","--cv-line"]
 ];
@@ -61,16 +61,17 @@ export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];i
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const currentPage = Math.min(page, totalPages);
   return <div className="design-catalogue">
-    <header className="design-hero"><div className="home-width"><Badge tone="warning">Referência interna</Badge><h1>Sistema de design Conecta</h1><p>Componentes reutilizáveis, identidade visual e padrões de interação. Exemplos locais, sem alterações aos dados.</p></div></header>
+    <header className="design-hero"><div className="home-width"><Badge tone="warning">Referência interna</Badge><h1>Sistema de design konekta.cv</h1><p>Componentes reutilizáveis, identidade visual e padrões de interação. Exemplos locais, sem alterações aos dados.</p></div></header>
     <div className="home-width design-layout">
-      <aside className="design-sidebar"><nav aria-label="Secções do sistema de design">{sections.map(([id,label]) => <a key={id} href={"#"+id}>{label}</a>)}</nav><p>Interface em português · 5–6 cartões no computador · 2 no telemóvel</p></aside>
+      <aside className="design-sidebar"><nav aria-label="Secções do sistema de design">{sections.map(([id,label]) => <a key={id} href={"#"+id}>{label}</a>)}</nav><p>Interface em português · 6–7 cartões no computador · 2 no telemóvel</p></aside>
       <div className="design-content">
         <Section id="conceitos" title="Três conceitos e direção escolhida"><DesignConcepts/></Section>
         <Section id="identidade" title="Identidade e cores">
+          <div className="brand-showcase"><img src="/brand/logo.svg" alt="Logótipo principal konekta.cv"/><div><img src="/brand/logo-dark.svg" alt="Logótipo para fundo escuro"/></div><img src="/brand/compact.svg" alt="Símbolo da aplicação"/></div>
           <div className="design-swatches">{colors.map(([label,token]) => <Card key={token} className="design-swatch"><div style={{background:`var(${token})`}}/><strong>{label}</strong><code>{token}</code></Card>)}</div>
         </Section>
         <Section id="tipografia" title="Tipografia e espaçamento">
-          <Card className="design-type"><h2>Descubra Cabo Verde.</h2><h3>Negócios e serviços</h3><p>DM Sans para leitura e Outfit para títulos e marca.</p><small>Praia, Santiago · Cabo Verde</small></Card>
+          <Card className="design-type"><h2>Descubra Cabo Verde.</h2><h3>Negócios e serviços</h3><p>Manrope para leitura, títulos e marca.</p><small>Praia, Santiago · Cabo Verde</small></Card>
           <div className="design-spacing">{[1,2,3,4,5,6,8].map((n,i)=><div key={n}><span style={{width:`var(--cv-space-${n})`}}/><code>{[4,8,12,16,20,24,32][i]} px</code></div>)}</div>
         </Section>
         <Section id="botoes" title="Botões e estados">

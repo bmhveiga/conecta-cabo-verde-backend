@@ -32,7 +32,7 @@ Development 06 — Mapa Interativo: implemented as a gated preview with live app
 Development 07 — Pesquisa Global: shared discovery, module and geography filters, autocomplete and map links. Next: personal account area; later indexed and semantic search. See [SEARCH.md](SEARCH.md).
 
 ## Development 08 — Perfis de Utilizador e Área Pessoal Adaptativa
-One free personal account, private profile, favorites and ownership-based business management. Future commercial scope: optional promotions and sponsorships; provisional 75% instructor / 25% Conecta on course sales after payment provider approval. Course sales and all future publishing functionality remain separate phases.
+One free personal account, private profile, favorites and ownership-based business management. Future commercial scope: optional promotions and sponsorships; provisional 75% instructor / 25% konekta.cv on course sales after payment provider approval. Course sales and all future publishing functionality remain separate phases.
 
 ## Development 11 — Aulas e Atividades Recorrentes
 
@@ -41,3 +41,9 @@ Módulo funcional independente, com publicação gratuita, agenda semanal, pesqu
 ## Development 12 — Redesign UX/UI e Experiência Digital
 
 Nova linguagem visual, navegação, homepage modular, perfis, descoberta e refinamento responsivo. [Documentação](UX_REDESIGN.md). Próxima fase proposta: Development 13 — Identidade Visual e Branding.
+
+## Development 13 — Identidade Visual e Branding
+Public identity migrated to **konekta.cv**, with original vector network mark, sharing
+artwork, icons, Manrope and the existing Concept D compact layout. See
+[BRAND_GUIDELINES.md](BRAND_GUIDELINES.md). Domain, DNS and professional email
+configuration remain Development 14; no domain registration or deployment in this phase.

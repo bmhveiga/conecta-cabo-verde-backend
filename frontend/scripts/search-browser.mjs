@@ -36,14 +36,14 @@ try{
   await page.getByRole("button",{name:"Limpar",exact:true}).click();
   await page.waitForURL("**/pesquisa?q=costura");
   await page.waitForFunction(()=>document.querySelector(".search-result-panel")?.getAttribute("aria-busy")==="false");
-  const input=page.getByRole("combobox",{name:"Pesquisar em todo o Conecta"});
+  const input=page.getByRole("combobox",{name:"Pesquisar em todo o konekta.cv"});
   await input.fill("capoeira");
   await page.getByRole("option").first().waitFor();
   await input.press("ArrowDown");await input.press("Enter");
   await page.waitForURL(/q=.*capoeira/i);
   await page.getByRole("link",{name:"Ver no mapa",exact:false}).click();
   await page.waitForURL("**/mapa?**");
-  await page.getByRole("heading",{name:"O mapa do Conecta"}).waitFor();
+  await page.getByRole("heading",{name:"O mapa do konekta.cv"}).waitFor();
   await page.goto(base+"/pesquisa?q=naoexistettxx",{waitUntil:"networkidle"});
   await page.getByText("Nenhum resultado encontrado").waitFor();
   assert.deepEqual(errors,[]);

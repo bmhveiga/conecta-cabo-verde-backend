@@ -37,3 +37,7 @@ Map: CONECTA_MAP_ENABLED=true enables /mapa; default demo only. CONECTA_MAP_STRE
 
 ## Development 07 — Pesquisa Global
 Set CONECTA_SEARCH_ENABLED=true on Java and Next to release global search; default demo-only. No database migration required. See [SEARCH.md](SEARCH.md).
+
+Brand metadata: set `SITE_URL` to the verified public origin (e.g. the actual HTTPS
+site URL) after domain registration and DNS setup; leave unset for local demo.
+The repository does not assume possession of the brand's matching domain.

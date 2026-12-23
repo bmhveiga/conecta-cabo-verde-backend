@@ -1,4 +1,4 @@
-# Conecta Cabo Verde - Backend
+# konekta.cv - Backend
 
 Backend API for a local business discovery platform, with a Next.js frontend in `frontend/`.
 
@@ -102,7 +102,7 @@ The connected demo smoke test now verifies profile field persistence, URL and ph
 
 ## Homepage redesign
 
-The homepage now provides a new Conecta visual identity, a search-led introduction, category and island discovery, the existing directory with all dependent filters, and a roadmap for future features. Category and island shortcuts use the existing catalog and approved business records; listing counts are calculated from the actual results. The homepage's hero search and shortcut buttons set the directory filters directly. Unavailable services remain informational future plans; no empty routes or placeholder modules were introduced.
+The homepage now provides a new konekta.cv visual identity, a search-led introduction, category and island discovery, the existing directory with all dependent filters, and a roadmap for future features. Category and island shortcuts use the existing catalog and approved business records; listing counts are calculated from the actual results. The homepage's hero search and shortcut buttons set the directory filters directly. Unavailable services remain informational future plans; no empty routes or placeholder modules were introduced.
 
 The locally bundled WebP hero is AI-generated illustrative imagery inspired by Cabo Verde's coast, not a photograph of a specific location. It does not require a third-party image service. The directory, profile pages, user accounts and existing media remain unchanged. No new database migration is needed for this release.
 
@@ -114,7 +114,7 @@ The homepage prioritizes twelve service and producer shortcuts (home baking and 
 
 ### Platform navigation and future module previews
 
-Conecta has one shared module navigation, a contextual secondary navigation and one account area. The working directory is available at `/negocios` as well as the homepage. Independent previews include `/experiencias`, `/escola-digital`, `/mercado`, `/comunidade` and `/eventos`. The community preview has fictional discussions and theme/location filters; events has nine fictional listings with illustrative AI-generated photography, dates, prices, category, island and municipality filters. Mercado now offers a 30-ad classifieds preview with filtering, detail routes and a validated local-only publication form. No posting, bookings, payments, courses, real events or backend tables are implemented by these previews. See [Classifieds architecture and limitations](docs/CLASSIFIEDS.md).
+konekta.cv has one shared module navigation, a contextual secondary navigation and one account area. The working directory is available at `/negocios` as well as the homepage. Independent previews include `/experiencias`, `/escola-digital`, `/mercado`, `/comunidade` and `/eventos`. The community preview has fictional discussions and theme/location filters; events has nine fictional listings with illustrative AI-generated photography, dates, prices, category, island and municipality filters. Mercado now offers a 30-ad classifieds preview with filtering, detail routes and a validated local-only publication form. No posting, bookings, payments, courses, real events or backend tables are implemented by these previews. See [Classifieds architecture and limitations](docs/CLASSIFIEDS.md).
 
 The local demo shows all five previews by default; outside demo mode they are hidden by default. To override the server-side preview allowlist, create/edit `frontend/.env.local`:
 
@@ -172,3 +172,8 @@ Ver [documentação do módulo](docs/ACTIVITIES.md). O módulo é gratuito, com 
 ## Development 12 — Redesign UX/UI e Experiência Digital
 
 Veja [UX_REDESIGN.md](docs/UX_REDESIGN.md) para a direção visual, nova experiência de descoberta, conceitos internos e verificação responsiva.
+
+## Development 13 — Identidade visual e branding
+The public brand is **konekta.cv**. Brand assets, colors and guidance are documented in
+[Brand guidelines](docs/BRAND_GUIDELINES.md). Internal names and existing data remain
+unchanged. Configure `SITE_URL` only after verifying the deployment origin.

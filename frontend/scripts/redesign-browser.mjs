@@ -16,6 +16,12 @@ try {
    const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.equal(r.status(),200,path);
    await page.locator(selector).first().waitFor();
    await page.evaluate(()=>document.fonts.ready);
+   const logo=page.locator(".site-header .brand-lockup");
+   await logo.waitFor();
+   await logo.evaluate(image=>image.decode());
+   assert.ok((await page.title()).includes("konekta.cv"),"branded title "+path);
+   assert.equal(await logo.getAttribute("src"),"/brand/logo.svg");
+   assert.equal(await page.locator(".site-footer .brand-lockup").getAttribute("src"),"/brand/logo-dark.svg");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow "+path+" "+width);
    if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
   };
@@ -86,10 +92,11 @@ try {
   await check("/mapa",".map-workspace","map");
   if([390,1440].includes(width)){
    await check("/design",".concept-frame","concepts");
-   for(const text of ["A · Minimalista premium","B · Mercado moderno","C · Comunidade e estilo de vida","Direção escolhida · Conecta"])await page.getByRole("button",{name:text,exact:true}).click();
+   for(const text of ["A · Minimalista premium","B · Mercado moderno","C · Comunidade e estilo de vida","Direção escolhida · konekta.cv"])await page.getByRole("button",{name:text,exact:true}).click();
    await page.request.post(base+"/api/session",{data:{email:"demo.super@example.test",password:"DemoSuper123!"}});
    await check("/area-pessoal",".personal-content","account");
    await check("/admin",".admin-workspace","admin");
+   assert.equal(await page.locator(".admin-brand .brand-lockup").getAttribute("src"),"/brand/logo-dark.svg");
   }
   assert.deepEqual(errors,[],width+" JS errors");console.log("Development 12 layout passed:",width);
   await page.close();

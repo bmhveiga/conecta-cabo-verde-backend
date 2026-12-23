@@ -34,7 +34,7 @@ export function PersonalArea({islands,initialTab,marketEnabled=false,activitiesE
   if(!profile)return <div className="container personal-page"><State kind="error">{error||"Não foi possível carregar o perfil."}</State><Button onClick={load}>Tentar novamente</Button></div>;
   const sections=[...(activitiesEnabled&&hasActivities?[{id:"atividades",label:"As minhas atividades"}]:[]),...personalSections(profile.businessCount),...(marketEnabled&&hasAds?[{id:"anuncios",label:"Os meus anúncios"}]:[])];
   return <div className="container personal-page">
-    <header className="personal-heading"><div><p className="eyebrow">ÁREA PESSOAL</p><h1>Olá, {profile.fullName.split(" ")[0]}!</h1><p className="muted">A sua conta Conecta.</p></div>
+    <header className="personal-heading"><div><p className="eyebrow">ÁREA PESSOAL</p><h1>Olá, {profile.fullName.split(" ")[0]}!</h1><p className="muted">A sua conta konekta.cv.</p></div>
       <Link className="nav-list-business" href={(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"/admin":"/owner"}>{(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"Administração":profile.businessCount?"Gerir negócios":"Divulgar o meu negócio"}</Link>
     </header>
     <div className="personal-grid">

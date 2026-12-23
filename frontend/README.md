@@ -1,4 +1,4 @@
-# Conecta Cabo Verde — web app
+# konekta.cv — web app
 
 This frontend presents the operations already implemented by the Spring Boot backend. The database is still managed by Java/JPA; the frontend does not maintain a separate business database.
 

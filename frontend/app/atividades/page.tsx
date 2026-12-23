@@ -3,7 +3,7 @@ import {serverActivities,serverDiaspora,platformState,featuredFirst} from "@/lib
 import {activityCatalog,fetchActivities,dateAdd,monday,localToday} from "@/lib/activities";
 import {getCatalog} from "@/lib/catalog";
 import {ActivityDiscovery} from "@/components/activity-discovery";
-export const metadata={title:"Aulas e Atividades | Conecta Cabo Verde"};
+export const metadata={title:"Aulas e Atividades | konekta.cv"};
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  if(!await serverActivities())notFound();
  const q=await searchParams;const params=Object.fromEntries(Object.entries(q).filter((x):x is [string,string]=>typeof x[1]==="string"));

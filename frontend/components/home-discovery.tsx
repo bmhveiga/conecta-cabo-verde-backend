@@ -35,12 +35,12 @@ const modulePhoto=(id:keyof typeof moduleVisuals)=>"/images/previews/"+moduleVis
 export function HomeModuleStrip({modules,marketFunctional,businessEnabled,businessImage}:{modules:PreviewModule[];marketFunctional:boolean;businessEnabled:boolean;businessImage?:string}){
  const ids:(keyof typeof moduleVisuals)[]=[...(businessEnabled?["negocios" as const]:[]),...modules.map(m=>m.id)];
  if(!ids.length)return null;
- return <nav className="home-module-band" aria-label="Explore as áreas do Conecta"><div className="home-width home-module-strip">
+ return <nav className="home-module-band" aria-label="Explore as áreas do konekta.cv"><div className="home-width home-module-strip">
  {ids.map(id=>{const m=moduleVisuals[id],preview=id!=="negocios"&&id!=="atividades"&&!(id==="mercado"&&marketFunctional);return <Link key={id} className="home-module-link" href={m.href}><img src={id==="negocios"&&businessImage?businessImage:modulePhoto(id)} alt="" loading="lazy"/><span><strong>{m.label}</strong><small>{preview?"Prévia · ":""}{m.description}</small></span></Link>;})}
  </div></nav>;
 }
 export function ExploreAreas({modules,marketFunctional}:{modules:PreviewModule[];marketFunctional:boolean}){
  const upcoming=modules.filter(m=>m.id!=="atividades"&&!(m.id==="mercado"&&marketFunctional));
  if(!upcoming.length)return null;
- return <section className="home-section home-explore"><div className="home-section-heading"><h2>Explore o Conecta</h2></div><div className="home-explore-grid">{upcoming.map(m=><Link className="area-tile" href={m.href} key={m.id}><img src={modulePhoto(m.id)} alt="" loading="lazy"/><div><small>Em breve</small><h3>{m.label}</h3><p>{moduleVisuals[m.id].description}</p></div></Link>)}</div></section>;
+ return <section className="home-section home-explore"><div className="home-section-heading"><h2>Explore o konekta.cv</h2></div><div className="home-explore-grid">{upcoming.map(m=><Link className="area-tile" href={m.href} key={m.id}><img src={modulePhoto(m.id)} alt="" loading="lazy"/><div><small>Em breve</small><h3>{m.label}</h3><p>{moduleVisuals[m.id].description}</p></div></Link>)}</div></section>;
 }

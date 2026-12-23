@@ -5,7 +5,7 @@ Diáspora is an international discovery context, not an island or a new primary 
 
 ## Geography
 Domestic: country CV → existing island ID → existing municipality ID. Keep the Java catalog authoritative; the business forms and directory pass the fetched catalog to the shared GeographySelector. The existing classifieds offline snapshot is reused only inside the reference/demo if the API is unavailable. Santa Luzia remains uninhabited and is not selectable. No change to seed IDs or API.
-International: ISO 3166-1 alpha-2 country → scoped administrative/discovery region ID → scoped city/municipality ID. The catalog is in frontend/lib/geography.ts, separate from fixtures and rendering. Region identifiers are stable Conecta identifiers (some correspond to ISO subdivisions; not a promise of universal ISO 3166-2 coverage). Regions represent relevant discovery areas; Portugal uses metropolitan areas and municipalities, not a state/province model. Optional GeoPoint uses decimal latitude/longitude; no exact coordinates or external map dependency supplied.
+International: ISO 3166-1 alpha-2 country → scoped administrative/discovery region ID → scoped city/municipality ID. The catalog is in frontend/lib/geography.ts, separate from fixtures and rendering. Region identifiers are stable konekta.cv identifiers (some correspond to ISO subdivisions; not a promise of universal ISO 3166-2 coverage). Regions represent relevant discovery areas; Portugal uses metropolitan areas and municipalities, not a state/province model. Optional GeoPoint uses decimal latitude/longitude; no exact coordinates or external map dependency supplied.
 
 | Country | Initial discovery areas |
 |---|---|

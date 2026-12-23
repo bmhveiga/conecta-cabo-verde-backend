@@ -4,7 +4,7 @@ cd /d "%~dp0"
 if /i "%~1"=="backend" goto backend
 if /i "%~1"=="frontend" goto frontend
 
-echo Conecta Cabo Verde - local demo
+echo konekta.cv - local demo
 echo.
 where java >nul 2>&1
 if errorlevel 1 (
@@ -24,14 +24,14 @@ if errorlevel 1 (
 java -version
 node -v
 echo.
-echo Make sure you have closed any older Conecta terminal windows.
+echo Make sure you have closed any older konekta.cv terminal windows.
 powershell -NoProfile -Command "if (Get-NetTCPConnection -State Listen -LocalPort 3000,8081 -ErrorAction SilentlyContinue) { exit 1 }"
 if errorlevel 1 (
   echo Port 3000 or 8081 is already in use. Stop the old server and try again.
   goto failed
 )
-start "Conecta - Java API" cmd /k call START-DEMO.cmd backend
-start "Conecta - Next.js" cmd /k call START-DEMO.cmd frontend
+start "konekta.cv - Java API" cmd /k call START-DEMO.cmd backend
+start "konekta.cv - Next.js" cmd /k call START-DEMO.cmd frontend
 echo Waiting for the Java API and Next.js. The first installation may take several minutes.
 powershell -NoProfile -Command "$limit=(Get-Date).AddMinutes(10); while ((Get-Date) -lt $limit) { try { $null=Invoke-WebRequest -Uri 'http://127.0.0.1:8081/api/platform/public' -UseBasicParsing -TimeoutSec 4; $null=Invoke-WebRequest -Uri 'http://127.0.0.1:3000/' -UseBasicParsing -TimeoutSec 8; exit 0 } catch { Start-Sleep -Seconds 3 } }; exit 1"
 if errorlevel 1 (

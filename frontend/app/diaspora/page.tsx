@@ -7,7 +7,7 @@ import { platformModules } from "@/lib/modules";
 import { parseDiasporaQuery } from "@/lib/geography";
 import { DiasporaDiscovery } from "./discovery";
 export const dynamic="force-dynamic";
-export const metadata:Metadata={title:"Diáspora | Conecta Cabo Verde",description:"Cabo Verde além-fronteiras.",robots:{index:false,follow:false}};
+export const metadata:Metadata={title:"Diáspora | konekta.cv",description:"Cabo Verde além-fronteiras.",robots:{index:false,follow:false}};
 export default async function Page({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   if(!(await serverDiaspora())) notFound();
   const query=await searchParams;

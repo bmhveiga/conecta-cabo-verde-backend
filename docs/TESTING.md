@@ -50,3 +50,9 @@ Compact layout regression checks: natural zoom, bounded hero height, categories
 visible within the desktop initial view, equal-width statistics with gutters,
 seven business columns on wide screens, centered profile width and contained
 details, responsive contact/sidebar, and opening/closing a real profile cover.
+
+Development 13: brand unit checks validate canonical name, safe origin configuration,
+SVG and PNG assets and selected contrast ratios. Connected smoke verifies metadata,
+logo/icon/social assets, manifest, and default admin name. Browser checks verify
+branded page titles and loaded header/footer/admin logos while preserving the full
+responsive layout matrix, feature switches and business workflows.

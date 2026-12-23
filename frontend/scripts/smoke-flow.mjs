@@ -32,8 +32,22 @@ assert.equal(catalog.islands.flatMap(i => i.municipalities).length, 22);
 assert.ok(catalog.islands.find(i => i.id === "santiago").municipalities.some(m => m.id === "praia"));
 const directory = (await request("/")).text;
 assert.match(directory, /<html lang="pt"/);
+assert.match(directory, /konekta\.cv/);
+assert.match(directory, /property="og:site_name" content="konekta\.cv"/);
+assert.match(directory, /\/brand\/social\.png/);
+assert.match(directory, /\/brand\/compact\.svg/);
+assert.match(directory, /\/brand\/logo\.svg/);
+assert.doesNotMatch(directory, /Conecta Cabo Verde|conectaCV/);
+const manifest = (await request("/manifest.webmanifest")).json();
+assert.equal(manifest.name,"konekta.cv");
+assert.deepEqual(manifest.icons.map(i=>i.sizes),["192x192","512x512"]);
+for(const asset of ["logo.svg","logo-dark.svg","logo-mono.svg","symbol.svg","compact.svg","favicon-32.png","app-icon-192.png","app-icon-512.png","apple-touch-icon.png","social.png"]){
+  const response=await fetch(base+"/brand/"+asset);
+  assert.equal(response.status,200,asset);
+  assert.ok((await response.arrayBuffer()).byteLength>0,asset);
+}
 assert.equal(catalog.categories.find(c => c.id === "food-drink").name, "Alimentação e bebidas");
-for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais por categoria", "Explore as ilhas", "Explore o Conecta", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
+for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais por categoria", "Explore as ilhas", "Explore o konekta.cv", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
 for (const [route, title, examples] of [
   ["experiencias", "Experiências", ["capoeira", "cachupa", "pesca", "fogo", "pintura", "musica"]],
   ["escola-digital", "Escola Digital", ["negocio", "fotografia", "informatica", "ingles", "costura", "culinaria"]],
@@ -61,7 +75,7 @@ assert.ok(previewSearch.items.some(h=>h.module==="eventos"));
 assert.ok((await request("/pesquisa?q=costura")).text.includes("Pesquisa global"));
 assert.ok(directory.includes('href="/pesquisa"'));
 const mapPage=(await request("/mapa")).text;
-assert.match(mapPage,/O mapa do Conecta/);
+assert.match(mapPage,/O mapa do konekta\.cv/);
 assert.ok(directory.includes('href="/mapa"'));
 assert.match(mapPage,/Área de serviço/);
 const diaspora=(await request("/diaspora")).text;
@@ -74,7 +88,7 @@ assert.match(market,/30 anúncios de exemplo/);
 assert.match((await request("/mercado/telemovel")).text,/Anúncio fictício/);
 assert.match((await request("/mercado/publicar")).text,/Prévia do formulário/);
 await request("/mercado/does-not-exist",{status:404});
-const nav=directory.match(/<nav[^>]*aria-label="Áreas do Conecta"[^>]*>.*?<\/nav>/s)?.[0];
+const nav=directory.match(/<nav[^>]*aria-label="Áreas do konekta\.cv"[^>]*>.*?<\/nav>/s)?.[0];
 assert.ok(nav);
 assert.deepEqual([...nav.matchAll(/href="([^"]+)"/g)].map(m=>m[1]),["/","/negocios","/mercado","/experiencias","/escola-digital","/comunidade","/eventos"]);
 const businessDirectory = (await request("/negocios")).text;
@@ -83,7 +97,7 @@ assert.ok(businessDirectory.includes('id="categories"'));
 assert.ok(businessDirectory.includes('id="islands"'));
 assert.ok(businessDirectory.includes('aria-current="page"'));
 const design = (await request("/design")).text;
-assert.match(design, /Sistema de design Conecta/);
+assert.match(design, /Sistema de design konekta\.cv/);
 assert.match(design, /noindex, nofollow/);
 assert.ok(design.includes("Formulários e validação"));
 assert.ok(design.includes("Pesquisa, filtros e cartões"));
@@ -220,6 +234,8 @@ for(const section of ["","estatisticas","users","negocios","mercado","categorias
 }
 const apiRoot="/api/backend/admin";
 assert.equal((await request(apiRoot+"/identity",{cookie:ceoCookie})).json().role,"SUPER_ADMIN");
+const settings=(await request(apiRoot+"/settings",{cookie:ceoCookie})).json();
+assert.equal(settings.platformName,"konekta.cv");
 const dashboard=(await request(apiRoot+"/dashboard",{cookie:ceoCookie})).json();
 assert.ok(dashboard.counts.users>=3);
 await request(apiRoot+"/modules/experiencias",{method:"PUT",body:{value:"hidden"},cookie:ceoCookie});

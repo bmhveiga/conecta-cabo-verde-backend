@@ -31,7 +31,7 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
     assert.equal(res.status,expected,logs);
     if(expected===200) {
       const html=await res.text();
-      assert.match(html,/Sistema de design Conecta/);
+      assert.match(html,/Sistema de design konekta\.cv/);
       assert.match(html,/noindex, nofollow/);
     }
     for(const module of ["experiencias","escola-digital","mercado","comunidade","eventos"]) {
@@ -57,7 +57,7 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
     const map=await fetch(base+"/mapa");
     assert.equal(map.status,index===1||index===3?200:404);
     if(map.ok){
-      const html=await map.text();assert.match(html,/O mapa do Conecta/);assert.match(html,/noindex, nofollow/);
+      const html=await map.text();assert.match(html,/O mapa do konekta\.cv/);assert.match(html,/noindex, nofollow/);
       assert.match(html,/Negócios e serviços/);
       assert.equal(html.includes('aria-label="Localizar Telemóvel desbloqueado"'),index===3);
       const filtered=await (await fetch(base+"/mapa?context=domestic&region=santiago&city=praia&layers=mercado")).text();
@@ -81,7 +81,7 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
     assert.equal(home.includes('href="/pesquisa"'),index===1||index===3);
     assert.equal(home.includes('href="/mapa"'),index===1||index===3);
     assert.equal(home.includes('href="/diaspora"'),index===1||index===3);
-    assert.equal(home.includes("Explore o Conecta"),index===3);
+    assert.equal(home.includes("Explore o konekta.cv"),index===3);
     assert.equal(home.includes("Comunidade"),index===3);
     assert.equal(home.includes("home-module-strip"),true);
     assert.equal(home.includes("home-explore-grid"),index===3);

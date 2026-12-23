@@ -1,7 +1,7 @@
 # Development 12 — Redesign UX/UI e Experiência Digital
 
 ## Direction
-The dedicated branch is a pre-launch design proposal, not a production deployment or final branding exercise. It blends premium minimalist typography, compact marketplace discovery and warm Cabo Verdean imagery. Airbnb/Apple/ClassPass/classifieds and Cabo Verdean digital products were conceptual references, not copied interfaces. The original Conecta logo is preserved.
+The dedicated branch is a pre-launch design proposal, not a production deployment or final branding exercise. It blends premium minimalist typography, compact marketplace discovery and warm Cabo Verdean imagery. Airbnb/Apple/ClassPass/classifieds and Cabo Verdean digital products were conceptual references, not copied interfaces. The original konekta.cv logo is preserved.
 
 Three separate visual studies and the selected combination are interactive at `/design#conceitos`, gated by the existing `CONECTA_DESIGN_ENABLED` configuration. These are static example content prototypes, not real offers. The internal component catalogue is retained.
 
@@ -20,7 +20,7 @@ Run `mvn package`, frontend `npm ci`, `node --experimental-strip-types --test sc
 
 Windows: `git fetch origin`, `git switch feature/ux-ui-redesign`, `git pull`, `START-DEMO.cmd`. Visit the homepage and `/design#conceitos` with demo flag.
 
-## Approved refinement — Concept D (Conecta Moderno)
+## Approved refinement — Concept D (konekta.cv Moderno)
 The actual homepage uses self-hosted Manrope (OFL license in `frontend/public/fonts`),
 a full-width emerald hero with a soft photo transition, one global header search when
 enabled, direct directory/registration actions, compact statistics, and a circular

@@ -1,7 +1,8 @@
 @font-face{font-family:Manrope;src:url("/fonts/Manrope_400Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
 @font-face{font-family:Manrope;src:url("/fonts/Manrope_700Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
-/* Conecta's canonical brand and compact UI tokens. Legacy aliases remain stable. */
+/* konekta.cv canonical brand and compact UI tokens. Legacy aliases remain stable. */
 :root {
+  --cv-brand-emerald:#124843; --cv-brand-gold:#f4cf77;
   --cv-ink:#172e33; --cv-primary:#176451; --cv-primary-hover:#10483b;
   --cv-navy:#123343; --cv-teal:#08766f; --cv-gold:#efc168; --cv-accent:#e6a849;
   --cv-canvas:#fcfdfb; --cv-discovery:#fcfdfb; --cv-surface:#fff;
