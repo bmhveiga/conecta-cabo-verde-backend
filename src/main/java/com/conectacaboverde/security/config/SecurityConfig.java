@@ -36,6 +36,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/users/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/businesses", "/api/catalog", "/api/search", "/api/businesses/*/images", "/api/businesses/*/images/*", "/api/businesses/*/images/*/thumbnail").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/mercado/listings", "/api/mercado/listings/*", "/api/mercado/listings/*/images/*", "/api/mercado/listings/*/images/*/thumbnail").permitAll()
+                        .requestMatchers(HttpMethod.GET,"/api/atividades/catalog","/api/atividades/listings","/api/atividades/listings/*","/api/atividades/listings/*/images/*","/api/atividades/listings/*/images/*/thumbnail").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/platform/public","/api/platform/banner").permitAll()
                         .requestMatchers(HttpMethod.POST,"/api/platform/metric").permitAll()
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN","SUPER_ADMIN","MODERATOR")

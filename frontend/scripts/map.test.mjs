@@ -44,4 +44,4 @@ test("module, geo, category, text, viewport and URL filters",()=>{
  const url=new URL(mapHref({...options,inView:true,view:{latitude:15,longitude:-24,zoom:8}}),"https://example.test");
  assert.equal(url.searchParams.get("region"),"santiago");assert.equal(url.searchParams.get("city"),"praia");assert.equal(url.searchParams.get("layers"),"negocios");
 });
-test("map feature flag and layer IDs",()=>{assert.equal(resolveMapVisibility(undefined,true),true);assert.equal(resolveMapVisibility(undefined,false),false);assert.equal(resolveMapVisibility("false",true),false);assert.equal(resolveMapVisibility("true",false),true);assert.equal(mapLayers.length,6);});
+test("map feature flag and layer IDs",()=>{assert.equal(resolveMapVisibility(undefined,true),true);assert.equal(resolveMapVisibility(undefined,false),false);assert.equal(resolveMapVisibility("false",true),false);assert.equal(resolveMapVisibility("true",false),true);assert.equal(mapLayers.length,7);assert.ok(mapLayers.some(l=>l.id==="atividades"));});

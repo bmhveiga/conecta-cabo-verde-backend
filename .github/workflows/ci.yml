@@ -2,7 +2,7 @@ name: Build web app
 on:
   pull_request:
   push:
-    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration]
+    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration, feature/recurring-activities]
 jobs:
   backend:
     runs-on: ubuntu-24.04
@@ -62,7 +62,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          CONECTA_MERCADO_MODE=functional PORT=8082 SPRING_DATASOURCE_URL='jdbc:h2:mem:market-smoke;MODE=PostgreSQL;DB_CLOSE_DELAY=-1' mvn spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/mercado-api.log 2>&1 &
+          CONECTA_ACTIVITIES_MODE=functional CONECTA_MERCADO_MODE=functional PORT=8082 SPRING_DATASOURCE_URL='jdbc:h2:mem:market-smoke;MODE=PostgreSQL;DB_CLOSE_DELAY=-1' mvn spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/mercado-api.log 2>&1 &
           api_pid=$!
           (cd frontend && CONECTA_MERCADO_MODE=functional BACKEND_API_URL=http://127.0.0.1:8082 NEXT_PUBLIC_DEMO_MODE=true npm run dev -- --hostname 127.0.0.1 --port 3001) > /tmp/mercado-web.log 2>&1 &
           web_pid=$!
@@ -75,6 +75,7 @@ jobs:
             curl --silent --fail --max-time 10 "$url" >/dev/null || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
           done
           FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/market-flow.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+          FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/activity-flow.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
   frontend:
     runs-on: ubuntu-24.04
     defaults:

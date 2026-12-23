@@ -1,4 +1,7 @@
-import {serverBusiness,recordMetric} from "@/lib/platform-server";
+import {fetchActivities} from "@/lib/activities";
+import {ActivityCards} from "@/components/activity-discovery";
+import {getCatalog} from "@/lib/catalog";
+import {serverBusiness,serverActivities,recordMetric} from "@/lib/platform-server";
 import {notFound as moduleNotFound} from "next/navigation";
 import { serverMap } from "@/lib/platform-server";
 import type { Metadata } from "next";
@@ -37,6 +40,8 @@ export default async function BusinessPage({ params }: Props) {
   const { business, all } = await load((await params).id);
   if (!business) notFound();
   await recordMetric("BUSINESS","visualizacao");
+  const acts=await serverActivities()?await fetchActivities({businessId:String(business.id),size:"12"}).catch(()=>null):null;
+  const activityIslands=acts?.items.length?(await getCatalog().catch(()=>null))?.islands??[]:[];
   const session = await getSession();
   const images = business.images ?? [];
   const services = profileLines(business.services);
@@ -94,6 +99,7 @@ export default async function BusinessPage({ params }: Props) {
         </section>
       </aside>
     </div>
+    {!!acts?.items.length&&<section className="container profile-related"><h2>Aulas e Atividades</h2><ActivityCards items={acts.items} islands={activityIslands}/></section>}
     {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/negocios#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} />)}</ListingGrid></section>}
   </article>;
 }

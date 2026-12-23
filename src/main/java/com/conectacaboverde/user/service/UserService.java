@@ -27,6 +27,7 @@ public class UserService {
     private final com.conectacaboverde.user.profile.FavoriteRepository favorites;
     private final com.conectacaboverde.media.MediaCleanup cleanup;
     private final com.conectacaboverde.market.MarketService market;
+    private final com.conectacaboverde.activity.ActivityService activities;
     private final com.conectacaboverde.admin.PlatformConfig config;
     private final com.conectacaboverde.admin.AuditService audit;
 
@@ -35,13 +36,13 @@ public class UserService {
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
                        com.conectacaboverde.user.profile.FavoriteRepository favorites,
-                       com.conectacaboverde.media.MediaCleanup cleanup, com.conectacaboverde.market.MarketService market, com.conectacaboverde.admin.PlatformConfig config, com.conectacaboverde.admin.AuditService audit) {
+                       com.conectacaboverde.media.MediaCleanup cleanup, com.conectacaboverde.market.MarketService market, com.conectacaboverde.activity.ActivityService activities, com.conectacaboverde.admin.PlatformConfig config, com.conectacaboverde.admin.AuditService audit) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.favorites = favorites;
         this.cleanup = cleanup;
-        this.market = market;this.config=config;this.audit=audit;
+        this.market = market;this.activities=activities;this.config=config;this.audit=audit;
     }
 
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
@@ -109,7 +110,7 @@ public class UserService {
         if(user.getRole().canModerate()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Não pode eliminar uma conta administrativa.");
         audit.record("DELETE","user",id.toString(),"Conta eliminada");
         favorites.removeUser(id);
-        market.removeUser(id);
+        market.removeUser(id);activities.deleteOwner(id);
         if (user.getAvatarKey() != null) cleanup.removeAfterCommit(user.getAvatarKey());
         userRepository.delete(user);
         userRepository.flush();

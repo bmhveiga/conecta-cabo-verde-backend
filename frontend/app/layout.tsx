@@ -4,6 +4,7 @@ import Link from "next/link";
 import "../styles/tokens.css";
 import "../styles/components.css";
 import "./globals.css";
+import "./atividades/activities.css";
 import { getSession } from "@/lib/session";
 import { CreateMenu } from "@/components/create-menu";
 import { SignOut } from "@/components/sign-out";

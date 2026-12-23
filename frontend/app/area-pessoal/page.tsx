@@ -1,4 +1,4 @@
-import { serverMode } from "@/lib/platform-server";
+import { serverMode,serverActivities } from "@/lib/platform-server";
 
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
@@ -10,5 +10,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{tab?:st
   let islands;
   try { islands=(await getCatalog()).islands; } catch { islands=undefined; }
   const tab=(await searchParams).tab;
-  return <PersonalArea islands={islands} marketEnabled={(await serverMode())==="functional"} initialTab={tab==="favoritos"?"favoritos":tab==="anuncios"&&(await serverMode())==="functional"?"anuncios":"perfil"}/>;
+  return <PersonalArea activitiesEnabled={await serverActivities()} islands={islands} marketEnabled={(await serverMode())==="functional"} initialTab={tab==="atividades"&&await serverActivities()?"atividades":tab==="favoritos"?"favoritos":tab==="anuncios"&&(await serverMode())==="functional"?"anuncios":"perfil"}/>;
 }

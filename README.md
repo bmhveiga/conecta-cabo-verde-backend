@@ -164,3 +164,7 @@ Teste com `mvn test`, `npm ci --prefix frontend`, `npm run build --prefix fronte
 ## Development 10 — Administração
 
 See [Administration documentation](docs/ADMINISTRATION.md) for setup, roles and module controls.
+
+## Development 11 — Aulas e Atividades Recorrentes
+
+Ver [documentação do módulo](docs/ACTIVITIES.md). O módulo é gratuito, com contacto direto, e está oculto por predefinição fora da demo.

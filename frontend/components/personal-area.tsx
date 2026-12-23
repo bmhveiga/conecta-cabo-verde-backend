@@ -12,10 +12,14 @@ import { Button, Input, Textarea, State } from "./ui/primitives";
 import { SignOut } from "./sign-out";
 import { endpoint,type MarketAd } from "@/lib/market";
 import { MyMarket } from "./classifieds/functional-market";
+import {ActivityAccount} from "./activity-account";
+import {activityRoot,type Activity} from "@/lib/activities";
 import { BusinessCard } from "./business-card";
 
-export function PersonalArea({islands,initialTab,marketEnabled=false}:{islands?:Island[];initialTab:string;marketEnabled?:boolean}) {
+export function PersonalArea({islands,initialTab,marketEnabled=false,activitiesEnabled=false}:{islands?:Island[];initialTab:string;marketEnabled?:boolean;activitiesEnabled?:boolean}) {
   const router=useRouter();
+  const [hasActivities,setHasActivities]=useState(initialTab==="atividades");
+  useEffect(()=>{if(activitiesEnabled)api<Activity[]>(activityRoot+"/mine").then(a=>setHasActivities(a.length>0||initialTab==="atividades")).catch(()=>{});},[activitiesEnabled,initialTab]);
   const [profile,setProfile]=useState<PersonalProfile>(),[tab,setTab]=useState(initialTab),[error,setError]=useState(""),[loading,setLoading]=useState(true),[hasAds,setHasAds]=useState(initialTab==="anuncios");
   const handleError=useCallback((err:unknown)=>{
     if(err instanceof ApiError&&err.status===401)router.replace("/login?next=%2Farea-pessoal");
@@ -28,7 +32,7 @@ export function PersonalArea({islands,initialTab,marketEnabled=false}:{islands?:
   useEffect(()=>{void load();},[load]);
   if(loading)return <div className="container personal-page"><State kind="loading">A carregar a sua área pessoal…</State></div>;
   if(!profile)return <div className="container personal-page"><State kind="error">{error||"Não foi possível carregar o perfil."}</State><Button onClick={load}>Tentar novamente</Button></div>;
-  const sections=[...personalSections(profile.businessCount),...(marketEnabled&&hasAds?[{id:"anuncios",label:"Os meus anúncios"}]:[])];
+  const sections=[...(activitiesEnabled&&hasActivities?[{id:"atividades",label:"As minhas atividades"}]:[]),...personalSections(profile.businessCount),...(marketEnabled&&hasAds?[{id:"anuncios",label:"Os meus anúncios"}]:[])];
   return <div className="container personal-page">
     <header className="personal-heading"><div><p className="eyebrow">ÁREA PESSOAL</p><h1>Olá, {profile.fullName.split(" ")[0]}!</h1><p className="muted">A sua conta Conecta.</p></div>
       <Link className="nav-list-business" href={(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"/admin":"/owner"}>{(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"Administração":profile.businessCount?"Gerir negócios":"Divulgar o meu negócio"}</Link>
@@ -42,7 +46,8 @@ export function PersonalArea({islands,initialTab,marketEnabled=false}:{islands?:
       <section className="personal-content">
         {error&&<State kind="error">{error}</State>}
         {tab==="perfil"&&<ProfileEditor profile={profile} islands={islands} onChange={setProfile}/>}
-        {tab==="favoritos"&&<><Favorites/>{marketEnabled&&<MyMarket favorites/>}</>}
+        {tab==="favoritos"&&<><Favorites/>{marketEnabled&&<MyMarket favorites/>}{activitiesEnabled&&<ActivityAccount favorites islands={islands}/>}</>}
+        {tab==="atividades"&&activitiesEnabled&&<ActivityAccount islands={islands}/>}
         {tab==="anuncios"&&marketEnabled&&<MyMarket/>}
         {tab==="notificacoes"&&<><h2>Notificações</h2><State>As notificações estarão disponíveis numa próxima atualização.</State></>}
         {tab==="definicoes"&&<><h2>Definições</h2><p><strong>Privacidade</strong></p><p>O seu perfil pessoal, fotografia, localização e contacto são privados. Os contactos publicados nos seus negócios são geridos separadamente.</p><p><strong>E-mail da conta</strong></p><p>{profile.email}</p><SignOut/></>}

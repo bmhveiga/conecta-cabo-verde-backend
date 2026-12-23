@@ -10,7 +10,8 @@ export const platformState=cache(async():Promise<PublicPlatform>=>{
  return {modules:{},content:{},featured:[]};
 });
 export async function serverMode(){const s=await platformState();const m=s.modules.mercado;return m==="hidden"||m==="preview"||m==="functional"?m:mercadoMode();}
-export async function serverModules(){const s=await platformState(),fallback=getVisiblePreviewModules();const mode=await serverMode();return previewModules.filter(m=>m.id==="mercado"?mode!=="hidden":s.modules[m.id]!==undefined?s.modules[m.id]==="preview":fallback.some(x=>x.id===m.id));}
+export async function serverActivities(){return (await platformState()).modules.atividades==="functional";}
+export async function serverModules(){const s=await platformState(),fallback=getVisiblePreviewModules();const mode=await serverMode();return previewModules.filter(m=>m.id==="atividades"?s.modules.atividades==="functional":m.id==="mercado"?mode!=="hidden":s.modules[m.id]!==undefined?s.modules[m.id]==="preview":fallback.some(x=>x.id===m.id));}
 export async function serverPreview(id:PreviewModuleId){return (await serverModules()).some(m=>m.id===id);}
 export async function serverMap(){return ((await platformState()).modules.mapa??(isMapVisible()?"functional":"hidden"))==="functional";}
 export async function serverDiaspora(){return ((await platformState()).modules.diaspora??(isDiasporaVisible()?"functional":"hidden"))==="functional";}

@@ -1,10 +1,11 @@
 import { relevance } from "./search-model.ts";
 import type { GeoPoint, Geography } from "./geography";
 import type { Business } from "./business";
-export type LayerId = "negocios"|"mercado"|"experiencias"|"escola-digital"|"comunidade"|"eventos";
+export type LayerId = "negocios"|"mercado"|"atividades"|"experiencias"|"escola-digital"|"comunidade"|"eventos";
 export const mapLayers = [
  {id:"negocios",label:"Negócios e serviços",color:"#17664d",symbol:"N"},
  {id:"mercado",label:"Mercado",color:"#a45b16",symbol:"M"},
+ {id:"atividades",label:"Aulas e Atividades",color:"#267b95",symbol:"A"},
  {id:"experiencias",label:"Experiências",color:"#08766f",symbol:"E"},
  {id:"escola-digital",label:"Escola Digital",color:"#3675af",symbol:"D"},
  {id:"comunidade",label:"Comunidade",color:"#8554a8",symbol:"C"},

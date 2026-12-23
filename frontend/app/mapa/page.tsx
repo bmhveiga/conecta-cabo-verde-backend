@@ -4,6 +4,8 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { mapStreetTiles } from "@/lib/map-visibility";
 
+import { fetchActivities } from "@/lib/activities";
+import { realActivityEntries } from "@/lib/map-entries";
 import { fetchMarket } from "@/lib/market";
 
 import { getApprovedBusinesses } from "@/lib/business";
@@ -27,6 +29,7 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
  const functional=(await serverMode())==="functional";
  const market= functional?await fetchMarket({size:"200"}).catch(()=>null):null;
  const entries=mapEntries(catalog.status==="fulfilled"&&businesses.status==="fulfilled"?businesses.value:[],islands,functional?enabled.filter(m=>m!=="mercado"):enabled,demo,diasporaEnabled);
+ if(enabled.includes("atividades")){const acts=await fetchActivities({size:"200"}).catch(()=>null);if(acts)entries.push(...realActivityEntries(acts.items,islands).filter(e=>diasporaEnabled||e.geo.country==="CV"));}
  if(market)entries.push(...realMarketEntries(market.items,islands));
  const scope:MapScope=field("context")==="world"?"world":field("context")==="diaspora"&&diasporaEnabled?"diaspora":"domestic";
  const context=scope==="diaspora"?"diaspora":"domestic";

@@ -1,0 +1,6 @@
+"use client";
+import {useState,useEffect} from "react";
+import Link from "next/link";
+import {api,errorMessage} from "@/lib/api-client";
+import {activityRoot,type Activity} from "@/lib/activities";
+export function ActivityActions({id,authenticated}:{id:number;authenticated:boolean}){const [saved,setSaved]=useState(false),[message,setMessage]=useState("");useEffect(()=>{if(authenticated)api<Activity[]>(activityRoot+"/favorites").then(a=>setSaved(a.some(x=>x.id===id))).catch(()=>{});},[id,authenticated]);return <><div className="activity-actions">{authenticated?<><button onClick={async()=>{try{await api(activityRoot+"/favorites/"+id,saved?"DELETE":"PUT");setSaved(!saved);}catch(e){setMessage(errorMessage(e));}}}>{saved?"Remover dos favoritos":"Guardar atividade"}</button><button onClick={async()=>{const reason=prompt("Motivo da denúncia");if(!reason)return;try{await api(activityRoot+"/listings/"+id+"/reports","POST",{reason});setMessage("Denúncia enviada.");}catch(e){setMessage(errorMessage(e));}}}>Denunciar</button></>:<Link href="/login">Entre para guardar ou denunciar</Link>}<button onClick={async()=>{try{await navigator.clipboard.writeText(window.location.href);setMessage("Ligação copiada.");}catch{setMessage("Copie a ligação na barra de endereço.");}}}>Partilhar</button></div>{message&&<p role="status">{message}</p>}</>}

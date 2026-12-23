@@ -12,11 +12,11 @@ export type Ticket={id:number;ownerId:number|null;assignedId:number|null;subject
 export const adminRoot="/api/backend/admin";
 export const adminGroups=[
  {label:"Geral",items:[["","Visão geral"],["estatisticas","Estatísticas"]]},
- {label:"Gestão da plataforma",items:[["users","Utilizadores"],["negocios","Analisar negócios"],["mercado","Mercado"],["categorias","Categorias"],["geografia","Geografia"]]},
+ {label:"Gestão da plataforma",items:[["users","Utilizadores"],["negocios","Analisar negócios"],["mercado","Mercado"],["atividades","Aulas e Atividades"],["categorias","Categorias"],["geografia","Geografia"]]},
  {label:"Conteúdos",items:[["conteudos","Página inicial"],["destaques","Destaques"],["comunicados","Comunicados"],["modulos","Módulos"]]},
  {label:"Operações",items:[["denuncias","Denúncias"],["suporte","Suporte"],["infraestrutura","Infraestrutura"],["financas","Finanças"]]},
  {label:"Administração",items:[["permissoes","Administradores e permissões"],["auditoria","Registo de atividades"],["configuracoes","Configurações"]]}
 ] as const;
 const superSections=["conteudos","comunicados","modulos","infraestrutura","financas","permissoes","auditoria","configuracoes"];
-export function allowedSection(role:Role,id:string){if(role==="SUPER_ADMIN")return adminGroups.some(g=>g.items.some(i=>i[0]===id));if(role==="ADMIN")return !superSections.includes(id)&&adminGroups.some(g=>g.items.some(i=>i[0]===id));return role==="MODERATOR"&&["","estatisticas","negocios","mercado","denuncias","suporte"].includes(id);}
+export function allowedSection(role:Role,id:string){if(role==="SUPER_ADMIN")return adminGroups.some(g=>g.items.some(i=>i[0]===id));if(role==="ADMIN")return !superSections.includes(id)&&adminGroups.some(g=>g.items.some(i=>i[0]===id));return role==="MODERATOR"&&["","estatisticas","negocios","mercado","atividades","denuncias","suporte"].includes(id);}
 export const stateLabels:Record<string,string>={ACTIVE:"Ativo",SUSPENDED:"Suspenso",PENDING:"Pendente",APPROVED:"Aprovado",REJECTED:"Rejeitado",DRAFT:"Rascunho",PUBLISHED:"Publicado",PAUSED:"Pausado",EXPIRED:"Expirado",COMPLETED:"Concluído",REMOVED:"Removido",NEW:"Novo",REVIEW:"Em análise",WAITING:"A aguardar resposta",RESOLVED:"Resolvido",CLOSED:"Encerrado",LOW:"Baixa",NORMAL:"Normal",HIGH:"Alta",ONCE:"Única",MONTHLY:"Mensal",YEARLY:"Anual",hidden:"Oculto",preview:"Prévia",functional:"Publicado",HEALTHY:"Operacional",UNAVAILABLE:"Indisponível",NOT_CONFIGURED:"Não configurado"};

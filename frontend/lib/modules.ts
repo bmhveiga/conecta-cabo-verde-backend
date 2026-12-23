@@ -7,6 +7,7 @@ export const platformModules = [
     secondary:[{label:"Explorar negócios",hash:"directory"},{label:"Categorias",hash:"categories"},{label:"Ilhas e municípios",hash:"islands"}] },
   { id:"mercado", label:"Mercado", href:"/mercado", roadmapLabel:"Mercado online", summary:"Compre, venda, encontre emprego e publique classificados.", icon:"tag", status:"preview", roadmapOrder:1,
     secondary:[{label:"Explorar anúncios",hash:"listagens"},{label:"Categorias",hash:"categorias"},{label:"Publicar anúncio",path:"/mercado/publicar"}] },
+  { id:"atividades", label:"Aulas e Atividades", href:"/atividades", summary:"Descubra aulas e atividades ao longo da semana.", icon:"calendar", status:"preview", secondary:[{label:"Explorar atividades",path:"/atividades"},{label:"Agenda semanal",path:"/atividades?view=agenda"},{label:"Publicar atividade",path:"/atividades/publicar"}] },
   { id:"experiencias", label:"Experiências", href:"/experiencias", summary:"Descubra atividades, cultura e lugares inesquecíveis.", icon:"compass", status:"preview", roadmapOrder:2,
     secondary:[{label:"Explorar experiências",hash:"listagens"},{label:"Categorias",hash:"filtros"},{label:"Como funcionará",hash:"como-funcionara"}] },
   { id:"escola-digital", label:"Escola Digital", href:"/escola-digital", summary:"Aprenda novas competências e partilhe conhecimentos através de cursos online.", icon:"graduation-cap", status:"preview", roadmapOrder:3,
@@ -29,9 +30,9 @@ export const roadmapModules = platformModules.filter(m=>"roadmapOrder" in m).sor
 
 /** Unset means all previews in demo, none outside it. Unknown IDs never enable a route. */
 export function resolvePreviewModules(setting: string | undefined, demo: boolean): PreviewModule[] {
-  if (setting === undefined) return demo ? [...previewModules] : [];
+  if (setting === undefined) return demo ? previewModules.filter(m=>m.id!=="atividades") : [];
   const requested = new Set(setting.split(",").map(value => value.trim().toLowerCase()).filter(Boolean));
-  return previewModules.filter(module => requested.has(module.id));
+  return previewModules.filter(module => module.id!=="atividades"&&requested.has(module.id));
 }
 export function mercadoMode(): "hidden"|"preview"|"functional" {
   const explicit=process.env.CONECTA_MERCADO_MODE;

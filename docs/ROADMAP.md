@@ -33,3 +33,7 @@ Development 07 — Pesquisa Global: shared discovery, module and geography filte
 
 ## Development 08 — Perfis de Utilizador e Área Pessoal Adaptativa
 One free personal account, private profile, favorites and ownership-based business management. Future commercial scope: optional promotions and sponsorships; provisional 75% instructor / 25% Conecta on course sales after payment provider approval. Course sales and all future publishing functionality remain separate phases.
+
+## Development 11 — Aulas e Atividades Recorrentes
+
+Módulo funcional independente, com publicação gratuita, agenda semanal, pesquisa, mapa, área pessoal e moderação. Ver [ACTIVITIES.md](ACTIVITIES.md). Próximo: Development 12 — Redesign UX/UI e Experiência Digital.

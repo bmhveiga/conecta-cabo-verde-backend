@@ -24,9 +24,11 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     (/^me\/favorites\/businesses\/[1-9][0-9]*$/.test(path) && ["PUT","DELETE"].includes(request.method));
   const market = /^mercado\/(?:listings(?:\/[1-9][0-9]*(?:\/images\/[0-9a-f-]{36}(?:\/thumbnail)?|\/reports)?)?|mine(?:\/[1-9][0-9]*(?:\/action|\/images(?:\/(?:order|[0-9a-f-]{36}))?)?)?|favorites(?:\/[1-9][0-9]*)?|admin\/reports(?:\/[1-9][0-9]*)?)$/.test(path);
   if(market&&(await serverMode())!=="functional")return NextResponse.json({error:"Não encontrado"},{status:404});
+  const activities=/^atividades\/(?:catalog|listings(?:\/[1-9][0-9]*(?:\/images\/[0-9a-f-]{36}(?:\/thumbnail)?|\/reports)?)?|mine(?:\/[1-9][0-9]*(?:\/action|\/images(?:\/(?:order|[0-9a-f-]{36}))?)?)?|favorites(?:\/[1-9][0-9]*)?)$/.test(path);
+  const activityAdmin=/^admin\/activities(?:\/(?:stats|catalog|reports(?:\/[1-9][0-9]*)?|[1-9][0-9]*\/status))?$/.test(path);
   const admin=/^admin\/(?:identity|dashboard|users(?:\/[1-9][0-9]*(?:\/(?:status|role))?)?|businesses(?:\/[1-9][0-9]*\/status)?|market(?:\/[1-9][0-9]*\/status)?|reports(?:\/[1-9][0-9]*)?|catalog|geography|modules(?:\/[a-z-]+)?|settings(?:\/[A-Za-z]+)?|banner|featured(?:\/[1-9][0-9]*)?|audit|infrastructure|expenses(?:\/(?:totals|[1-9][0-9]*))?|support(?:\/[1-9][0-9]*(?:\/reply)?)?)$/.test(path);
   const platform=/^platform\/(?:public|banner|metric|support(?:\/[1-9][0-9]*(?:\/reply)?)?)$/.test(path);
-  if ((!allowed.test(path) && !mediaAllowed && !personal && !market && !admin && !platform) || (path === "catalog" && request.method !== "GET"))
+  if ((!allowed.test(path) && !mediaAllowed && !personal && !market && !admin && !platform && !activities && !activityAdmin) || (path === "catalog" && request.method !== "GET"))
     return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
   const headers: Record<string, string> = {};
@@ -42,13 +44,13 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
       method: request.method, headers, body: hasBody ? request.body : undefined, cache: "no-store",
       ...(hasBody ? { duplex: "half" as const } : {})
     };
-    const response = await fetch(`${apiUrl}/api/${path}${(market||admin||platform)?new URL(request.url).search:""}`, options);
+    const response = await fetch(`${apiUrl}/api/${path}${(market||admin||platform||activities||activityAdmin)?new URL(request.url).search:""}`, options);
     const responseHeaders = new Headers();
     for (const name of ["content-type", "cache-control", "x-content-type-options"]) {
       const value = response.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
-    if (match || personal || market || admin || platform) responseHeaders.set("Cache-Control", "no-store");
+    if (match || personal || market || admin || platform || activities || activityAdmin) responseHeaders.set("Cache-Control", "no-store");
     return new Response(response.body, { status: response.status, headers: responseHeaders });
   } catch { return NextResponse.json({ error: "Servidor indisponível" }, { status: 503 }); }
 }
