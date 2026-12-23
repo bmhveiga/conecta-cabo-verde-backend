@@ -19,3 +19,18 @@ Three separate visual studies and the selected combination are interactive at `/
 Run `mvn package`, frontend `npm ci`, `node --experimental-strip-types --test scripts/*.test.mjs`, `npm run build`, and existing route/connected/browser flows. CI also installs Chromium and runs `frontend/scripts/redesign-browser.mjs` against the connected demo with Mercado and Atividades enabled. It checks all seven requested viewport widths, no horizontal page overflow, full-width hero and desktop fold/density, real content shelves, global search submission and public routes; at 390/1440 it checks the internal design concepts, personal area and admin. The CI screenshot artifact contains after-state screenshots. The previous branch remains available for comparative screenshots. The final visual choice, detailed usability feedback from Cabo Verdean users, real mobile network performance and final brand are still to be validated before launch.
 
 Windows: `git fetch origin`, `git switch feature/ux-ui-redesign`, `git pull`, `START-DEMO.cmd`. Visit the homepage and `/design#conceitos` with demo flag.
+
+## Approved refinement — Concept D (Conecta Moderno)
+The actual homepage uses self-hosted Manrope (OFL license in `frontend/public/fonts`),
+a full-width emerald hero with a soft photo transition, one global header search when
+enabled, direct directory/registration actions, compact statistics, and a circular
+module navigation strip. Module links are derived from the same server visibility
+settings as the header; upcoming areas are separate photo-overlay tiles, not live
+listings. Mercado and Aulas remain functional only when already enabled.
+
+Six circular discovery shortcuts target existing parent category IDs (homemade-food,
+handmade, home, health, arts, education); existing subcategories stay in the directory
+filters. Photos come from approved businesses with cover/gallery images; missing
+photos use initials. All categories remain available in the directory. No database
+migration, API changes, new dependency, or new module activation is involved.
+At 1280px and wider the listing grid shows six columns, and at typical phone widths two.

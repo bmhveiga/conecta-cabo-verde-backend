@@ -47,3 +47,11 @@ test("Search finds independent services and filters the exact profession", () =>
   assert.deepEqual(filterBusinesses([provider, ...all], emptyClassification, "producao artesanal"), [provider]);
   assert.deepEqual(filterBusinesses([provider, ...all], {...emptyClassification, categoryId: "handmade", subcategoryId: "handmade-decor"}, ""), [provider]);
 });
+
+test("Homepage circular shortcuts select existing parent categories, including multiple professions", async () => {
+  const {availableDiscoveryCategories}=await import("../lib/catalog.ts");
+  const catalog={categories:[{id:"home",name:"Casa",subcategories:[{id:"electricians",name:"Eletricistas"},{id:"plumbers",name:"Canalizadores"}]},{id:"homemade-food",name:"Produção",subcategories:[]},{id:"retail",name:"Comércio",subcategories:[]}],islands:[]};
+  assert.deepEqual(availableDiscoveryCategories(catalog).map(c=>c.categoryId),["homemade-food","home"]);
+  const providers=[{id:10,categoryId:"home",subcategoryId:"electricians"},{id:11,categoryId:"home",subcategoryId:"plumbers"},{id:12,categoryId:"retail"}];
+  assert.deepEqual(filterBusinesses(providers,{...emptyClassification,categoryId:"home"},"").map(p=>p.id),[10,11]);
+});

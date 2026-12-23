@@ -2,7 +2,7 @@ name: Build web app
 on:
   pull_request:
   push:
-    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration, feature/recurring-activities, feature/ux-ui-redesign]
+    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration, feature/recurring-activities, feature/ux-ui-redesign, feature/conecta-moderno]
 jobs:
   backend:
     runs-on: ubuntu-24.04

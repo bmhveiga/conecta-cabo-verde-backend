@@ -1,28 +1,25 @@
 "use client";
 
-import { useMemo, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { filterBusinesses, type Business } from "@/lib/business";
-import { availableDiscoveryServices, emptyClassification, type Catalog, type Classification } from "@/lib/catalog";
+import { availableDiscoveryCategories, emptyClassification, type Catalog, type Classification } from "@/lib/catalog";
 import { CatalogFields } from "./catalog-fields";
-import { SearchInput, Select, Button, State, ListingGrid } from "./ui/primitives";
+import { SearchInput, Button, State, ListingGrid } from "./ui/primitives";
 import { imageUrl } from "@/lib/media";
 import { BusinessCard } from "./business-card";
 
-export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false, mapEnabled = false, content = {}, discoverySections }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>; discoverySections?:ReactNode;
+export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false, mapEnabled = false, content = {}, discoverySections, moduleNavigation, globalSearchEnabled = true }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>; discoverySections?:ReactNode; moduleNavigation?:ReactNode; globalSearchEnabled?:boolean;
 }) {
-  const [heroQuery, setHeroQuery] = useState("");
-  const [heroIsland, setHeroIsland] = useState("");
   const [query, setQuery] = useState("");
   const [expanded,setExpanded]=useState(directoryOnly);
-  const [showCategories,setShowCategories]=useState(directoryOnly);
   const [filters, setFilters] = useState<Classification>(emptyClassification);
   const results = useMemo(() => filterBusinesses(businesses, filters, query), [businesses, filters, query]);
   const filtered=!!query||Object.values(filters).some(Boolean);
   const shown=expanded||filtered?results:results.slice(0,12);
   const islands = catalog.islands.filter(island => island.inhabited && island.municipalities.length > 0);
-  const services = availableDiscoveryServices(catalog);
+  const categories = availableDiscoveryCategories(catalog);
   const count = (field: "categoryId" | "subcategoryId" | "islandId", id: string) => businesses.filter(b => b[field] === id).length;
 
   function focusDirectory() {
@@ -34,10 +31,6 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
     setQuery(term);
     focusDirectory();
   }
-  function search(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    discover({ ...emptyClassification, islandId: heroIsland }, heroQuery.trim());
-  }
 
   return <div className="discovery-home">
       {directoryOnly ? <section className="directory-module-hero"><div className="home-width"><p className="home-kicker">Negócios e serviços</p><h1>Encontre o talento das nossas ilhas.</h1><p>Descubra profissionais, artesãos e pequenos negócios em Cabo Verde.</p></div></section> : <section className="home-hero" aria-labelledby="home-heading">
@@ -45,41 +38,35 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
           <p className="home-kicker"><span className="home-sun" aria-hidden="true" /> Cabo Verde · Ilhas e diáspora</p>
           <h1 id="home-heading">{content.bannerTitle || <>Descubra. Conecte-se.<br /><em>Faça parte.</em></>}</h1>
           <p className="home-hero-copy">{content.bannerText || "Encontre quem cria, ensina, produz e presta serviços. O talento das nossas ilhas, mais perto de si."}</p>
-          <form className="home-hero-search" onSubmit={search} aria-label="Pesquisar no diretório de negócios">
-            <label htmlFor="hero-search">O que procura?</label>
-            <SearchInput id="hero-search" value={heroQuery} onChange={e => setHeroQuery(e.target.value)} placeholder="Ex.: bolos, eletricista, aulas…" disabled={error}/>
-            <div className="home-search-row">
-              <label className="home-island-select"><span className="sr-only">Escolher uma ilha</span><Select value={heroIsland} onChange={e => setHeroIsland(e.target.value)} disabled={error}><option value="">Todas as ilhas</option>{islands.map(i => <option value={i.id} key={i.id}>{i.name}</option>)}</Select></label>
-              <Button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></Button>
-            </div>
-          </form>
-          <div className="home-hero-links">{content.bannerLink&&<Link href={content.bannerLink}>Saiba mais ↗</Link>}<Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} <span aria-hidden="true">→</span></a>{mapEnabled&&<Link href="/mapa">Ver mapa ↗</Link>}<a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
+          <div className="home-hero-actions"><a href="#directory" className="home-hero-primary">Explorar negócios →</a><Link href={listHref} className="home-hero-secondary">Registar negócio</Link></div>
+          <div className="home-hero-links">{content.bannerLink&&<Link href={content.bannerLink}>Saiba mais ↗</Link>}{!globalSearchEnabled&&<a href="#directory">Pesquisar negócios →</a>}<a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} →</a>{mapEnabled&&<Link href="/mapa">Ver mapa ↗</Link>}<a href="#vision">A nossa visão ↓</a></div>
         </div>
         <div className="home-hero-image">
           <img src={content.bannerImage || "/images/cabo-verde-hero.webp"} alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
           <div className="home-image-caption"><small>Cabo Verde · Imagem ilustrativa</small></div>
         </div>
       </section>}
-    <div className="home-width">
-      <div className="home-impact">
-        <p><strong>Cabo Verde, juntos.</strong><span>Para as ilhas e a diáspora.</span></p>
+    <div className="home-impact-band"><div className="home-width home-impact">
         {!error && <div className="home-stats" aria-label="Cobertura atual do diretório">
-          <div><strong>{businesses.length}</strong><span>Negócios registados</span></div>
-          <div><strong>{islands.length}</strong><span>Ilhas habitadas</span></div>
-          <div><strong>{catalog.categories.length}</strong><span>Categorias de negócios</span></div>
+          <div><strong>{businesses.length}</strong><span>negócios registados</span></div>
+          <div><strong>{islands.length}</strong><span>ilhas habitadas</span></div>
+          <div><strong>{catalog.categories.length}</strong><span>categorias</span></div>
         </div>}
-      </div>
-      {(!error && services.length > 0) ? <section className="home-section home-categories" id="categories" aria-labelledby="category-heading">
-        <div className="home-section-heading"><div><p className="home-overline">Talento local</p><h2 id="category-heading">Encontre profissionais e produtores</h2></div><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
-        <div className="home-category-grid">{(showCategories?services:services.slice(0,6)).map((service, i) => {
-          const total = count("subcategoryId", service.subcategoryId);
-          const photo=businesses.find(b=>b.subcategoryId===service.subcategoryId&&b.images?.some(i=>i.type==="COVER"||i.type==="GALLERY"))?.images?.find(i=>i.type==="COVER"||i.type==="GALLERY");
-          return <button type="button" key={service.subcategoryId} className={`home-category home-category-${i % 3}`}
-            onClick={() => discover({...emptyClassification, categoryId: service.categoryId, subcategoryId: service.subcategoryId})}>
-            {photo&&<img className="category-photo" src={imageUrl(photo,true)} alt="" loading="lazy"/>}<strong>{service.label}</strong>
-            <span className="home-category-top"><span className="home-category-count">{total} {total === 1 ? "registo" : "registos"}</span><span aria-hidden="true">↗</span></span>
+        <p>{diasporaEnabled ? "Nas ilhas e na diáspora" : "Nas ilhas de Cabo Verde"}</p>
+      </div></div>
+      {moduleNavigation}
+      <div className="home-width">
+      {(!error && categories.length > 0) ? <section className="home-section home-categories" id="categories" aria-labelledby="category-heading">
+        <div className="home-section-heading"><h2 id="category-heading">Encontre profissionais por categoria</h2><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
+        <div className="home-category-grid">{categories.map(category => {
+          const total = count("categoryId", category.categoryId);
+          const photo=businesses.find(b=>b.categoryId===category.categoryId&&b.images?.some(i=>i.type==="COVER"||i.type==="GALLERY"))?.images?.find(i=>i.type==="COVER"||i.type==="GALLERY");
+          return <button type="button" key={category.categoryId} data-category-id={category.categoryId} className="home-category"
+            onClick={() => discover({...emptyClassification, categoryId: category.categoryId})}>
+            <span className="category-circle">{photo?<img className="category-photo" src={imageUrl(photo,true)} alt="" loading="lazy"/>:<span aria-hidden="true">{category.label.slice(0,1)}</span>}</span>
+            <strong>{category.label}</strong><span className="home-category-count">{total} {total === 1 ? "registo" : "registos"}</span>
           </button>;
-        })}</div>{!directoryOnly&&services.length>6&&<button className="home-category-more" type="button" onClick={()=>setShowCategories(v=>!v)} aria-expanded={showCategories}>{showCategories?"Mostrar menos profissões":"Mais profissões"}</button>}
+        })}</div>
       </section> : <div id="categories"/>}
       <section id="directory" className="home-section home-directory directory" aria-labelledby="directory-heading">
         <div className="home-section-heading"><div><p className="home-overline">Diretório de negócios locais</p><h2 id="directory-heading" tabIndex={-1}>Explore negócios e serviços locais</h2></div><p className="home-section-copy">Conheça artesãos, profissionais independentes e pequenos negócios de todas as ilhas.</p></div>

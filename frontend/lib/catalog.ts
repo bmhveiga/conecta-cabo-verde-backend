@@ -59,3 +59,17 @@ export function availableDiscoveryServices(catalog: Catalog) {
   return discoveryServices.filter(service => catalog.categories.some(category =>
     category.id === service.categoryId && category.subcategories.some(sub => sub.id === service.subcategoryId)));
 }
+
+/** Homepage shortcuts represent whole parent categories, not individual professions. */
+export const discoveryCategories = [
+  { categoryId: "homemade-food", label: "Produção alimentar caseira" },
+  { categoryId: "handmade", label: "Artesanato e produção manual" },
+  { categoryId: "home", label: "Casa e reparações" },
+  { categoryId: "health", label: "Saúde e bem-estar" },
+  { categoryId: "arts", label: "Artes e cultura" },
+  { categoryId: "education", label: "Educação e formação" },
+] as const;
+
+export function availableDiscoveryCategories(catalog: Catalog) {
+  return discoveryCategories.filter(item => catalog.categories.some(category => category.id === item.categoryId));
+}

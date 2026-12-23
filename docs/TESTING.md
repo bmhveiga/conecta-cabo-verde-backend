@@ -39,3 +39,9 @@ Run PersonalAreaTests (registration default, admin rejection, private profile, g
 Development 11: [Aulas e Atividades Recorrentes](ACTIVITIES.md) — testes de regras semanais, exceções, permissões e fluxo conectado.
 
 Development 12: a CI executa o fluxo Chromium conectado em sete larguras e guarda capturas de ecrã no artefacto development-12-screenshots.
+
+Concept D: the responsive browser suite additionally checks six circular parent-category
+shortcuts, selection of the parent without a subcategory, the seven-module demo strip,
+four future photo tiles, self-hosted typography and removal of redundant hero search.
+The production feature-visibility test checks that the new discovery surfaces respect
+the existing preview flags. The frontend unit suite checks parent-category matching.

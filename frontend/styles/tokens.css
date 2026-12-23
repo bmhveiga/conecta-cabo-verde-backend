@@ -1,14 +1,16 @@
+@font-face{font-family:Manrope;src:url("/fonts/Manrope_400Regular.ttf") format("truetype");font-weight:400;font-style:normal;font-display:swap}
+@font-face{font-family:Manrope;src:url("/fonts/Manrope_700Bold.ttf") format("truetype");font-weight:700;font-style:normal;font-display:swap}
 /* Conecta's canonical brand and compact UI tokens. Legacy aliases remain stable. */
 :root {
   --cv-ink:#172e33; --cv-primary:#176451; --cv-primary-hover:#10483b;
   --cv-navy:#123343; --cv-teal:#08766f; --cv-gold:#efc168; --cv-accent:#e6a849;
-  --cv-canvas:#f6f6f2; --cv-discovery:#f6f6f2; --cv-surface:#fff;
+  --cv-canvas:#fcfdfb; --cv-discovery:#fcfdfb; --cv-surface:#fff;
   --cv-muted:#52646a; --cv-line:#dce2df; --cv-control-line:#849c91;
   --cv-success:#176451; --cv-success-bg:#e6eee4;
   --cv-warning:#775917; --cv-warning-bg:#f5e9ce;
   --cv-danger:#8d332d; --cv-danger-bg:#fff0ec; --cv-info:#204858;
   --cv-focus:#08766f;
-  --cv-font-body:"DM Sans",system-ui,sans-serif; --cv-font-heading:Outfit,system-ui,sans-serif;
+  --cv-font-body:Manrope,system-ui,sans-serif; --cv-font-heading:Manrope,system-ui,sans-serif;
   --cv-text-xs:11px; --cv-text-sm:13px; --cv-text-base:15px; --cv-text-lg:18px;
   --cv-weight-normal:400; --cv-weight-medium:500; --cv-weight-bold:700;
   --cv-space-1:4px; --cv-space-2:8px; --cv-space-3:12px; --cv-space-4:16px;

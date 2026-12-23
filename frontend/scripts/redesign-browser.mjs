@@ -17,14 +17,26 @@ try {
    await page.locator(selector).first().waitFor();
    await page.evaluate(()=>document.fonts.ready);
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow "+path+" "+width);
-   if([390,1440].includes(width)){await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
+   if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
   };
   await check("/",".home-hero","home");
   const measure=await page.evaluate(()=>{const hero=document.querySelector(".home-hero").getBoundingClientRect();const impact=document.querySelector(".home-impact").getBoundingClientRect();return {left:hero.left,right:hero.right,bottom:impact.bottom,columns:getComputedStyle(document.querySelector(".home-business-grid")).gridTemplateColumns.split(" ").length}});
   assert.ok(measure.left<=1&&measure.right>=width-1,"hero is full width");
-  if(width>=1280){assert.ok(measure.bottom<=900,"hero and stats fit initial view "+JSON.stringify(measure));assert.equal(measure.columns,width>=1500?6:5);}
+  if(width>=1280){assert.ok(measure.bottom<=900,"hero and stats fit initial view "+JSON.stringify(measure));assert.equal(measure.columns,6);}
   if(width<600)assert.equal(measure.columns,2);
   assert.equal(await page.locator(".shelf-card").count(),12,"6 actual ads and 6 actual activities");
+  assert.equal(await page.locator(".home-module-strip .home-module-link").count(),7);
+  assert.equal(await page.locator(".home-explore .area-tile").count(),4);
+  assert.equal(await page.locator(".home-category").count(),6);
+  assert.equal(await page.locator(".home-hero-search").count(),0,"no duplicate global search");
+  assert.ok(await page.evaluate(()=>document.fonts.check("700 18px Manrope")&&getComputedStyle(document.body).fontFamily.includes("Manrope")));
+  assert.ok(await page.locator(".category-circle").first().evaluate(e=>getComputedStyle(e).borderRadius==="50%"));
+  await page.locator('[data-category-id="homemade-food"]').click();
+  assert.equal(await page.locator('select[name="categoryId"]').inputValue(),"homemade-food");
+  assert.equal(await page.locator('select[name="subcategoryId"]').inputValue(),"");
+  const expected=rows.filter(row=>row.categoryId==="homemade-food").length;
+  assert.equal(await page.locator(".home-business-grid .business-card").count(),expected);
+  await page.getByRole("button",{name:"Limpar filtros"}).click();
   await page.getByLabel("Pesquisar em todas as áreas").fill("capoeira");
   await page.locator(".header-search button").click();await page.waitForURL("**/pesquisa?q=capoeira");
   await check("/negocios",".home-business-grid","directory");

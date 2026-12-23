@@ -22,9 +22,25 @@ export async function HomeDiscovery({islands,market,activities,state}:{islands:I
  {activities&&<Shelf href="/atividades" title="Aulas e atividades para descobrir" items={activityData?featuredFirst(activityData.items,state.featured,"activity").slice(0,6).map(a=>({id:a.id,href:"/atividades/"+a.id,title:a.data.title,image:a.thumbnails[0],description:activityPlace(a.data,islands),price:activityPrice(a.data),example:a.example,detail:a.sessions[0]?a.sessions[0].date+" · "+a.sessions[0].startTime.slice(0,5):"Consultar horário"})):null}/>}
  </>;
 }
+const moduleVisuals = {
+ negocios:{label:"Negócios e serviços",href:"/negocios",description:"Encontre profissionais",image:"experiencias/capoeira"},
+ mercado:{label:"Mercado",href:"/mercado",description:"Compre e venda",image:"mercado/bicicleta"},
+ atividades:{label:"Aulas e Atividades",href:"/atividades",description:"Aprenda e pratique",image:"experiencias/capoeira"},
+ experiencias:{label:"Experiências",href:"/experiencias",description:"Viva a cultura",image:"experiencias/cachupa"},
+ "escola-digital":{label:"Escola Digital",href:"/escola-digital",description:"Aprenda online",image:"escola-digital/informatica"},
+ comunidade:{label:"Comunidade",href:"/comunidade",description:"Partilhe e converse",image:"eventos/networking"},
+ eventos:{label:"Eventos",href:"/eventos",description:"O que acontece nas ilhas",image:"eventos/festival"},
+};
+const modulePhoto=(id:keyof typeof moduleVisuals)=>"/images/previews/"+moduleVisuals[id].image+".jpg";
+export function HomeModuleStrip({modules,marketFunctional,businessEnabled,businessImage}:{modules:PreviewModule[];marketFunctional:boolean;businessEnabled:boolean;businessImage?:string}){
+ const ids:(keyof typeof moduleVisuals)[]=[...(businessEnabled?["negocios" as const]:[]),...modules.map(m=>m.id)];
+ if(!ids.length)return null;
+ return <nav className="home-module-band" aria-label="Explore as áreas do Conecta"><div className="home-width home-module-strip">
+ {ids.map(id=>{const m=moduleVisuals[id],preview=id!=="negocios"&&id!=="atividades"&&!(id==="mercado"&&marketFunctional);return <Link key={id} className="home-module-link" href={m.href}><img src={id==="negocios"&&businessImage?businessImage:modulePhoto(id)} alt="" loading="lazy"/><span><strong>{m.label}</strong><small>{preview?"Prévia · ":""}{m.description}</small></span></Link>;})}
+ </div></nav>;
+}
 export function ExploreAreas({modules,marketFunctional}:{modules:PreviewModule[];marketFunctional:boolean}){
- if(!modules.length)return null;
- const labels={mercado:"Classificados",atividades:"Agenda semanal",experiencias:"Atividades e cultura","escola-digital":"Aprendizagem",comunidade:"Conversas",eventos:"Oportunidades"};
- const images={mercado:"mercado/bicicleta",atividades:"experiencias/capoeira",experiencias:"experiencias/cachupa","escola-digital":"escola-digital/informatica",comunidade:"eventos/networking",eventos:"eventos/festival"};
- return <section className="home-section"><div className="home-section-heading"><h2>Explore o Conecta</h2></div><div className="shelf-grid">{modules.map(m=><Link className="area-tile" href={m.href} key={m.id}><img src={"/images/previews/"+images[m.id]+".jpg"} alt="" loading="lazy"/><div><small>{m.id==="atividades"||m.id==="mercado"&&marketFunctional?labels[m.id]:"Prévia · "+labels[m.id]}</small><h3>{m.label} <span aria-hidden="true">↗</span></h3></div></Link>)}</div></section>
+ const upcoming=modules.filter(m=>m.id!=="atividades"&&!(m.id==="mercado"&&marketFunctional));
+ if(!upcoming.length)return null;
+ return <section className="home-section home-explore"><div className="home-section-heading"><h2>Explore o Conecta</h2></div><div className="home-explore-grid">{upcoming.map(m=><Link className="area-tile" href={m.href} key={m.id}><img src={modulePhoto(m.id)} alt="" loading="lazy"/><div><small>Em breve</small><h3>{m.label}</h3><p>{moduleVisuals[m.id].description}</p></div></Link>)}</div></section>;
 }
