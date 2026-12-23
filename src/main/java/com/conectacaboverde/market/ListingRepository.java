@@ -8,4 +8,6 @@ interface ListingRepository extends JpaRepository<Listing,Long>, JpaSpecificatio
     Optional<Listing> lock(@Param("id") Long id);
     List<Listing> findByOwnerIdOrderByUpdatedAtDesc(Long id);
     boolean existsByExampleTrue();
+    @Modifying @Query("update Listing l set l.status=:expired where l.status=:published and l.expiresAt<=:now")
+    int expire(@Param("published") Listing.Status published,@Param("expired") Listing.Status expired,@Param("now") java.time.Instant now);
 }

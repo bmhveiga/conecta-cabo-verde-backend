@@ -3,7 +3,7 @@ import { isDiasporaVisible } from "@/lib/diaspora-visibility";
 import Link from "next/link";
 import { BusinessSearch } from "@/components/business-search";
 import { loadDirectory } from "@/lib/directory-data";
-import { getVisiblePreviewModules, roadmapModules } from "@/lib/modules";
+import { mercadoMode,getVisiblePreviewModules, roadmapModules } from "@/lib/modules";
 
 export default async function Home() {
   const {businesses,catalog,error,listHref,session}=await loadDirectory();
@@ -27,7 +27,7 @@ export default async function Home() {
               const visible = previews.some(p=>p.id===module.id);
               const label = "roadmapLabel" in module ? module.roadmapLabel : module.label;
               const contents = <><h3>{label}{visible && <span aria-hidden="true"> ↗</span>}</h3><p>{module.summary}</p></>;
-              return visible && module.href ? <Link key={module.id} href={module.href} className="home-future-link">{contents}<span className="home-future-status">Prévia</span></Link> :
+              return visible && module.href ? <Link key={module.id} href={module.href} className="home-future-link">{contents}<span className="home-future-status">{module.id==="mercado"&&mercadoMode()==="functional"?"Disponível agora":"Prévia"}</span></Link> :
                 <article key={module.id}>{contents}<span className="home-future-status">Planeado</span></article>;
             })}</div>
           </div>

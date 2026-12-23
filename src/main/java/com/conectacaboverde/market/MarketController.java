@@ -16,7 +16,7 @@ public class MarketController {
  @GetMapping("/mine/{id}") public Ad mine(@PathVariable Long id,Principal p){return service.editView(p.getName(),id);}
  @PostMapping("/mine") @ResponseStatus(HttpStatus.CREATED) public Ad create(Principal p,@RequestBody Draft d){return service.create(p.getName(),d);}
  @PutMapping("/mine/{id}") public Ad update(Principal p,@PathVariable Long id,@RequestBody Draft d){return service.update(p.getName(),id,d);}
- @PutMapping("/mine/{id}/action") public Ad action(Principal p,@PathVariable Long id,@RequestBody Action a){return service.action(p.getName(),id,a.action());}
+ @PutMapping("/mine/{id}/action") public Ad action(Principal p,@PathVariable Long id,@RequestBody Action a){return service.action(p.getName(),id,a.action(),a.accepted());}
  @PostMapping("/mine/{id}/images") public Ad upload(Principal p,@PathVariable Long id,@RequestParam("file") MultipartFile file){return service.upload(p.getName(),id,file);}
  @DeleteMapping("/mine/{id}/images/{photo}") public Ad deletePhoto(Principal p,@PathVariable Long id,@PathVariable String photo){return service.deletePhoto(p.getName(),id,photo);}
  @PutMapping("/mine/{id}/images/order") public Ad order(Principal p,@PathVariable Long id,@RequestBody Order order){return service.order(p.getName(),id,order.ids());}

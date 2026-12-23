@@ -17,6 +17,8 @@ class Listing {
     @Column(name="item_condition") String condition;
     Long amount;
     String country, region, city, contact, contactValue, advertiser;
+    @Column(length=3000) String searchText;
+    Instant consentAt;
     @Enumerated(EnumType.STRING) Status status=Status.DRAFT;
     Instant createdAt=Instant.now(), publishedAt, expiresAt, updatedAt=Instant.now();
     boolean example;

@@ -1,3 +1,4 @@
+import { mercadoMode } from "@/lib/modules";
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
@@ -21,6 +22,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     (path === "me/favorites" && request.method === "GET") ||
     (/^me\/favorites\/businesses\/[1-9][0-9]*$/.test(path) && ["PUT","DELETE"].includes(request.method));
   const market = /^mercado\/(?:listings(?:\/[1-9][0-9]*(?:\/images\/[0-9a-f-]{36}(?:\/thumbnail)?|\/reports)?)?|mine(?:\/[1-9][0-9]*(?:\/action|\/images(?:\/(?:order|[0-9a-f-]{36}))?)?)?|favorites(?:\/[1-9][0-9]*)?|admin\/reports(?:\/[1-9][0-9]*)?)$/.test(path);
+  if(market&&mercadoMode()!=="functional")return NextResponse.json({error:"Não encontrado"},{status:404});
   if ((!allowed.test(path) && !mediaAllowed && !personal && !market) || (path === "catalog" && request.method !== "GET"))
     return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;

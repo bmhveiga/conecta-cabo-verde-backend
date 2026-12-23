@@ -9,7 +9,7 @@ import { classifiedAds } from "./classified-data";
 import { displayPrice,categoryName } from "./classifieds";
 import { communityExamples,eventExamples } from "./discovery-previews";
 import { diasporaExamples } from "./diaspora-data";
-import { rankPreviews,compareHits,MAX_PAGE,PAGE_SIZE,type SearchHit,type SearchSettings,type SearchResponse } from "./search-model";
+import { rankPreviews,relevance,compareHits,MAX_PAGE,PAGE_SIZE,type SearchHit,type SearchSettings,type SearchResponse } from "./search-model";
 
 type BusinessHit={id:string;title:string;description:string;category:string;subcategory:string;region:string;city:string;place:string;href:string;image:string|null;publishedAt:string|null;score:number;mapEligible:boolean;example:boolean};
 export type ProviderResult={items:SearchHit[];total:number;categories:string[]};
@@ -46,9 +46,9 @@ export function createSearchProviders(islands:Island[],enabled:LayerId[],diaspor
  const examples=previewHits(islands,functional?enabled.filter(m=>m!=="mercado"):enabled,diaspora);
  const marketProvider:SearchProvider={module:"mercado",async search(s,limit){
    if(s.online)return emptyResult();
-   const params={q:s.q,country:s.scope==="domestic"?"CV":s.scope==="diaspora"?s.geo.country:"",region:s.geo.region,city:s.geo.city,subcategory:s.category,size:String(Math.min(200,limit)),sort:"recent"};
+   const params={q:s.q,context:s.scope,country:s.scope==="domestic"?"CV":s.scope==="diaspora"?s.geo.country:"",region:s.geo.region,city:s.geo.city,subcategory:s.category,size:String(Math.min(200,limit)),sort:s.sort==="title"?"title":"recent"};
    const data=await fetchMarket(params);
-   return {items:data.items.map(a=>({id:"mercado:"+a.id,module:"mercado",title:a.title,description:a.description,category:a.subcategory,geo:marketGeo(a),place:marketPlace(a,islands),href:"/mercado/"+a.id,image:a.thumbnails[0],price:marketPrice(a),publishedAt:a.publishedAt??a.createdAt,score:1,online:false,mapEligible:true,example:a.example})),total:data.total,categories:[...new Set(data.items.map(a=>a.subcategory))]};
+   return {items:data.items.map(a=>({id:"mercado:"+a.id,module:"mercado",title:a.title,description:a.description,category:a.subcategory,geo:marketGeo(a),place:marketPlace(a,islands),href:"/mercado/"+a.id,image:a.thumbnails[0],price:marketPrice(a),publishedAt:a.publishedAt??a.createdAt,score:Math.max(0,relevance(s.q,a.title,a.subcategory,a.description,marketPlace(a,islands))),online:false,mapEligible:true,example:a.example})),total:data.total,categories:[...new Set(data.items.map(a=>a.subcategory))]};
  }};
 
  return [...(enabled.includes("negocios")?[domesticProvider()]:[]),...(functional&&enabled.includes("mercado")?[marketProvider]:[]),...enabled.filter(m=>!functional||m!=="mercado").map(module=>({module,async search(s:SearchSettings,limit:number){

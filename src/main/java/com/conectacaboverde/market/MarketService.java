@@ -54,6 +54,7 @@ public class MarketService {
  private Listing owned(String email,Long id){var u=user(email);var l=listings.lock(id).orElseThrow(MarketService::missing);if(!l.ownerId.equals(u.getId())&&!Role.ADMIN.equals(u.getRole()))throw forbidden();return l;}
  private void admin(String email){if(user(email).getRole()!=Role.ADMIN)throw forbidden();}
  private static boolean visible(Listing l){return l.status==PUBLISHED&&l.expiresAt!=null&&l.expiresAt.isAfter(Instant.now());}
+ static String normalize(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+"," ").trim();}
  private static String clean(String s,int max){if(s==null)return "";s=s.trim();if(s.length()>max)throw bad("Campo demasiado longo.");return s;}
  private static String required(String s,int min,int max){s=clean(s,max);if(s.length()<min)throw bad("Preencha todos os campos obrigatórios.");return s;}
  private static final Map<String,List<String>> TYPES=Map.of("produtos",List.of("Venda"),"emprego",List.of("Oferta de emprego","Procura de emprego"),"imobiliario",List.of("Venda","Arrendamento"),"veiculos",List.of("Venda"),"servicos",List.of("Oferta de serviço"),"procuro",List.of("Pedido"),"doacoes",List.of("Doação"),"trocas",List.of("Troca"),"outros",List.of("Outro"));
@@ -82,6 +83,7 @@ public class MarketService {
   List<String> keys=switch(l.categoryId){case "emprego"->List.of("regime","requisitos");case "imobiliario"->List.of("Terrenos","Espaços comerciais").contains(l.subcategory)?List.of("imovel"):List.of("imovel","quartos");case "veiculos"->"Peças e acessórios".equals(l.subcategory)?List.of():List.of("marca","modelo","ano","quilometragem");case "servicos"->List.of("disponibilidade");default->List.of();};
   if(!keys.containsAll(attrs.keySet()))throw bad("Características inválidas.");
   l.attributes.clear();for(String k:keys){String v=required(attrs.get(k),1,500);if(Set.of("ano","quartos","quilometragem").contains(k)){try{if(Long.parseLong(v)<("ano".equals(k)?1900:0))throw bad("Característica numérica inválida.");}catch(NumberFormatException e){throw bad("Característica numérica inválida.");}}l.attributes.put(k,v);}
+  l.searchText=normalize(String.join(" ",l.title,l.description,l.categoryId,l.subcategory,l.type,l.advertiser,l.region,l.city));
   l.updatedAt=Instant.now();
  }
  private Ad dto(Listing l){
@@ -94,11 +96,12 @@ public class MarketService {
  public Results search(Map<String,String> q){gate();int page=number(q.get("page"),0,0,10000),size=number(q.get("size"),24,1,200);
   Specification<Listing> spec=(r,c,b)->{List<Predicate> p=new ArrayList<>();p.add(b.equal(r.get("status"),PUBLISHED));p.add(b.greaterThan(r.get("expiresAt"),Instant.now()));
    for(String key:List.of("categoryId","subcategory","type","condition","country","region","city","currency"))if(q.containsKey(key)&&!q.get(key).isBlank())p.add(b.equal(r.get(key),clean(q.get(key),100)));
-   String term=clean(q.get("q"),150).toLowerCase(Locale.ROOT);if(!term.isBlank()){String pattern="%"+term.replace("!","!!").replace("%","!%").replace("_","!_")+"%";p.add(b.or(b.like(b.lower(r.get("title")),pattern,'!'),b.like(b.lower(r.get("description")),pattern,'!'),b.like(b.lower(r.get("subcategory")),pattern,'!')));}
+   if("diaspora".equals(q.get("context")))p.add(b.notEqual(r.get("country"),"CV"));
+   String term=normalize(clean(q.get("q"),150));if(!term.isBlank())for(String token:term.split(" "))p.add(b.like(r.get("searchText"),"%"+token+"%"));
    if(q.containsKey("min")&&!q.get("min").isBlank())p.add(b.ge(r.get("amount"),price(q.get("min"))));if(q.containsKey("max")&&!q.get("max").isBlank())p.add(b.le(r.get("amount"),price(q.get("max"))));
    if(q.containsKey("since")&&!q.get("since").isBlank()){try{p.add(b.greaterThanOrEqualTo(r.get("publishedAt"),LocalDate.parse(q.get("since")).atStartOfDay(ZoneOffset.UTC).toInstant()));}catch(Exception e){throw bad("Data inválida.");}}
    return b.and(p.toArray(Predicate[]::new));};
-  Sort sort=Sort.by(Sort.Direction.DESC,"publishedAt","id");if("asc".equals(q.get("sort"))||"desc".equals(q.get("sort")))sort=Sort.by("asc".equals(q.get("sort"))?Sort.Direction.ASC:Sort.Direction.DESC,"amount").and(sort);
+  Sort sort="title".equals(q.get("sort"))?Sort.by("title","id"):Sort.by(Sort.Direction.DESC,"publishedAt","id");if("asc".equals(q.get("sort"))||"desc".equals(q.get("sort")))sort=Sort.by("asc".equals(q.get("sort"))?Sort.Direction.ASC:Sort.Direction.DESC,"amount").and(sort);
   var rows=listings.findAll(spec,PageRequest.of(page,size,sort));return new Results(rows.map(this::dto).getContent(),rows.getTotalElements(),rows.getTotalPages());
  }
  private static int number(String s,int fallback,int min,int max){if(s==null)return fallback;try{int n=Integer.parseInt(s);if(n>=min&&n<=max)return n;}catch(NumberFormatException ignored){}throw bad("Paginação inválida.");}
@@ -108,8 +111,8 @@ public class MarketService {
  public Ad editView(String email,Long id){return dto(owned(email,id));}
  public Ad create(String email,Draft d){var u=user(email);var l=new Listing();l.ownerId=u.getId();apply(l,d,u);return dto(listings.save(l));}
  public Ad update(String email,Long id,Draft d){var l=owned(email,id);if(l.status==REMOVED)throw forbidden();apply(l,d,user(email));return dto(l);}
- public Ad action(String email,Long id,String action){var l=owned(email,id);if(l.status==REMOVED)throw forbidden();switch(action==null?"":action){
-  case "publish"->{if(l.status==COMPLETED)throw bad("Anúncio concluído.");l.status=PUBLISHED;l.publishedAt=Instant.now();l.expiresAt=l.publishedAt.plus(days,java.time.temporal.ChronoUnit.DAYS);}
+ public Ad action(String email,Long id,String action,Boolean accepted){var l=owned(email,id);if(l.status==REMOVED)throw forbidden();switch(action==null?"":action){
+  case "publish"->{if(l.consentAt==null&&!Boolean.TRUE.equals(accepted))throw bad("Confirme as regras de publicação.");if(Boolean.TRUE.equals(accepted))l.consentAt=Instant.now();if(l.status==COMPLETED)throw bad("Anúncio concluído.");l.status=PUBLISHED;l.publishedAt=Instant.now();l.expiresAt=l.publishedAt.plus(days,java.time.temporal.ChronoUnit.DAYS);}
   case "pause"->{if(!visible(l))throw bad("O anúncio não está publicado.");l.status=PAUSED;}
   case "complete"->{l.status=COMPLETED;}
   case "remove"->{l.status=REMOVED;clearPhotos(l);}
@@ -126,5 +129,6 @@ public class MarketService {
  public void report(String email,Long id,String reason){var u=user(email);get(id);if(!reports.existsByUserIdAndListingId(u.getId(),id))reports.save(new MarketReport(u.getId(),id,required(reason,5,500)));}
  public List<Report> reports(String email){admin(email);return reports.findByResolvedFalseOrderByCreatedAtDesc().stream().map(r->new Report(r.id,r.listingId,r.reason,r.createdAt)).toList();}
  public void resolve(String email,Long id,boolean remove){admin(email);var r=reports.findById(id).orElseThrow(MarketService::missing);if(remove){var l=listings.lock(r.listingId).orElseThrow(MarketService::missing);l.status=REMOVED;clearPhotos(l);}r.resolved=true;}
- public void removeUser(Long id){for(var l:listings.findByOwnerIdOrderByUpdatedAtDesc(id)){clearPhotos(l);l.status=REMOVED;}favorites.deleteByUserId(id);reports.deleteByUserId(id);}
+ @org.springframework.scheduling.annotation.Scheduled(fixedDelay=60000) public void expireListings(){if(enabled)listings.expire(PUBLISHED,EXPIRED,Instant.now());}
+ public void removeUser(Long id){for(var l:listings.findByOwnerIdOrderByUpdatedAtDesc(id)){clearPhotos(l);l.status=REMOVED;l.contactValue="";l.advertiser="Utilizador removido";}favorites.deleteByUserId(id);reports.deleteByUserId(id);}
 }

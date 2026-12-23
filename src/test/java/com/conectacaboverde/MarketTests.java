@@ -42,7 +42,7 @@ class MarketTests {
   String image=json.readTree(mvc.perform(multipart(mine+"/images").file(new MockMultipartFile("file","photo.jpg","image/jpeg",photo)).header("Authorization",a)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("images").get(0).asText().replace("/api/backend","/api");
   mvc.perform(get(image)).andExpect(status().isNotFound());
   mvc.perform(get(image).header("Authorization",a)).andExpect(status().isOk());
-  mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"publish\"}")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PUBLISHED"));
+  mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"publish\",\"accepted\":true}")).andExpect(status().isOk()).andExpect(jsonPath("$.status").value("PUBLISHED"));
   mvc.perform(get(pub)).andExpect(status().isOk()).andExpect(jsonPath("$.contactValue").value("+238 900 0000"));
   mvc.perform(get(image+"/thumbnail")).andExpect(status().isOk());
   mvc.perform(get("/api/mercado/listings").param("q","Bicicleta azul de teste").param("country","CV").param("region","santiago")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
@@ -50,7 +50,7 @@ class MarketTests {
   mvc.perform(get("/api/mercado/favorites").header("Authorization",b)).andExpect(jsonPath("$.length()").value(1));
   mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"pause\"}")).andExpect(status().isOk());
   mvc.perform(get(pub)).andExpect(status().isNotFound());mvc.perform(get("/api/mercado/favorites").header("Authorization",b)).andExpect(jsonPath("$.length()").value(0));
-  mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"publish\"}")).andExpect(status().isOk());
+  mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"publish\",\"accepted\":true}")).andExpect(status().isOk());
   mvc.perform(delete(mine+"/images/"+image.substring(image.lastIndexOf('/')+1)).header("Authorization",a)).andExpect(status().isOk()).andExpect(jsonPath("$.images.length()").value(0));
   mvc.perform(get(image)).andExpect(status().isNotFound());
   mvc.perform(post(pub+"/reports").header("Authorization",b).contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Anúncio de teste\"}")).andExpect(status().isNoContent());
@@ -58,6 +58,6 @@ class MarketTests {
   long report=json.readTree(mvc.perform(get("/api/mercado/admin/reports").header("Authorization",admin)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get(0).get("id").asLong();
   mvc.perform(put("/api/mercado/admin/reports/"+report).header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"remove\"}")).andExpect(status().isNoContent());
   mvc.perform(get(pub)).andExpect(status().isNotFound());
-  mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"publish\"}")).andExpect(status().isForbidden());
+  mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"publish\",\"accepted\":true}")).andExpect(status().isForbidden());
  }
 }
