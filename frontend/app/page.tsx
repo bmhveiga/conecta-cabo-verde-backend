@@ -1,4 +1,4 @@
-import { serverModules,serverMode,serverMap,serverDiaspora,platformState,serverBusiness,featuredFirst } from "@/lib/platform-server";
+import { serverModules,serverMode,serverMap,serverSearch,serverDiaspora,platformState,serverBusiness,featuredFirst } from "@/lib/platform-server";
 import Link from "next/link";
 import { BusinessSearch } from "@/components/business-search";
 import { HomeDiscovery, ExploreAreas, HomeModuleStrip } from "@/components/home-discovery";
