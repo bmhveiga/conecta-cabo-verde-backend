@@ -33,7 +33,7 @@ if errorlevel 1 (
 start "Conecta - Java API" cmd /k call START-DEMO.cmd backend
 start "Conecta - Next.js" cmd /k call START-DEMO.cmd frontend
 echo Waiting for the Java API and Next.js. The first installation may take several minutes.
-powershell -NoProfile -Command "$limit=(Get-Date).AddMinutes(10); while ((Get-Date) -lt $limit) { try { $null=Invoke-WebRequest -Uri 'http://127.0.0.1:8081/api/businesses' -UseBasicParsing -TimeoutSec 4; $null=Invoke-WebRequest -Uri 'http://127.0.0.1:3000/' -UseBasicParsing -TimeoutSec 8; exit 0 } catch { Start-Sleep -Seconds 3 } }; exit 1"
+powershell -NoProfile -Command "$limit=(Get-Date).AddMinutes(10); while ((Get-Date) -lt $limit) { try { $null=Invoke-WebRequest -Uri 'http://127.0.0.1:8081/api/platform/public' -UseBasicParsing -TimeoutSec 4; $null=Invoke-WebRequest -Uri 'http://127.0.0.1:3000/' -UseBasicParsing -TimeoutSec 8; exit 0 } catch { Start-Sleep -Seconds 3 } }; exit 1"
 if errorlevel 1 (
   echo Startup did not complete. Check the two server windows for an error.
   goto failed

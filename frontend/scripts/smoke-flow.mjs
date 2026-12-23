@@ -212,3 +212,19 @@ await request(savedPath,{method:"DELETE",cookie:personal,status:204});
 assert.equal((await request("/api/backend/me/favorites",{cookie:personal})).json().length,0);
 assert.match((await request("/area-pessoal",{cookie:personal})).text,/área pessoal/i);
 console.log("Personal area API regression passed");
+
+// Super-admin workspace, API authorization and live module settings through Next.js.
+const ceoCookie=await login("demo.super@example.test","DemoSuper123!","SUPER_ADMIN");
+for(const section of ["","estatisticas","users","negocios","mercado","categorias","geografia","conteudos","destaques","comunicados","modulos","denuncias","suporte","infraestrutura","financas","permissoes","auditoria","configuracoes"]){
+  assert.match((await request("/admin"+(section?"/"+section:""),{cookie:ceoCookie})).text,/Administração/);
+}
+const apiRoot="/api/backend/admin";
+assert.equal((await request(apiRoot+"/identity",{cookie:ceoCookie})).json().role,"SUPER_ADMIN");
+const dashboard=(await request(apiRoot+"/dashboard",{cookie:ceoCookie})).json();
+assert.ok(dashboard.counts.users>=3);
+await request(apiRoot+"/modules/experiencias",{method:"PUT",body:{value:"hidden"},cookie:ceoCookie});
+await request("/experiencias",{status:404});
+await request(apiRoot+"/modules/experiencias",{method:"PUT",body:{value:"preview"},cookie:ceoCookie});
+assert.match((await request("/experiencias")).text,/Experiências/);
+await request("/api/backend/admin/dashboard",{status:401});
+console.log("Administration routes, live module visibility and permissions verified.");

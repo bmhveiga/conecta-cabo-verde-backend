@@ -23,7 +23,7 @@ Existing user suspension and catalog archive fields are additive.
 
 ## Module and content settings
 The administrator can hide or publish implemented modules, and hide or preview future modules.
-`conecta.modules.emergency-hidden` is a comma-separated deployment override. Existing environment
+`conecta.modules.emergency-hidden` is a comma-separated deployment override (CONECTA_MODULES_EMERGENCY_HIDDEN). Existing environment
 defaults remain until an explicit selection is stored. Home banner, title, description, internal
 link and announcement are stored in the database; image uses the existing persistent media service.
 Active business highlights are prioritized on the homepage and directory. Future modules remain nonfunctional.
@@ -31,7 +31,7 @@ Active business highlights are prioritized on the homepage and directory. Future
 ## APIs
 Staff: /api/admin/{identity,dashboard,users,businesses,market,reports,catalog,geography,modules,
 settings,banner,featured,audit,infrastructure,expenses,support}. Public: /api/platform/public,
- /api/platform/banner. Authenticated: /api/platform/support and ticket replies. Analytics counters
+ /api/platform/banner. Authenticated: /suporte in the website (Área pessoal → Suporte), /api/platform/support and ticket replies. Analytics counters
 are aggregate, not unique visitors; no raw arbitrary search text is retained. Public counters can
 be inflated and must not be used as billing data. Health reports local DB/filesystem only;
 backup monitoring requires external configuration. Expenses are manual and grouped by currency,
