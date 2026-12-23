@@ -31,7 +31,10 @@ try {
   assert.equal(await page.locator(".home-hero-search").count(),0,"no duplicate global search");
   assert.ok(await page.evaluate(()=>document.fonts.check("700 18px Manrope")&&getComputedStyle(document.body).fontFamily.includes("Manrope")));
   assert.ok(await page.locator(".category-circle").first().evaluate(e=>getComputedStyle(e).borderRadius==="50%"));
+  // The SSR controls can appear before Next.js has attached event handlers.
+  await page.waitForLoadState("networkidle");
   await page.locator('[data-category-id="homemade-food"]').click();
+  await page.waitForFunction(()=>document.querySelector('select[name="categoryId"]').value==="homemade-food");
   assert.equal(await page.locator('select[name="categoryId"]').inputValue(),"homemade-food");
   assert.equal(await page.locator('select[name="subcategoryId"]').inputValue(),"");
   const expected=rows.filter(row=>row.categoryId==="homemade-food").length;
