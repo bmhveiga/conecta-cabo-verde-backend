@@ -1,15 +1,19 @@
-import { isMapVisible } from "@/lib/map-visibility";
-import { isDiasporaVisible } from "@/lib/diaspora-visibility";
+import { serverModules,serverMode,serverMap,serverDiaspora,platformState,serverBusiness,featuredFirst } from "@/lib/platform-server";
+
+
 import Link from "next/link";
 import { BusinessSearch } from "@/components/business-search";
 import { loadDirectory } from "@/lib/directory-data";
-import { mercadoMode,getVisiblePreviewModules, roadmapModules } from "@/lib/modules";
+import { roadmapModules } from "@/lib/modules";
 
 export default async function Home() {
+  const state=await platformState();
+  if(!(await serverBusiness()))return <section className="home-width"><h1>{state.content.bannerTitle||"Conecta Cabo Verde"}</h1><p>{state.content.bannerText||"Um país. Mais possibilidades."}</p></section>;
   const {businesses,catalog,error,listHref,session}=await loadDirectory();
-  const previews=getVisiblePreviewModules();
+  const previews=(await serverModules());
+  const marketFunctional=(await serverMode())==="functional";
   return <div className="conecta-home">
-    <BusinessSearch businesses={businesses} catalog={catalog} error={error} listHref={listHref} diasporaEnabled={isDiasporaVisible()} mapEnabled={isMapVisible()} />
+    <BusinessSearch businesses={featuredFirst(businesses,state.featured,"business")} content={state.content} catalog={catalog} error={error} listHref={listHref} diasporaEnabled={(await serverDiaspora())} mapEnabled={(await serverMap())} />
     <section className="home-vision" id="vision" aria-labelledby="vision-heading">
       <div className="home-width">
         <div className="home-vision-intro">
@@ -27,7 +31,7 @@ export default async function Home() {
               const visible = previews.some(p=>p.id===module.id);
               const label = "roadmapLabel" in module ? module.roadmapLabel : module.label;
               const contents = <><h3>{label}{visible && <span aria-hidden="true"> ↗</span>}</h3><p>{module.summary}</p></>;
-              return visible && module.href ? <Link key={module.id} href={module.href} className="home-future-link">{contents}<span className="home-future-status">{module.id==="mercado"&&mercadoMode()==="functional"?"Disponível agora":"Prévia"}</span></Link> :
+              return visible && module.href ? <Link key={module.id} href={module.href} className="home-future-link">{contents}<span className="home-future-status">{module.id==="mercado"&&marketFunctional?"Disponível agora":"Prévia"}</span></Link> :
                 <article key={module.id}>{contents}<span className="home-future-status">Planeado</span></article>;
             })}</div>
           </div>

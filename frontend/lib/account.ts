@@ -15,8 +15,8 @@ export function safeReturn(value: unknown): string | undefined {
   if (/^\/businesses\/[1-9][0-9]{0,15}$(?![\s\S])/.test(value)) return value;
 }
 export function accountReturn(role: Role, next?: string) {
-  if (role === "ADMIN" && next === "/owner") return "/admin";
-  return safeReturn(next) ?? (role === "ADMIN" ? "/admin" : "/area-pessoal");
+  if ((["ADMIN","SUPER_ADMIN","MODERATOR"].includes(role??"")) && next === "/owner") return "/admin";
+  return safeReturn(next) ?? ((["ADMIN","SUPER_ADMIN","MODERATOR"].includes(role??"")) ? "/admin" : "/area-pessoal");
 }
 export function authHref(mode: "login" | "register", destination?: string) {
   const next = safeReturn(destination);
@@ -32,7 +32,7 @@ const previewActions = {
 } as const;
 export function creationActions(previews: readonly PreviewModule[], role: Role | null) {
   return [
-    {label:"Registar negócio", href:role==="ADMIN"?"/admin":role?"/owner":authHref("register","/owner"), preview:false},
+    {label:"Registar negócio", href:(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(role??""))?"/admin":role?"/owner":authHref("register","/owner"), preview:false},
     ...previews.map(module => ({label:previewActions[module.id][0], href:previewActions[module.id][1], preview:true})),
   ];
 }

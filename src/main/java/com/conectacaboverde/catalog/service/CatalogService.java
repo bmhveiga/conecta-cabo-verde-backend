@@ -30,10 +30,10 @@ public class CatalogService {
         var subs = subcategories.findAll();
         var towns = municipalities.findAll();
         return new CatalogResponse(
-                categories.findAll().stream().sorted(Comparator.comparing((BusinessCategory category) -> CatalogLabels.displayName(category.getId(), category.getName()), java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pt"))))
+                categories.findAll().stream().filter(c->!c.isArchived()).sorted(Comparator.comparingInt(BusinessCategory::getSortOrder).thenComparing((BusinessCategory category) -> CatalogLabels.displayName(category.getId(), category.getName()), java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pt"))))
                         .map(category -> new CategoryOption(category.getId(), CatalogLabels.displayName(category.getId(), category.getName()),
-                                subs.stream().filter(sub -> sub.getCategory().getId().equals(category.getId()))
-                                        .sorted(Comparator.comparing((BusinessSubcategory sub) -> CatalogLabels.displayName(sub.getId(), sub.getName()), java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pt"))))
+                                subs.stream().filter(sub -> !sub.isArchived()&&sub.getCategory().getId().equals(category.getId()))
+                                        .sorted(Comparator.comparingInt(BusinessSubcategory::getSortOrder).thenComparing((BusinessSubcategory sub) -> CatalogLabels.displayName(sub.getId(), sub.getName()), java.text.Collator.getInstance(java.util.Locale.forLanguageTag("pt"))))
                                         .map(sub -> new Option(sub.getId(), CatalogLabels.displayName(sub.getId(), sub.getName()))).toList())).toList(),
                 islands.findAll().stream().sorted(Comparator.comparing(Island::getName))
                         .map(island -> new IslandOption(island.getId(), island.getName(), island.isInhabited(),
@@ -46,7 +46,7 @@ public class CatalogService {
     public Classification resolve(String categoryId, String subcategoryId, String islandId, String municipalityId) {
         var sub = subcategories.findById(subcategoryId)
                 .orElseThrow(() -> new InvalidClassificationException("Selecione uma subcategoria válida."));
-        if (!sub.getCategory().getId().equals(categoryId)) {
+        if (sub.isArchived()||sub.getCategory().isArchived()||!sub.getCategory().getId().equals(categoryId)) {
             throw new InvalidClassificationException("A subcategoria deve pertencer à categoria selecionada.");
         }
         var municipality = municipalities.findById(municipalityId)
@@ -59,3 +59,4 @@ public class CatalogService {
 
     public record Classification(BusinessSubcategory subcategory, Municipality municipality) {}
 }
+

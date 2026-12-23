@@ -1,11 +1,12 @@
+import { serverPreview } from "@/lib/platform-server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { isPreviewVisible, type ListingPreviewId } from "@/lib/modules";
+import { type ListingPreviewId } from "@/lib/modules";
 import { modulePreviews } from "@/lib/module-previews";
 import { ModulePreviewList } from "./module-preview-list";
 
-export function ModulePreview({ id }: { id: ListingPreviewId }) {
-  if (!isPreviewVisible(id)) notFound();
+export async function ModulePreview({ id }: { id: ListingPreviewId }) {
+  if (!(await serverPreview(id))) notFound();
   const page = modulePreviews[id];
   return <div className={`module-page module-page-${id}`}>
     <section className="module-preview-hero">
@@ -26,3 +27,4 @@ export function ModulePreview({ id }: { id: ListingPreviewId }) {
     </div>
   </div>;
 }
+

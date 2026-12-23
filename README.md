@@ -160,3 +160,7 @@ O Hibernate cria, de forma aditiva, as tabelas market_listings, market_attribute
 API: GET /api/mercado/listings (filtros, page, size), GET /listings/{id} e /images/{id}[/thumbnail]; GET/POST /mine, GET/PUT /mine/{id}, PUT /mine/{id}/action, POST /mine/{id}/images, PUT /mine/{id}/images/order, DELETE /mine/{id}/images/{photo}; GET /favorites, PUT/DELETE /favorites/{id}; POST /listings/{id}/reports; GET /admin/reports e PUT /admin/reports/{id}. Todos estes caminhos estão sob /api/mercado.
 
 Teste com `mvn test`, `npm ci --prefix frontend`, `npm run build --prefix frontend` e `node --experimental-strip-types --test frontend/scripts/*.test.mjs`. O teste MarketTests verifica criação, validação, propriedade, publicação, pesquisa, imagens, favoritos, pausa e moderação.
+
+## Development 10 — Administração
+
+See [Administration documentation](docs/ADMINISTRATION.md) for setup, roles and module controls.

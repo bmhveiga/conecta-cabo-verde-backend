@@ -31,12 +31,12 @@ export function PersonalArea({islands,initialTab,marketEnabled=false}:{islands?:
   const sections=[...personalSections(profile.businessCount),...(marketEnabled&&hasAds?[{id:"anuncios",label:"Os meus anúncios"}]:[])];
   return <div className="container personal-page">
     <header className="personal-heading"><div><p className="eyebrow">ÁREA PESSOAL</p><h1>Olá, {profile.fullName.split(" ")[0]}!</h1><p className="muted">A sua conta Conecta.</p></div>
-      <Link className="nav-list-business" href={profile.role==="ADMIN"?"/admin":"/owner"}>{profile.role==="ADMIN"?"Administração":profile.businessCount?"Gerir negócios":"Divulgar o meu negócio"}</Link>
+      <Link className="nav-list-business" href={(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"/admin":"/owner"}>{(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"Administração":profile.businessCount?"Gerir negócios":"Divulgar o meu negócio"}</Link>
     </header>
     <div className="personal-grid">
       <nav className="personal-nav" aria-label="Área pessoal">
         {sections.map(section=>section.id==="negocios"?<Link key={section.id} href="/owner">{section.label}</Link>:<button key={section.id} aria-current={tab===section.id?"page":undefined} onClick={()=>{setTab(section.id);setError("");}}>{section.label}</button>)}
-        {profile.role==="ADMIN"&&<Link href="/admin">Administração</Link>}
+        {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))&&<Link href="/admin">Administração</Link>}
       </nav>
       <section className="personal-content">
         {error&&<State kind="error">{error}</State>}

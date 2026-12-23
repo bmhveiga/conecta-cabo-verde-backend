@@ -6,7 +6,7 @@ import { creationActions } from "@/lib/account";
 import type { Role } from "@/lib/api-client";
 import type { PreviewModule } from "@/lib/modules";
 
-export function CreateMenu({ modules, role,marketFunctional=false }: {modules: PreviewModule[]; role: Role | null;marketFunctional?:boolean}) {
+export function CreateMenu({ modules, role,marketFunctional=false,businessEnabled=true }: {modules: PreviewModule[]; role: Role | null;marketFunctional?:boolean;businessEnabled?:boolean}) {
   const ref = useRef<HTMLDetailsElement>(null);
   const path = usePathname();
   useEffect(() => { if (ref.current) ref.current.open=false; }, [path]);
@@ -21,7 +21,7 @@ export function CreateMenu({ modules, role,marketFunctional=false }: {modules: P
     <summary className="nav-list-business">＋ Criar</summary>
     <div className="create-menu-panel">
       <strong>O que pretende criar?</strong>
-      {creationActions(modules, role).map(action=><Link key={action.href} href={action.href} onClick={()=>{if(ref.current)ref.current.open=false;}}>
+      {creationActions(modules, role).filter(a=>businessEnabled||!a.href.startsWith("/owner")).map(action=><Link key={action.href} href={action.href} onClick={()=>{if(ref.current)ref.current.open=false;}}>
         <span>{action.label}</span>{action.preview && !(marketFunctional&&action.href==="/mercado/publicar") && <small>Prévia</small>}
       </Link>)}
     </div>

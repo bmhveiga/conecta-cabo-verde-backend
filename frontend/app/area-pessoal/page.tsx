@@ -1,4 +1,5 @@
-import { mercadoMode } from "@/lib/modules";
+import { serverMode } from "@/lib/platform-server";
+
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/session";
 import { getCatalog } from "@/lib/catalog";
@@ -9,5 +10,5 @@ export default async function Page({searchParams}:{searchParams:Promise<{tab?:st
   let islands;
   try { islands=(await getCatalog()).islands; } catch { islands=undefined; }
   const tab=(await searchParams).tab;
-  return <PersonalArea islands={islands} marketEnabled={mercadoMode()==="functional"} initialTab={tab==="favoritos"?"favoritos":tab==="anuncios"&&mercadoMode()==="functional"?"anuncios":"perfil"}/>;
+  return <PersonalArea islands={islands} marketEnabled={(await serverMode())==="functional"} initialTab={tab==="favoritos"?"favoritos":tab==="anuncios"&&(await serverMode())==="functional"?"anuncios":"perfil"}/>;
 }

@@ -37,22 +37,24 @@ public class MarketService {
  private final MediaCleanup cleanup;
  private final Map<String,List<String>> categories;
  private final Map<String,Map<String,List<String>>> diaspora;
- private final boolean enabled;
+ private final com.conectacaboverde.admin.PlatformConfig config;
+ private final com.conectacaboverde.admin.AdminAccess access;
+ private final com.conectacaboverde.admin.AuditService audit;
  private final int days;
  public MarketService(ListingRepository listings,MarketFavoriteRepository favorites,MarketReportRepository reports,UserRepository users,
  BusinessRepository businesses,MunicipalityRepository municipalities,MediaStorage storage,ImageProcessor processor,MediaCleanup cleanup,ObjectMapper mapper,
- @Value("${conecta.mercado.mode:preview}") String mode,@Value("${conecta.mercado.expiry-days:60}") int days) throws IOException {
-  this.listings=listings;this.favorites=favorites;this.reports=reports;this.users=users;this.businesses=businesses;this.municipalities=municipalities;this.storage=storage;this.processor=processor;this.cleanup=cleanup;this.enabled="functional".equals(mode);this.days=Math.max(1,days);
+ com.conectacaboverde.admin.PlatformConfig config,com.conectacaboverde.admin.AdminAccess access,com.conectacaboverde.admin.AuditService audit,@Value("${conecta.mercado.expiry-days:60}") int days) throws IOException {
+  this.listings=listings;this.favorites=favorites;this.reports=reports;this.users=users;this.businesses=businesses;this.municipalities=municipalities;this.storage=storage;this.processor=processor;this.cleanup=cleanup;this.config=config;this.access=access;this.audit=audit;this.days=Math.max(1,days);
   try(var in=new ClassPathResource("market-categories.json").getInputStream()){categories=mapper.readValue(in,new TypeReference<>(){});}
   try(var in=new ClassPathResource("profile-diaspora.json").getInputStream()){diaspora=mapper.readValue(in,new TypeReference<>(){});}
  }
- public void gate(){if(!enabled)throw missing();}
+ public void gate(){if(!config.marketEnabled())throw missing();}
  private static ResponseStatusException missing(){return new ResponseStatusException(HttpStatus.NOT_FOUND,"Anúncio não encontrado.");}
  private static ResponseStatusException bad(String s){return new ResponseStatusException(HttpStatus.BAD_REQUEST,s);}
  private static ResponseStatusException forbidden(){return new ResponseStatusException(HttpStatus.FORBIDDEN,"Não tem permissão para esta ação.");}
  private User user(String email){gate();return users.lockByEmail(email).orElseThrow(()->forbidden());}
- private Listing owned(String email,Long id){var u=user(email);var l=listings.lock(id).orElseThrow(MarketService::missing);if(!l.ownerId.equals(u.getId())&&!Role.ADMIN.equals(u.getRole()))throw forbidden();return l;}
- private void admin(String email){if(user(email).getRole()!=Role.ADMIN)throw forbidden();}
+ private Listing owned(String email,Long id){var u=user(email);var l=listings.lock(id).orElseThrow(MarketService::missing);if(!l.ownerId.equals(u.getId())&&!u.getRole().isAdmin())throw forbidden();return l;}
+ private void admin(String email){access.staff();}
  private static boolean visible(Listing l){return l.status==PUBLISHED&&l.expiresAt!=null&&l.expiresAt.isAfter(Instant.now());}
  static String normalize(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+"," ").trim();}
  private static String clean(String s,int max){if(s==null)return "";s=s.trim();if(s.length()>max)throw bad("Campo demasiado longo.");return s;}
@@ -112,7 +114,7 @@ public class MarketService {
  public Ad create(String email,Draft d){var u=user(email);var l=new Listing();l.ownerId=u.getId();apply(l,d,u);return dto(listings.save(l));}
  public Ad update(String email,Long id,Draft d){var l=owned(email,id);if(l.status==REMOVED)throw forbidden();apply(l,d,user(email));return dto(l);}
  public Ad action(String email,Long id,String action,Boolean accepted){var l=owned(email,id);if(l.status==REMOVED)throw forbidden();switch(action==null?"":action){
-  case "publish"->{if(l.consentAt==null&&!Boolean.TRUE.equals(accepted))throw bad("Confirme as regras de publicação.");if(Boolean.TRUE.equals(accepted))l.consentAt=Instant.now();if(l.status==COMPLETED)throw bad("Anúncio concluído.");l.status=PUBLISHED;l.publishedAt=Instant.now();l.expiresAt=l.publishedAt.plus(days,java.time.temporal.ChronoUnit.DAYS);}
+  case "publish"->{if(Boolean.TRUE.equals(l.moderationHold))throw forbidden();if(l.consentAt==null&&!Boolean.TRUE.equals(accepted))throw bad("Confirme as regras de publicação.");if(Boolean.TRUE.equals(accepted))l.consentAt=Instant.now();if(l.status==COMPLETED)throw bad("Anúncio concluído.");l.status=PUBLISHED;l.publishedAt=Instant.now();l.expiresAt=l.publishedAt.plus(config.expiryDays(days),java.time.temporal.ChronoUnit.DAYS);}
   case "pause"->{if(!visible(l))throw bad("O anúncio não está publicado.");l.status=PAUSED;}
   case "complete"->{l.status=COMPLETED;}
   case "remove"->{l.status=REMOVED;clearPhotos(l);}
@@ -123,12 +125,21 @@ public class MarketService {
  public Ad deletePhoto(String email,Long id,String photo){var l=owned(email,id);if(l.example||l.status==REMOVED)throw forbidden();var p=l.photos.stream().filter(x->x.photoId.equals(photo)).findFirst().orElseThrow(MarketService::missing);l.photos.remove(p);cleanup.removeAfterCommit(p.fullKey,p.thumbKey);return dto(l);}
  public Ad order(String email,Long id,List<String> ids){var l=owned(email,id);if(l.example||l.status==REMOVED)throw forbidden();var map=new HashMap<String,Listing.Photo>();l.photos.forEach(p->map.put(p.photoId,p));if(ids==null||ids.size()!=map.size()||!new HashSet<>(ids).equals(map.keySet()))throw bad("Ordem inválida.");l.photos.clear();ids.forEach(i->l.photos.add(map.get(i)));return dto(l);}
  public record Bytes(byte[] data,String contentType){}
- @Transactional(readOnly=true) public Bytes image(String email,Long id,String photo,boolean thumb){gate();var l=listings.findById(id).orElseThrow(MarketService::missing);if(!visible(l)){if(email==null||users.findByEmail(email).filter(u->u.getId().equals(l.ownerId)||u.getRole()==Role.ADMIN).isEmpty()||l.status==REMOVED)throw missing();}var p=l.photos.stream().filter(x->x.photoId.equals(photo)).findFirst().orElseThrow(MarketService::missing);if(l.example)throw missing();try{return new Bytes(storage.read(thumb?p.thumbKey:p.fullKey),p.contentType);}catch(IOException e){throw missing();}}
+ @Transactional(readOnly=true) public Bytes image(String email,Long id,String photo,boolean thumb){gate();var l=listings.findById(id).orElseThrow(MarketService::missing);if(!visible(l)){if(email==null||users.findByEmail(email).filter(u->u.getId().equals(l.ownerId)||u.getRole().canModerate()).isEmpty()||l.status==REMOVED)throw missing();}var p=l.photos.stream().filter(x->x.photoId.equals(photo)).findFirst().orElseThrow(MarketService::missing);if(l.example)throw missing();try{return new Bytes(storage.read(thumb?p.thumbKey:p.fullKey),p.contentType);}catch(IOException e){throw missing();}}
  public List<Ad> saved(String email){return favorites.findByUserId(user(email).getId()).stream().map(f->listings.findById(f.listingId)).flatMap(Optional::stream).filter(MarketService::visible).map(this::dto).toList();}
  public void favorite(String email,Long id,boolean add){var u=user(email);if(add){get(id);if(!favorites.existsByUserIdAndListingId(u.getId(),id))favorites.save(new MarketFavorite(u.getId(),id));}else favorites.deleteByUserIdAndListingId(u.getId(),id);}
  public void report(String email,Long id,String reason){var u=user(email);get(id);if(!reports.existsByUserIdAndListingId(u.getId(),id))reports.save(new MarketReport(u.getId(),id,required(reason,5,500)));}
  public List<Report> reports(String email){admin(email);return reports.findByResolvedFalseOrderByCreatedAtDesc().stream().map(r->new Report(r.id,r.listingId,r.reason,r.createdAt)).toList();}
- public void resolve(String email,Long id,boolean remove){admin(email);var r=reports.findById(id).orElseThrow(MarketService::missing);if(remove){var l=listings.lock(r.listingId).orElseThrow(MarketService::missing);l.status=REMOVED;clearPhotos(l);}r.resolved=true;}
- @org.springframework.scheduling.annotation.Scheduled(fixedDelay=60000) public void expireListings(){if(enabled)listings.expire(PUBLISHED,EXPIRED,Instant.now());}
+ public void resolve(String email,Long id,boolean remove){admin(email);var r=reports.findById(id).orElseThrow(MarketService::missing);if(remove){var l=listings.lock(r.listingId).orElseThrow(MarketService::missing);l.status=REMOVED;clearPhotos(l);}r.resolved=true;audit.record("REPORT_RESOLVE","market-report",id.toString(),remove?"Removido":"Arquivado");}
+ @org.springframework.scheduling.annotation.Scheduled(fixedDelay=60000) public void expireListings(){if(config.marketEnabled())listings.expire(PUBLISHED,EXPIRED,Instant.now());}
  public void removeUser(Long id){for(var l:listings.findByOwnerIdOrderByUpdatedAtDesc(id)){clearPhotos(l);l.status=REMOVED;l.contactValue="";l.advertiser="Utilizador removido";}favorites.deleteByUserId(id);reports.deleteByUserId(id);}
+
+ public record AdminAd(Long ownerId,Ad ad,boolean moderationHold){}
+ @Transactional(readOnly=true) public org.springframework.data.domain.Page<AdminAd> adminListings(String query,String status,String category,String region,Long owner,org.springframework.data.domain.Pageable page){
+  access.staff();var spec=(org.springframework.data.jpa.domain.Specification<Listing>)(r,c,b)->{var p=new ArrayList<jakarta.persistence.criteria.Predicate>();if(query!=null&&!query.isBlank())p.add(b.like(b.lower(r.get("title")),"%"+query.toLowerCase(Locale.ROOT)+"%"));if(status!=null&&!status.isBlank()){try{p.add(b.equal(r.get("status"),Listing.Status.valueOf(status)));}catch(IllegalArgumentException e){throw bad("Estado inválido.");}}if(category!=null&&!category.isBlank())p.add(b.equal(r.get("categoryId"),category));if(region!=null&&!region.isBlank())p.add(b.equal(r.get("region"),region));if(owner!=null)p.add(b.equal(r.get("ownerId"),owner));return b.and(p.toArray(jakarta.persistence.criteria.Predicate[]::new));};return listings.findAll(spec,page).map(l->new AdminAd(l.ownerId,dto(l),Boolean.TRUE.equals(l.moderationHold)));
+ }
+ public void moderate(Long id,String action,String reason){access.staff();var l=listings.lock(id).orElseThrow(MarketService::missing);String before=l.status.name();switch(action){case "suspend"->{if(l.status==REMOVED)throw bad("Anúncio removido.");l.status=PAUSED;l.moderationHold=true;}case "restore"->{if(l.status!=PAUSED||!Boolean.TRUE.equals(l.moderationHold))throw bad("Anúncio não suspenso.");l.moderationHold=false;}case "remove"->{l.status=REMOVED;l.moderationHold=true;clearPhotos(l);}default->throw bad("Ação inválida.");}l.updatedAt=Instant.now();audit.record(action,"market",id.toString(),before+" → "+l.status+": "+com.conectacaboverde.admin.AdminAccess.required(reason,500));}
+ public void suspendOwner(Long id){for(var l:listings.findByOwnerIdOrderByUpdatedAtDesc(id)){if(l.status==PUBLISHED)l.status=PAUSED;}}
+ public long ownerCount(Long id){return listings.countByOwnerId(id);}
+ public long pendingReports(){return reports.countByResolvedFalse();}
 }

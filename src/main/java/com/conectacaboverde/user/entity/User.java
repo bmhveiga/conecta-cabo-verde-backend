@@ -17,6 +17,9 @@ public class User {
     private String password;
     @Enumerated(EnumType.STRING)
     private Role role;
+    private Boolean suspended;
+    public boolean isSuspended(){return Boolean.TRUE.equals(suspended);}
+    public void setSuspended(boolean value){suspended=value;}
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
     @Column(length = 1000)

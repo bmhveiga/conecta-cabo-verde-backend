@@ -43,7 +43,7 @@ public class BusinessImageService {
 
     private boolean canManage(Business business, Authentication auth) {
         return auth != null && auth.isAuthenticated() &&
-                (auth.getAuthorities().stream().anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"))
+                (auth.getAuthorities().stream().anyMatch(a -> java.util.Set.of("ROLE_ADMIN","ROLE_SUPER_ADMIN","ROLE_MODERATOR").contains(a.getAuthority()))
                         || business.getOwner().getEmail().equals(auth.getName()));
     }
 
@@ -159,3 +159,4 @@ public class BusinessImageService {
         }
     }
 }
+

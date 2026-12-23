@@ -47,7 +47,7 @@ public class JwtFilter extends OncePerRequestFilter {
         try {
             email = jwtService.extractEmail(token);
             var user = userRepository.findByEmail(email);
-            if (user.isEmpty()) {
+            if (user.isEmpty() || user.get().isSuspended()) {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
@@ -77,3 +77,4 @@ public class JwtFilter extends OncePerRequestFilter {
         filterChain.doFilter(request, response);
     }
 }
+

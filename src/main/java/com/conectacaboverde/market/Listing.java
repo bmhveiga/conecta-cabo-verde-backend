@@ -22,6 +22,7 @@ class Listing {
     @Enumerated(EnumType.STRING) Status status=Status.DRAFT;
     Instant createdAt=Instant.now(), publishedAt, expiresAt, updatedAt=Instant.now();
     boolean example;
+    Boolean moderationHold;
     @ElementCollection @CollectionTable(name="market_attributes",joinColumns=@JoinColumn(name="listing_id"))
     @MapKeyColumn(name="attribute_name") @Column(name="attribute_value",length=500)
     Map<String,String> attributes=new HashMap<>();

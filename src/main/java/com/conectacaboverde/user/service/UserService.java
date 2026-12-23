@@ -27,23 +27,26 @@ public class UserService {
     private final com.conectacaboverde.user.profile.FavoriteRepository favorites;
     private final com.conectacaboverde.media.MediaCleanup cleanup;
     private final com.conectacaboverde.market.MarketService market;
+    private final com.conectacaboverde.admin.PlatformConfig config;
+    private final com.conectacaboverde.admin.AuditService audit;
 
     // Constructor injection
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
                        JwtService jwtService,
                        com.conectacaboverde.user.profile.FavoriteRepository favorites,
-                       com.conectacaboverde.media.MediaCleanup cleanup, com.conectacaboverde.market.MarketService market) {
+                       com.conectacaboverde.media.MediaCleanup cleanup, com.conectacaboverde.market.MarketService market, com.conectacaboverde.admin.PlatformConfig config, com.conectacaboverde.admin.AuditService audit) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.favorites = favorites;
         this.cleanup = cleanup;
-        this.market = market;
+        this.market = market;this.config=config;this.audit=audit;
     }
 
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
-        if (requestDTO.getRole() == Role.ADMIN) {
+        if (!"true".equals(config.value("registration","true"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Registo temporariamente indisponível.");
+        if (requestDTO.getRole() != null && requestDTO.getRole().canModerate()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é permitido criar uma conta de administrador pelo registo público");
         }
 
@@ -100,6 +103,8 @@ public class UserService {
     public void deleteUser(Long id) {
         var user = userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
         user = userRepository.lockByEmail(user.getEmail()).orElseThrow();
+        if(user.getRole().canModerate()) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Não pode eliminar uma conta administrativa.");
+        audit.record("DELETE","user",id.toString(),"Conta eliminada");
         favorites.removeUser(id);
         market.removeUser(id);
         if (user.getAvatarKey() != null) cleanup.removeAfterCommit(user.getAvatarKey());
@@ -122,7 +127,7 @@ public class UserService {
                 user.getPassword()
         );
 
-        if (!passwordMatches) {
+        if (!passwordMatches || user.isSuspended()) {
             throw new InvalidCredentialsException("E-mail ou palavra-passe inválidos");
         }
 

@@ -23,7 +23,7 @@ export type ModuleId = PlatformModule["id"];
 export type PreviewModule = Extract<PlatformModule,{status:"preview"}>;
 export type PreviewModuleId = PreviewModule["id"];
 export type ListingPreviewId = Extract<PreviewModuleId,"experiencias"|"escola-digital"|"mercado">;
-export type NavigationRole = "ADMIN" | "BUSINESS_OWNER" | "USER" | null;
+export type NavigationRole = "ADMIN" | "BUSINESS_OWNER" | "USER" | "SUPER_ADMIN" | "MODERATOR" | null;
 export const previewModules = platformModules.filter((m):m is PreviewModule=>m.status==="preview");
 export const roadmapModules = platformModules.filter(m=>"roadmapOrder" in m).sort((a,b)=>a.roadmapOrder-b.roadmapOrder);
 
@@ -57,11 +57,11 @@ export function activeModule(pathname: string): ModuleId | undefined {
 }
 export function secondaryNavigation(module: PlatformModule, role: NavigationRole) {
   const items: {label:string;href:string}[] = module.href ? module.secondary.map(link=>({label:link.label,href:"path" in link ? link.path : module.href+"#"+link.hash})) : [];
-  if(module.id==="negocios") items.push(role==="ADMIN"?{label:"Analisar negócios",href:"/admin"}:role==="BUSINESS_OWNER"?{label:"Os meus negócios",href:"/owner"}:{label:"Registar negócio",href:role?"/owner":"/register?next=%2Fowner"});
+  if(module.id==="negocios") items.push((["ADMIN","SUPER_ADMIN","MODERATOR"].includes(role??""))?{label:"Analisar negócios",href:"/admin"}:role==="BUSINESS_OWNER"?{label:"Os meus negócios",href:"/owner"}:{label:"Registar negócio",href:role?"/owner":"/register?next=%2Fowner"});
   return items;
 }
 export function accountDestination(role: NavigationRole) {
-  return role==="ADMIN"?"/admin":role?"/owner":"/register?next=%2Fowner";
+  return (["ADMIN","SUPER_ADMIN","MODERATOR"].includes(role??""))?"/admin":role?"/owner":"/register?next=%2Fowner";
 }
 
 export type PreviewListing = {

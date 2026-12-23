@@ -8,8 +8,8 @@ import { CatalogFields } from "./catalog-fields";
 import { SearchInput, Select, Button, State, ListingGrid } from "./ui/primitives";
 import { BusinessCard } from "./business-card";
 
-export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false, mapEnabled = false }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean;
+export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false, mapEnabled = false, content = {} }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>;
 }) {
   const [heroQuery, setHeroQuery] = useState("");
   const [heroIsland, setHeroIsland] = useState("");
@@ -38,8 +38,8 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
       {directoryOnly ? <section className="directory-module-hero"><div className="home-width"><p className="home-kicker">Negócios e serviços</p><h1>Encontre o talento das nossas ilhas.</h1><p>Descubra profissionais, artesãos e pequenos negócios em Cabo Verde.</p></div></section> : <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-hero-content">
           <p className="home-kicker"><span className="home-sun" aria-hidden="true" /> Cabo Verde · Um país conectado</p>
-          <h1 id="home-heading">Descubra. Conecte-se.<br /><em>Faça parte.</em></h1>
-          <p className="home-hero-copy">Descubra quem cria, produz, ensina e presta serviços nas nossas ilhas. Valorize o talento local.</p>
+          <h1 id="home-heading">{content.bannerTitle || <>Descubra. Conecte-se.<br /><em>Faça parte.</em></>}</h1>
+          <p className="home-hero-copy">{content.bannerText || "Descubra quem cria, produz, ensina e presta serviços nas nossas ilhas. Valorize o talento local."}</p>
           <form className="home-hero-search" onSubmit={search} aria-label="Pesquisar no diretório de negócios">
             <label htmlFor="hero-search">O que procura?</label>
             <SearchInput id="hero-search" value={heroQuery} onChange={e => setHeroQuery(e.target.value)} placeholder="Ex.: bolos, eletricista, aulas…" disabled={error}/>
@@ -48,10 +48,10 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
               <Button type="submit" disabled={error}>Pesquisar <span aria-hidden="true">↗</span></Button>
             </div>
           </form>
-          <div className="home-hero-links"><Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} <span aria-hidden="true">→</span></a>{mapEnabled&&<Link href="/mapa">Ver mapa ↗</Link>}<a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
+          <div className="home-hero-links">{content.bannerLink&&<Link href={content.bannerLink}>Saiba mais ↗</Link>}<Link href={listHref}>Registar negócio <span aria-hidden="true">→</span></Link><a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} <span aria-hidden="true">→</span></a>{mapEnabled&&<Link href="/mapa">Ver mapa ↗</Link>}<a href="#vision">Conheça a nossa visão <span aria-hidden="true">↓</span></a></div>
         </div>
         <div className="home-hero-image">
-          <img src="/images/cabo-verde-hero.webp" alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
+          <img src={content.bannerImage || "/images/cabo-verde-hero.webp"} alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
           <div className="home-image-caption"><span>Morabeza.</span><p>Um espírito de acolhimento e união.</p><small>Imagem ilustrativa</small></div>
         </div>
       </section>}

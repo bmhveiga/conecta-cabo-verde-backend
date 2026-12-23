@@ -41,8 +41,7 @@ export function previewHits(islands:Island[],enabled:LayerId[],diaspora:boolean)
  if(diaspora&&enabled.includes("comunidade"))for(const c of communityExamples.filter(c=>c.region==="Diáspora"))hits.push({id:"preview:comunidade:"+c.id,module:"comunidade",title:c.title,category:c.category,description:c.body,geo:emptyGeography("diaspora"),place:"Diáspora",href:"/comunidade#discussoes",online:false,example:true,score:0,mapEligible:false});
  return hits;
 }
-export function createSearchProviders(islands:Island[],enabled:LayerId[],diaspora:boolean):SearchProvider[]{
- const functional=mercadoMode()==="functional";
+export function createSearchProviders(islands:Island[],enabled:LayerId[],diaspora:boolean,functional=mercadoMode()==="functional"):SearchProvider[]{
  const examples=previewHits(islands,functional?enabled.filter(m=>m!=="mercado"):enabled,diaspora);
  const marketProvider:SearchProvider={module:"mercado",async search(s,limit){
    if(s.online)return emptyResult();

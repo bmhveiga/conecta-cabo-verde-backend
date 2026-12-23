@@ -1,5 +1,8 @@
+import {serverBusiness,recordMetric} from "@/lib/platform-server";
+import {notFound as moduleNotFound} from "next/navigation";
+import { serverMap } from "@/lib/platform-server";
 import type { Metadata } from "next";
-import { isMapVisible } from "@/lib/map-visibility";
+
 import { cache } from "react";
 import { ProfileHeader, ListingGrid } from "@/components/ui/primitives";
 import { BusinessPhotos } from "@/components/business-photos";
@@ -30,8 +33,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function BusinessPage({ params }: Props) {
+  if(!(await serverBusiness()))moduleNotFound();
   const { business, all } = await load((await params).id);
   if (!business) notFound();
+  await recordMetric("BUSINESS","visualizacao");
   const session = await getSession();
   const images = business.images ?? [];
   const services = profileLines(business.services);
@@ -85,7 +90,7 @@ export default async function BusinessPage({ params }: Props) {
           {website && <div className="profile-contact-item"><span>Site</span><a href={website} target="_blank" rel="noopener noreferrer">Visitar site ↗</a></div>}
           {whatsapp && <a className="profile-solid profile-contact-button" href={whatsapp} target="_blank" rel="noopener noreferrer">Enviar mensagem por WhatsApp ↗</a>}
           {socials.length > 0 && <div className="profile-socials">{socials.map(([label,url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>}
-          {hasLocation && <div className="profile-location-card"><h3>{business.mapVisibility==="AREA"?"Área de serviço":"Localização"}</h3><p>{location}</p>{isMapVisible()&&(business.mapVisibility==="PUBLIC"||business.mapVisibility==="AREA")&&<Link className="profile-outline" href={"/mapa?"+new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId??"",city:business.municipalityId??"",q:business.name})}>Ver no mapa do Conecta ↗</Link>}{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
+          {hasLocation && <div className="profile-location-card"><h3>{business.mapVisibility==="AREA"?"Área de serviço":"Localização"}</h3><p>{location}</p>{(await serverMap())&&(business.mapVisibility==="PUBLIC"||business.mapVisibility==="AREA")&&<Link className="profile-outline" href={"/mapa?"+new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId??"",city:business.municipalityId??"",q:business.name})}>Ver no mapa do Conecta ↗</Link>}{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
         </section>
       </aside>
     </div>

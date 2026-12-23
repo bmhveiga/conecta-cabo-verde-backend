@@ -10,6 +10,13 @@ public class BusinessCategory {
     private String id;
     @Column(nullable = false)
     private String name;
+    private Boolean archived;
+    private Integer sortOrder;
+    @Column(length=500) private String description;
+    public boolean isArchived(){return Boolean.TRUE.equals(archived);}
+    public int getSortOrder(){return sortOrder==null?0:sortOrder;}
+    public String getDescription(){return description;}
+    public void configure(String name,String description,int order,boolean archived){this.name=name;this.description=description;this.sortOrder=order;this.archived=archived;}
 
     protected BusinessCategory() {}
 
@@ -21,3 +28,4 @@ public class BusinessCategory {
     public String getId() { return id; }
     public String getName() { return name; }
 }
+

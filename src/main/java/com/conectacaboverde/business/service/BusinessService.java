@@ -24,12 +24,13 @@ public class BusinessService {
     private final CatalogService catalog;
     private final BusinessImageService imageService;
     private final com.conectacaboverde.user.profile.FavoriteRepository favorites;
+    private final com.conectacaboverde.admin.AuditService audit;
 
-    public BusinessService(BusinessRepository businessRepository, CatalogService catalog, BusinessImageService imageService, com.conectacaboverde.user.profile.FavoriteRepository favorites) {
+    public BusinessService(BusinessRepository businessRepository, CatalogService catalog, BusinessImageService imageService, com.conectacaboverde.user.profile.FavoriteRepository favorites,com.conectacaboverde.admin.AuditService audit) {
         this.businessRepository = businessRepository;
         this.catalog = catalog;
         this.imageService = imageService;
-        this.favorites = favorites;
+        this.favorites = favorites;this.audit=audit;
     }
 
     public BusinessResponseDTO createBusiness(BusinessRequestDTO requestDTO, User owner) {
@@ -69,7 +70,9 @@ public class BusinessService {
     }
 
     private BusinessResponseDTO changeStatus(Long businessId, BusinessStatus status) {
-        Business business = findBusiness(businessId);
+        Business business = businessRepository.lockById(businessId).orElseThrow(()->new BusinessNotFoundException("Negócio não encontrado"));
+        if(status==BusinessStatus.APPROVED&&business.getOwner().isSuspended())throw com.conectacaboverde.admin.AdminAccess.bad("O proprietário está suspenso.");
+        audit.record("STATUS","business",businessId.toString(),business.getStatus()+" → "+status);
         business.setStatus(status);
         return toResponse(businessRepository.saveAndFlush(business));
     }
@@ -195,7 +198,7 @@ public class BusinessService {
         return "+" + digits;
     }
 
-    private BusinessResponseDTO toResponse(Business business) {
+    public BusinessResponseDTO toResponse(Business business) {
         BusinessResponseDTO response = new BusinessResponseDTO();
         response.setId(business.getId());
         response.setName(business.getName());

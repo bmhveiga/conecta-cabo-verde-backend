@@ -11,7 +11,7 @@ import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface BusinessRepository extends JpaRepository<Business, Long> {
+public interface BusinessRepository extends JpaRepository<Business, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<Business> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Business b where b.id = :id")
     Optional<Business> lockById(@Param("id") Long id);

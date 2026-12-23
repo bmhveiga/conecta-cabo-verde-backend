@@ -1,5 +1,4 @@
-import {notFound,redirect} from "next/navigation";
-import {getSession} from "@/lib/session";
-import {mercadoMode} from "@/lib/modules";
-import {MarketModeration} from "@/components/classifieds/functional-market";
-export default async function Page(){if(mercadoMode()!=="functional")notFound();const s=await getSession();if(!s)redirect("/login");if(s.role!=="ADMIN")notFound();return <div className="container personal-page"><MarketModeration/></div>;}
+import {adminIdentity} from "@/lib/admin-server";
+import {AdminWorkspace} from "@/components/admin-workspace";
+export const metadata={title:"Administração | Conecta Cabo Verde",robots:{index:false,follow:false}};
+export default async function Page(){return <AdminWorkspace identity={await adminIdentity("mercado")} section="mercado"/>;}
