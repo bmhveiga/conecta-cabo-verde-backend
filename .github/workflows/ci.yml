@@ -2,7 +2,7 @@ name: Build web app
 on:
   pull_request:
   push:
-    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration, feature/recurring-activities]
+    branches: [feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration, feature/recurring-activities, feature/ux-ui-redesign]
 jobs:
   backend:
     runs-on: ubuntu-24.04
@@ -58,6 +58,11 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci --prefix frontend
+      - name: Install Chromium for connected layout checks
+        run: |
+          cd frontend
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
       - name: Verify functional Mercado
         shell: bash
         run: |
@@ -76,6 +81,14 @@ jobs:
           done
           FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/market-flow.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
           FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/activity-flow.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+          FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/redesign-browser.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+      - name: Save responsive redesign screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-12-screenshots
+          path: redesign-screenshots/
+          if-no-files-found: ignore
   frontend:
     runs-on: ubuntu-24.04
     defaults:

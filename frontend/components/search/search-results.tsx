@@ -16,7 +16,7 @@ export function SearchResultCard({hit}:{hit:SearchHit}){
  <h2><Link href={hit.href}>{hit.title}</Link></h2><p className="global-result-place">{[hit.category,hit.subcategory,hit.place||"Localização não indicada"].filter(Boolean).join(" · ")}</p>
  {hit.description&&<p className="global-result-desc">{hit.description}</p>}
  {(hit.price||hit.date)&&<p className="global-result-meta">{[hit.price,hit.date].filter(Boolean).join(" · ")}</p>}</div>
- <Link className="global-result-action" href={hit.href}>{hit.example?"Explorar prévia":"Ver negócio"} ↗</Link></article>;
+ <Link className="global-result-action" href={hit.href}>{hit.example?"Ver exemplo":"Ver detalhes"} ↗</Link></article>;
 }
 export function SearchResults({settings,result,islands,enabled,diaspora,mapEnabled}:{settings:SearchSettings;result:SearchResponse;islands:Island[];enabled:LayerId[];diaspora:boolean;mapEnabled:boolean}){
  const router=useRouter(),[pending,start]=useTransition(),[s,setOptimistic]=useOptimistic(settings);
@@ -34,12 +34,12 @@ export function SearchResults({settings,result,islands,enabled,diaspora,mapEnabl
     {s.scope!=="world"&&<GeographySelector value={s.geo} islands={islands} disabled={pending} onChange={geo=>update({geo,category:""})} clear={false}/>}
     <label>Categoria<select aria-label="Categoria de pesquisa" disabled={pending} value={s.category} onChange={e=>update({category:e.target.value})}><option value="">Todas as categorias</option>{[...new Set([...result.categories,...(s.category?[s.category]:[])])].map(c=><option key={c}>{c}</option>)}</select></label>
     <label className="search-online"><input type="checkbox" disabled={pending} checked={s.online} onChange={e=>update({online:e.target.checked,category:""})}/> Apenas conteúdo online</label>
-    <p className="search-filter-note">Os cursos online também aparecem em pesquisas por localidade.</p>
+    <p className="search-filter-note">Os conteúdos online também podem aparecer em pesquisas por localidade.</p>
    </aside>
    <section aria-label="Resultados de pesquisa" aria-busy={pending} className="search-result-panel">
     <div className="search-result-header"><div><h2 role="status">{result.total} {result.total===1?"resultado":"resultados"}{s.q?" para “"+s.q+"”":""}</h2>{pending&&<small>A atualizar resultados…</small>}</div><label>Ordenar por <select aria-label="Ordenar resultados" disabled={pending} value={s.sort} onChange={e=>update({sort:e.target.value as SearchSettings["sort"]})}><option value="relevance">Relevância</option><option value="newest">Mais recentes</option><option value="title">Nome (A–Z)</option></select></label></div>
     {result.unavailable&&<p className="map-notice" role="alert">Uma área está indisponível. Os resultados apresentados podem estar incompletos. <button type="button" onClick={()=>router.refresh()}>Tentar novamente</button></p>}
-    {mapEnabled&&<p className="search-filter-note">O mapa mostra apenas resultados com localização disponível e consentida. Os cursos online ficam na pesquisa.{s.category&&(!s.module||s.module==="negocios")?" O filtro de categoria pode diferir no mapa.":""}</p>}
+    {mapEnabled&&<p className="search-filter-note">O mapa mostra apenas resultados com localização disponível e consentida. Os conteúdos exclusivamente online ficam na pesquisa.{s.category&&(!s.module||s.module==="negocios")?" O filtro de categoria pode diferir no mapa.":""}</p>}
     {!s.q&&!s.category&&<div className="suggested-searches"><strong>Sugestões:</strong>{["Eletricista","Costura","Emprego","Cursos online","Capoeira","Praia"].map(q=><Link key={q} href={searchHref({...s,q,page:1})}>{q}</Link>)}</div>}
     {result.items.length?<div className="global-results">{result.items.map(h=><SearchResultCard key={h.id} hit={h}/>)}</div>:<div className="search-empty"><h3>Nenhum resultado encontrado</h3><p>Verifique a ortografia, escolha outra localidade ou remova os filtros.</p><button type="button" className="secondary-button" onClick={clear}>Limpar filtros</button></div>}
     {result.limited&&<p className="search-filter-note">Mostramos até 240 resultados. Refine a pesquisa para encontrar mais.</p>}

@@ -23,3 +23,7 @@ Map controls, layer chips, cluster markers, responsive result list and privacy-a
 
 ## Development 07 — Pesquisa Global
 The global search input, suggestion list, filters and result rows are reusable; see /design and [SEARCH.md](SEARCH.md).
+
+## Development 12
+
+Consulte [UX_REDESIGN.md](UX_REDESIGN.md). O catálogo /design inclui três conceitos e uma direção combinada. Os tokens canónicos continuam em frontend/styles/tokens.css, os componentes em styles/components.css e o refinamento transversal em styles/redesign.css.

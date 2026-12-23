@@ -37,3 +37,5 @@ Search checks: SearchRankingTests, ExistingFlowTests, frontend/scripts/search.te
 Run PersonalAreaTests (registration default, admin rejection, private profile, geographic validation, avatar replace/delete/authorization, favorites ownership and publication, business creation and deletion), account.test.mjs (return URL allowlist, adaptive sections, preview flags and geography parity), connected smoke-flow.mjs and personal-browser.mjs. Use isolated demo data.
 
 Development 11: [Aulas e Atividades Recorrentes](ACTIVITIES.md) — testes de regras semanais, exceções, permissões e fluxo conectado.
+
+Development 12: a CI executa o fluxo Chromium conectado em sete larguras e guarda capturas de ecrã no artefacto development-12-screenshots.

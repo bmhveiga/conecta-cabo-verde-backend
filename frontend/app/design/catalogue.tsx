@@ -1,5 +1,6 @@
 "use client";
 
+import { DesignConcepts } from "./concepts";
 import { SearchBox } from "@/components/search/search-box";
 import { SearchResultCard } from "@/components/search/search-results";
 import { MapSurface } from "@/components/map/map-surface";
@@ -19,6 +20,7 @@ import { Badge, Button, Card, Check, Field, FilterPanel, Input, ListingGrid, Med
 import { Dialog, Pagination } from "@/components/ui/interactive";
 
 const sections = [
+  ["conceitos","Conceitos visuais"],
   ["identidade","Identidade e cores"], ["tipografia","Tipografia e espaçamento"], ["botoes","Botões e estados"],
   ["formularios","Formulários"], ["geografia","Geografia"], ["mapa","Mapa"], ["navegacao","Navegação"], ["listagens","Pesquisa e cartões"], ["pesquisa-global","Pesquisa global"], ["imagens","Imagens e perfil"],
   ["mensagens","Feedback e diálogos"]
@@ -63,6 +65,7 @@ export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];i
     <div className="home-width design-layout">
       <aside className="design-sidebar"><nav aria-label="Secções do sistema de design">{sections.map(([id,label]) => <a key={id} href={"#"+id}>{label}</a>)}</nav><p>Interface em português · 5–6 cartões no computador · 2 no telemóvel</p></aside>
       <div className="design-content">
+        <Section id="conceitos" title="Três conceitos e direção escolhida"><DesignConcepts/></Section>
         <Section id="identidade" title="Identidade e cores">
           <div className="design-swatches">{colors.map(([label,token]) => <Card key={token} className="design-swatch"><div style={{background:`var(${token})`}}/><strong>{label}</strong><code>{token}</code></Card>)}</div>
         </Section>

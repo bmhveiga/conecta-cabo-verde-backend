@@ -37,3 +37,7 @@ One free personal account, private profile, favorites and ownership-based busine
 ## Development 11 — Aulas e Atividades Recorrentes
 
 Módulo funcional independente, com publicação gratuita, agenda semanal, pesquisa, mapa, área pessoal e moderação. Ver [ACTIVITIES.md](ACTIVITIES.md). Próximo: Development 12 — Redesign UX/UI e Experiência Digital.
+
+## Development 12 — Redesign UX/UI e Experiência Digital
+
+Nova linguagem visual, navegação, homepage modular, perfis, descoberta e refinamento responsivo. [Documentação](UX_REDESIGN.md). Próxima fase proposta: Development 13 — Identidade Visual e Branding.

@@ -168,3 +168,7 @@ See [Administration documentation](docs/ADMINISTRATION.md) for setup, roles and 
 ## Development 11 — Aulas e Atividades Recorrentes
 
 Ver [documentação do módulo](docs/ACTIVITIES.md). O módulo é gratuito, com contacto direto, e está oculto por predefinição fora da demo.
+
+## Development 12 — Redesign UX/UI e Experiência Digital
+
+Veja [UX_REDESIGN.md](docs/UX_REDESIGN.md) para a direção visual, nova experiência de descoberta, conceitos internos e verificação responsiva.

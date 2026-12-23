@@ -33,7 +33,7 @@ assert.ok(catalog.islands.find(i => i.id === "santiago").municipalities.some(m =
 const directory = (await request("/")).text;
 assert.match(directory, /<html lang="pt"/);
 assert.equal(catalog.categories.find(c => c.id === "food-drink").name, "Alimentação e bebidas");
-for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produtores", "Explore as ilhas", "Em desenvolvimento futuro", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
+for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais e produtores", "Explore as ilhas", "Explore o Conecta", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
 for (const [route, title, examples] of [
   ["experiencias", "Experiências", ["capoeira", "cachupa", "pesca", "fogo", "pintura", "musica"]],
   ["escola-digital", "Escola Digital", ["negocio", "fotografia", "informatica", "ingles", "costura", "culinaria"]],
