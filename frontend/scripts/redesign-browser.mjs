@@ -16,12 +16,13 @@ try {
    const r=await page.goto(base+path,{waitUntil:"domcontentloaded"});assert.equal(r.status(),200,path);
    await page.locator(selector).first().waitFor();
    await page.evaluate(()=>document.fonts.ready);
-   const logo=page.locator(".site-header .brand-lockup");
+   const admin=path==="/admin";
+   const logo=page.locator(admin?".admin-brand .brand-lockup":".site-header .brand-lockup");
    await logo.waitFor();
    await logo.evaluate(image=>image.decode());
    assert.ok((await page.title()).includes("konekta.cv"),"branded title "+path);
-   assert.equal(await logo.getAttribute("src"),"/brand/logo.svg");
-   assert.equal(await page.locator(".site-footer .brand-lockup").getAttribute("src"),"/brand/logo-dark.svg");
+   assert.equal(await logo.getAttribute("src"),admin?"/brand/logo-dark.svg":"/brand/logo.svg");
+   if(!admin)assert.equal(await page.locator(".site-footer .brand-lockup").getAttribute("src"),"/brand/logo-dark.svg");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow "+path+" "+width);
    if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
   };
