@@ -6,7 +6,7 @@ Execute `START-DEMO.cmd`. Use **demo.super@example.test / DemoSuper123!** and op
 The expenses and support examples are fictional. Never use the demo profile online.
 
 ## Roles
-USER/OWNER are ordinary accounts. MODERATOR can moderate listings, businesses and support.
+USER/BUSINESS_OWNER are ordinary accounts. MODERATOR can moderate listings, businesses and support.
 ADMIN also manages ordinary accounts, catalog and highlights. SUPER_ADMIN controls settings,
 roles, modules, infrastructure, costs and audit. Public signup cannot grant staff roles.
 Role grants and suspensions are enforced against the current database role on requests.
@@ -17,7 +17,7 @@ For a non-demo installation, explicitly set CONECTA_BOOTSTRAP_SUPER_ADMIN_EMAIL 
 active ADMIN email before startup, only if no super-admin exists. Remove the variable afterward.
 No default production credentials are created. Back up the database first. This application uses
 Hibernate schema update; verify the existing PostgreSQL users.role check constraint permits
-USER, OWNER, ADMIN, MODERATOR and SUPER_ADMIN before migrating. Do not recreate tables or drop records.
+USER, BUSINESS_OWNER, ADMIN, MODERATOR and SUPER_ADMIN before migrating. Do not recreate tables or drop records.
 New tables store settings, audit, highlights, aggregate discovery metrics, expenses and support.
 Existing user suspension and catalog archive fields are additive.
 
@@ -26,7 +26,7 @@ The administrator can hide or publish implemented modules, and hide or preview f
 `conecta.modules.emergency-hidden` is a comma-separated deployment override. Existing environment
 defaults remain until an explicit selection is stored. Home banner, title, description, internal
 link and announcement are stored in the database; image uses the existing persistent media service.
-Active business highlights are prioritized on the homepage. Future modules remain nonfunctional.
+Active business highlights are prioritized on the homepage and directory. Future modules remain nonfunctional.
 
 ## APIs
 Staff: /api/admin/{identity,dashboard,users,businesses,market,reports,catalog,geography,modules,

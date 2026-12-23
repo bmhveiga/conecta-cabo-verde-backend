@@ -10,7 +10,7 @@ export type PersonalProfile = {
 /** Only destinations supported by the current authenticated workflows. */
 export function safeReturn(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
-  if (["/area-pessoal", "/area-pessoal?tab=favoritos", "/owner", "/mercado/publicar", "/area-pessoal?tab=anuncios"].includes(value)) return value;
+  if (["/suporte", "/area-pessoal", "/area-pessoal?tab=favoritos", "/owner", "/mercado/publicar", "/area-pessoal?tab=anuncios"].includes(value)) return value;
   if (/^\/mercado\/[1-9][0-9]{0,15}$/.test(value)) return value;
   if (/^\/businesses\/[1-9][0-9]{0,15}$(?![\s\S])/.test(value)) return value;
 }

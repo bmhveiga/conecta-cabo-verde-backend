@@ -33,7 +33,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
             {(await serverSearch())&&<Link className="global-search-nav" href="/pesquisa" aria-label="Pesquisa global" title="Pesquisa global"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Pesquisar</span></Link>}
             {mapEnabled&&<Link className="map-nav-link" href="/mapa">⌖ Mapa</Link>}
             <CreateMenu businessEnabled={businessEnabled} marketFunctional={(await serverMode())==="functional"} modules={modules} role={session?.role ?? null}/>
-            {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(session?.role??"")) && <><Link href="/admin">Administração</Link><Link href="/admin/users">Utilizadores</Link></>}
+            {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(session?.role??"")) && <><Link href="/admin">Administração</Link>{session?.role!=="MODERATOR"&&<Link href="/admin/users">Utilizadores</Link>}</>}
             {session ? <Link href="/area-pessoal">Área pessoal</Link> : <Link href="/login">Entrar</Link>}
             {session && <SignOut />}
           </nav>

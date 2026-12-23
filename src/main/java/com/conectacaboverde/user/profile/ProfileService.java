@@ -28,6 +28,7 @@ public class ProfileService {
     private final BusinessRepository businesses;
     private final BusinessService businessService;
     private final FavoriteRepository favorites;
+    private final com.conectacaboverde.admin.PlatformConfig platform;
     private final IslandRepository islands;
     private final MunicipalityRepository municipalities;
     private final ImageProcessor processor;
@@ -36,10 +37,10 @@ public class ProfileService {
     private final Map<String, Map<String, List<String>>> diaspora;
 
     public ProfileService(UserRepository users, BusinessRepository businesses, BusinessService businessService,
-                          FavoriteRepository favorites, IslandRepository islands, MunicipalityRepository municipalities,
+                          FavoriteRepository favorites, com.conectacaboverde.admin.PlatformConfig platform, IslandRepository islands, MunicipalityRepository municipalities,
                           ImageProcessor processor, MediaStorage storage, MediaCleanup cleanup, ObjectMapper mapper) throws IOException {
         this.users = users; this.businesses = businesses; this.businessService = businessService;
-        this.favorites = favorites; this.islands = islands; this.municipalities = municipalities;
+        this.favorites = favorites; this.platform=platform; this.islands = islands; this.municipalities = municipalities;
         this.processor = processor; this.storage = storage; this.cleanup = cleanup;
         try (var stream = new ClassPathResource("profile-diaspora.json").getInputStream()) {
             diaspora = mapper.readValue(stream, new TypeReference<>() {});
@@ -113,11 +114,13 @@ public class ProfileService {
     }
     @Transactional(readOnly = true)
     public List<BusinessResponseDTO> saved(String email) {
+        if(!platform.businessEnabled())return List.of();
         var user = current(email, false);
         return favorites.visible(user.getId(), BusinessStatus.APPROVED).stream()
                 .map(f -> businessService.toPublicResponse(f.business())).toList();
     }
     public void save(String email, Long businessId) {
+        if(!platform.businessEnabled())throw com.conectacaboverde.admin.AdminAccess.missing();
         var user = current(email, true);
         var business = businesses.lockById(businessId).filter(b -> b.getStatus() == BusinessStatus.APPROVED)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Negócio não encontrado."));

@@ -1,4 +1,4 @@
-import { serverModules,serverMap,serverDiaspora } from "@/lib/platform-server";
+import { serverBusiness,serverModules,serverMap,serverDiaspora } from "@/lib/platform-server";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 
@@ -12,7 +12,8 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
   if(!(await serverDiaspora())) notFound();
   const query=await searchParams;
   const previews=(await serverModules());
-  const modules=platformModules.filter(m=>m.id==="negocios"||previews.some(p=>p.id===m.id)).map(m=>({id:m.id,label:m.label}));
+  const businessEnabled=await serverBusiness();
+  const modules=platformModules.filter(m=>(m.id==="negocios"&&businessEnabled)||previews.some(p=>p.id===m.id)).map(m=>({id:m.id,label:m.label}));
   const geo=parseDiasporaQuery(query);
   const module=typeof query.module==="string"&&modules.some(m=>m.id===query.module)?query.module:"";
   return <DiasporaDiscovery mapEnabled={(await serverMap())} key={JSON.stringify([geo,module])} initial={geo} initialModule={module} modules={modules}/>;

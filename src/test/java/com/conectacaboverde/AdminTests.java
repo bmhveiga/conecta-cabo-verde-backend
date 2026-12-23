@@ -39,6 +39,13 @@ class AdminTests {
   long id=json.readTree(mvc.perform(post("/api/platform/support").header("Authorization",user).contentType(MediaType.APPLICATION_JSON).content("{\"subject\":\"Ajuda\",\"category\":\"Conta\",\"description\":\"Pedido de teste\"}")).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("id").asLong();
   mvc.perform(post("/api/admin/support/"+id+"/reply").header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content("{\"message\":\"Nota privada\",\"internal\":true}")).andExpect(status().isOk());
   mvc.perform(get("/api/platform/support/"+id).header("Authorization",user)).andExpect(status().isOk()).andExpect(jsonPath("$.messages.length()").value(0));
+  long userId=json.readTree(mvc.perform(get("/api/me").header("Authorization",user)).andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).get("id").asLong();
+  mvc.perform(put("/api/admin/users/"+userId+"/role").header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content("{\"role\":\"MODERATOR\",\"reason\":\"Teste\"}")).andExpect(status().isForbidden());
+  mvc.perform(put("/api/admin/users/"+userId+"/role").header("Authorization",ceo).contentType(MediaType.APPLICATION_JSON).content("{\"role\":\"MODERATOR\",\"reason\":\"Teste\"}")).andExpect(status().isOk());
+  mvc.perform(get("/api/admin/identity").header("Authorization",user)).andExpect(status().isOk()).andExpect(jsonPath("$.role").value("MODERATOR"));
+  mvc.perform(get("/api/admin/users").header("Authorization",user)).andExpect(status().isForbidden());
+  mvc.perform(put("/api/admin/users/"+userId+"/status").header("Authorization",ceo).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"suspend\",\"reason\":\"Teste\"}")).andExpect(status().isOk());
+  mvc.perform(get("/api/admin/identity").header("Authorization",user)).andExpect(status().isUnauthorized());
   mvc.perform(get("/api/admin/audit").header("Authorization",ceo)).andExpect(status().isOk()).andExpect(jsonPath("$.totalElements").isNumber());
  }
 }

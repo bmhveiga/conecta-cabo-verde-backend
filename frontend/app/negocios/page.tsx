@@ -1,6 +1,6 @@
 import {serverBusiness} from "@/lib/platform-server";
 import {notFound as moduleNotFound} from "next/navigation";
-import { serverMap,serverDiaspora } from "@/lib/platform-server";
+import { serverMap,serverDiaspora,platformState,featuredFirst } from "@/lib/platform-server";
 
 
 import type { Metadata } from "next";
@@ -11,5 +11,5 @@ export const metadata: Metadata = {title:"Negócios e serviços | Conecta Cabo V
 export default async function Page(){
   if(!(await serverBusiness()))moduleNotFound();
   const {businesses,catalog,error,listHref}=await loadDirectory();
-  return <div className="conecta-home"><BusinessSearch businesses={businesses} catalog={catalog} error={error} listHref={listHref} diasporaEnabled={(await serverDiaspora())} mapEnabled={(await serverMap())} directoryOnly/></div>;
+  return <div className="conecta-home"><BusinessSearch businesses={featuredFirst(businesses,(await platformState()).featured,"business")} catalog={catalog} error={error} listHref={listHref} diasporaEnabled={(await serverDiaspora())} mapEnabled={(await serverMap())} directoryOnly/></div>;
 }

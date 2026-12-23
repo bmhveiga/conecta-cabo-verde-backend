@@ -35,6 +35,7 @@ export function PersonalArea({islands,initialTab,marketEnabled=false}:{islands?:
     </header>
     <div className="personal-grid">
       <nav className="personal-nav" aria-label="Área pessoal">
+        <Link href="/suporte">Suporte</Link>
         {sections.map(section=>section.id==="negocios"?<Link key={section.id} href="/owner">{section.label}</Link>:<button key={section.id} aria-current={tab===section.id?"page":undefined} onClick={()=>{setTab(section.id);setError("");}}>{section.label}</button>)}
         {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))&&<Link href="/admin">Administração</Link>}
       </nav>

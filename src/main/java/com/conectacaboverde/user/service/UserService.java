@@ -61,6 +61,9 @@ public class UserService {
         user.setEmail(requestDTO.getEmail());
         user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
         user.setRole(requestDTO.getRole() == null ? Role.USER : requestDTO.getRole());
+        user.setCreatedAt(java.time.LocalDateTime.now());
+        user.setUpdatedAt(user.getCreatedAt());
+        user.setSuspended(false);
         User savedUser = userRepository.save(user);
         UserResponseDTO responseDTO = new UserResponseDTO();
         responseDTO.setId(savedUser.getId());

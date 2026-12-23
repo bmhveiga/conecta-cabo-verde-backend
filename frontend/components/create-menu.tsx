@@ -21,7 +21,7 @@ export function CreateMenu({ modules, role,marketFunctional=false,businessEnable
     <summary className="nav-list-business">＋ Criar</summary>
     <div className="create-menu-panel">
       <strong>O que pretende criar?</strong>
-      {creationActions(modules, role).filter(a=>businessEnabled||!a.href.startsWith("/owner")).map(action=><Link key={action.href} href={action.href} onClick={()=>{if(ref.current)ref.current.open=false;}}>
+      {creationActions(modules, role).filter(a=>businessEnabled||a.label!=="Registar negócio").map(action=><Link key={action.href} href={action.href} onClick={()=>{if(ref.current)ref.current.open=false;}}>
         <span>{action.label}</span>{action.preview && !(marketFunctional&&action.href==="/mercado/publicar") && <small>Prévia</small>}
       </Link>)}
     </div>

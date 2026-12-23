@@ -53,7 +53,7 @@ public class MarketService {
  private static ResponseStatusException bad(String s){return new ResponseStatusException(HttpStatus.BAD_REQUEST,s);}
  private static ResponseStatusException forbidden(){return new ResponseStatusException(HttpStatus.FORBIDDEN,"Não tem permissão para esta ação.");}
  private User user(String email){gate();return users.lockByEmail(email).orElseThrow(()->forbidden());}
- private Listing owned(String email,Long id){var u=user(email);var l=listings.lock(id).orElseThrow(MarketService::missing);if(!l.ownerId.equals(u.getId())&&!u.getRole().isAdmin())throw forbidden();return l;}
+ private Listing owned(String email,Long id){var u=user(email);var l=listings.lock(id).orElseThrow(MarketService::missing);if(!l.ownerId.equals(u.getId()))throw forbidden();return l;}
  private void admin(String email){access.staff();}
  private static boolean visible(Listing l){return l.status==PUBLISHED&&l.expiresAt!=null&&l.expiresAt.isAfter(Instant.now());}
  static String normalize(String s){return java.text.Normalizer.normalize(s,java.text.Normalizer.Form.NFD).replaceAll("\\p{M}+","").toLowerCase(Locale.ROOT).replaceAll("[^\\p{L}\\p{N}]+"," ").trim();}

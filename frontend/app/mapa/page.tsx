@@ -1,4 +1,4 @@
-import { serverModules,serverMode,serverMap,serverDiaspora,serverSearch } from "@/lib/platform-server";
+import { serverBusiness,serverModules,serverMode,serverMap,serverDiaspora,serverSearch } from "@/lib/platform-server";
 
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
@@ -19,9 +19,10 @@ export default async function Page({searchParams}:{searchParams:Promise<Record<s
  if(!(await serverMap()))notFound();
  const q=await searchParams,field=(k:string)=>typeof q[k]==="string"?q[k] as string:undefined;
  const diasporaEnabled=(await serverDiaspora()),demo=process.env.NEXT_PUBLIC_DEMO_MODE==="true";
- const previews=(await serverModules()),layers=mapLayers.filter(l=>l.id==="negocios"||previews.some(p=>p.id===l.id));
+ const businessEnabled=await serverBusiness();
+ const previews=(await serverModules()),layers=mapLayers.filter(l=>(l.id==="negocios"&&businessEnabled)||previews.some(p=>p.id===l.id));
  const enabled=layers.map(l=>l.id);
- const [catalog,businesses]=await Promise.allSettled([getCatalog(),getApprovedBusinesses()]);
+ const [catalog,businesses]=await Promise.allSettled([getCatalog(),businessEnabled?getApprovedBusinesses():Promise.resolve([])]);
  const islands=catalog.status==="fulfilled"?catalog.value.islands:previewIslands;
  const functional=(await serverMode())==="functional";
  const market= functional?await fetchMarket({size:"200"}).catch(()=>null):null;
