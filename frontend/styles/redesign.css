@@ -235,8 +235,8 @@ body .admin-table th{background:#eaf0ed}
   .site-header .account-navigation .nav-list-business{padding:8px 12px}
   .header-module-inner{min-height:38px}
   .site-header .module-navigation .module-nav-link{padding:7px 10px}
-  .home-hero-content{min-height:248px;padding:19px 20px 19px clamp(28px,4vw,68px)}
-  .home-hero h1{font-size:clamp(32px,2.85vw,46px);line-height:1.05;margin-bottom:9px}
+  .home-hero-content{min-height:240px;padding:13px 20px 13px clamp(28px,4vw,68px)}
+  .home-hero h1{font-size:clamp(32px,2.85vw,44px);line-height:1.05;margin-bottom:9px}
   .home-hero-copy{line-height:1.45;margin-bottom:10px}
   .home-hero-links{margin-top:8px;gap:12px}
   .home-hero-actions a{min-height:37px;padding-block:7px}
