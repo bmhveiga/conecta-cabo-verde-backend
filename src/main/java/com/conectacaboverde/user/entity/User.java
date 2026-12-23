@@ -19,6 +19,34 @@ public class User {
     private Role role;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
+    @Column(length = 1000)
+    private String biography;
+    @Column(length = 2)
+    private String country;
+    @Column(length = 100)
+    private String region;
+    @Column(length = 100)
+    private String city;
+    @Column(length = 40)
+    private String phone;
+    private String avatarKey;
+    private String avatarContentType;
+
+    public String getBiography() { return biography; }
+    public void setBiography(String value) { biography = value; }
+    public String getCountry() { return country; }
+    public void setCountry(String value) { country = value; }
+    public String getRegion() { return region; }
+    public void setRegion(String value) { region = value; }
+    public String getCity() { return city; }
+    public void setCity(String value) { city = value; }
+    public String getPhone() { return phone; }
+    public void setPhone(String value) { phone = value; }
+    public String getAvatarKey() { return avatarKey; }
+    public void setAvatarKey(String value) { avatarKey = value; }
+    public String getAvatarContentType() { return avatarContentType; }
+    public void setAvatarContentType(String value) { avatarContentType = value; }
+
 
     public Long getId() {
         return id;
@@ -76,3 +104,4 @@ public class User {
         this.updatedAt = updatedAt;
     }
 }
+

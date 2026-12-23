@@ -30,3 +30,6 @@ Development 06: interactive map preview, independent enabled module layers, dome
 
 ## Development 07 — Pesquisa Global
 Global search is a gated discovery feature, supporting real approved businesses and labeled preview results, without releasing preview modules. See [SEARCH.md](SEARCH.md).
+
+## Development 08 — Área Pessoal
+Functional: standard personal account, authenticated profile and avatar, favorites for approved businesses, contextual registration and creation, adaptive area with existing business management. Notifications are a future placeholder. The five future modules remain previews only.

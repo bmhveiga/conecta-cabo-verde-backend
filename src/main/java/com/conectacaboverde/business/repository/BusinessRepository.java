@@ -15,8 +15,10 @@ public interface BusinessRepository extends JpaRepository<Business, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select b from Business b where b.id = :id")
     Optional<Business> lockById(@Param("id") Long id);
+    long countByOwnerId(Long ownerId);
     List<Business> findByOwnerId(Long ownerId);
     List<Business> findByStatus(BusinessStatus status);
 }
+
 
 

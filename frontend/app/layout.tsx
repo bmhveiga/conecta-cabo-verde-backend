@@ -4,6 +4,7 @@ import "../styles/tokens.css";
 import "../styles/components.css";
 import "./globals.css";
 import { getSession } from "@/lib/session";
+import { CreateMenu } from "@/components/create-menu";
 import { SignOut } from "@/components/sign-out";
 import { ModuleNavigation, ModuleSecondaryNavigation } from "@/components/module-navigation";
 import { isSearchVisible } from "@/lib/search-visibility";
@@ -29,9 +30,9 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <nav className="account-navigation" aria-label="Conta e gestão">
             {isSearchVisible()&&<Link className="global-search-nav" href="/pesquisa" aria-label="Pesquisa global" title="Pesquisa global"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg><span>Pesquisar</span></Link>}
             {mapEnabled&&<Link className="map-nav-link" href="/mapa">⌖ Mapa</Link>}
-            {session?.role === "ADMIN" ? <><Link href="/admin">Analisar negócios</Link><Link href="/admin/users">Utilizadores</Link></>
-              : session ? <Link href="/owner">Os meus negócios</Link>
-              : <><Link className="nav-list-business" href="/register">Registar negócio</Link><Link href="/login">Entrar</Link></>}
+            <CreateMenu modules={modules} role={session?.role ?? null}/>
+            {session?.role === "ADMIN" && <><Link href="/admin">Administração</Link><Link href="/admin/users">Utilizadores</Link></>}
+            {session ? <Link href="/area-pessoal">Área pessoal</Link> : <Link href="/login">Entrar</Link>}
             {session && <SignOut />}
           </nav>
         </div>

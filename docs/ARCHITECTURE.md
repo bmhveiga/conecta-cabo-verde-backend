@@ -61,3 +61,6 @@ The map uses a lazy-loaded Leaflet canvas, pure map model, geographic coordinate
 
 ## Development 07 — Pesquisa Global
 Search uses bounded Java business projections, a server-side SearchProvider interface and existing preview adapters. See [SEARCH.md](SEARCH.md).
+
+### Personal identity and saved content
+The user profile is private; business visibility and ownership remain independent. The USER role is the registration default, with the existing ADMIN and BUSINESS_OWNER roles preserved. Java authorizes /api/me by principal, and existing business ownership checks remain authoritative. Favorites use a unique user/business relationship and approved-only public business DTOs. Profile avatars use existing private media storage and cleanup. Financial entitlements are outside this phase.

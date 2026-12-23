@@ -1,4 +1,4 @@
-export type Role = "ADMIN" | "BUSINESS_OWNER";
+export type Role = "ADMIN" | "BUSINESS_OWNER" | "USER";
 
 export type User = {
   id: number; fullName: string; email: string; role: Role;
@@ -39,5 +39,5 @@ export function errorMessage(error: unknown): string {
 }
 
 export function roleLabel(role: Role): string {
-  return { ADMIN: "Administrador", BUSINESS_OWNER: "Proprietário de negócio" }[role];
+  return { ADMIN: "Administrador", BUSINESS_OWNER: "Proprietário de negócio", USER: "Utilizador" }[role];
 }

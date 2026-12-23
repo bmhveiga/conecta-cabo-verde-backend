@@ -144,3 +144,7 @@ Development 06 introduces the Portuguese interactive map at /mapa, with opt-in p
 
 ## Development 07 — Pesquisa Global
 Global search at /pesquisa discovers approved businesses and independently enabled illustrative modules. See [Search guide](docs/SEARCH.md).
+
+### Development 08 — Área Pessoal Adaptativa
+
+Registo pessoal gratuito, perfil privado, favoritos de negócios e integração com a gestão existente de negócios. O menu Criar respeita as prévias ativadas; não publica conteúdos dos módulos futuros. Ver [Área Pessoal](docs/PERSONAL_AREA.md) e [migração 008](docs/migrations/008-personal-area.sql). Antes de atualizar uma base de dados persistente, faça uma cópia da base e da pasta de imagens.

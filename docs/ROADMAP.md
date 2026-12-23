@@ -30,3 +30,6 @@ Development 06 — Mapa Interativo: implemented as a gated preview with live app
 
 ## Development 07 — Pesquisa Global
 Development 07 — Pesquisa Global: shared discovery, module and geography filters, autocomplete and map links. Next: personal account area; later indexed and semantic search. See [SEARCH.md](SEARCH.md).
+
+## Development 08 — Perfis de Utilizador e Área Pessoal Adaptativa
+One free personal account, private profile, favorites and ownership-based business management. Future commercial scope: optional promotions and sponsorships; provisional 75% instructor / 25% Conecta on course sales after payment provider approval. Course sales and all future publishing functionality remain separate phases.

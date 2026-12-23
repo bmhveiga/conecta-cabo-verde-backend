@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { businessCategory, businessLocation, businessStatusLabel, type Business } from "@/lib/business";
 import type { Catalog } from "@/lib/catalog";
@@ -26,7 +27,7 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false }: {
   const reload = useCallback(async () => {
     try { setBusinesses(await api<Business[]>("/api/backend/businesses/my")); }
     catch (err) {
-      if (err instanceof ApiError && err.status === 401) router.replace("/login");
+      if (err instanceof ApiError && err.status === 401) router.replace("/login?next=%2Fowner");
       else setError(errorMessage(err));
     } finally { setLoading(false); }
   }, [router]);
@@ -56,7 +57,7 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false }: {
     finally { setBusy(false); }
   }
   return <div className="container dashboard-page">
-    <p className="eyebrow">ÁREA DO PROPRIETÁRIO</p><h1>Os meus negócios</h1>
+    <Link href="/area-pessoal" className="back-link">← Área pessoal</Link><p className="eyebrow">GESTÃO DE NEGÓCIOS</p><h1>Os meus negócios</h1>
     <p className="muted">Crie e faça a gestão dos seus negócios. Os novos negócios aguardam aprovação.</p>
     {error && <State className="form-error" kind="error">{error}</State>}
     {notice && <State className="form-notice" kind="success">{notice}</State>}
@@ -67,6 +68,7 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false }: {
           businesses.length ? businesses.map(b => <article className="listing-row" key={b.id}>
             <div><strong>{b.name}</strong><p className="muted">{businessLocation(b)}</p><p className="muted">{businessCategory(b) || "Categoria não selecionada"}{!b.municipalityId && " · Edite para selecionar a localização"}</p><Badge tone={b.status === "PENDING" ? "warning" : b.status === "REJECTED" ? "danger" : "success"} className={`status status-${b.status.toLowerCase()}`}>{businessStatusLabel(b.status)}</Badge></div>
             <div className="inline-actions">
+              {b.status === "APPROVED" && <Link className="secondary-button" href={`/businesses/${b.id}`}>Ver página pública</Link>}
               <button className="secondary-button" disabled={busy || mediaBusy} onClick={() => { setEditing(b); setMediaBusiness(b); }}>Editar</button>
               <button className="secondary-button" disabled={busy || mediaBusy} onClick={() => setMediaBusiness(b)}>Imagens</button>
               <button className="danger-button" disabled={busy || mediaBusy} onClick={() => remove(b)}>Eliminar</button>

@@ -32,3 +32,6 @@ Map verification: frontend/scripts/map.test.mjs, design-routes.mjs and map-brows
 
 ## Development 07 — Pesquisa Global
 Search checks: SearchRankingTests, ExistingFlowTests, frontend/scripts/search.test.mjs, search-browser.mjs, design-routes.mjs and smoke-flow.mjs. See [SEARCH.md](SEARCH.md).
+
+## Development 08 — Área Pessoal Adaptativa
+Run PersonalAreaTests (registration default, admin rejection, private profile, geographic validation, avatar replace/delete/authorization, favorites ownership and publication, business creation and deletion), account.test.mjs (return URL allowlist, adaptive sections, preview flags and geography parity), connected smoke-flow.mjs and personal-browser.mjs. Use isolated demo data.

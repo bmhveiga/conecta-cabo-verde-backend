@@ -34,7 +34,7 @@ export function ModuleSecondaryNavigation({ modules, role, diasporaEnabled=false
   const module=visibleNavigation(modules).find(m=>m.id===activeModule(path));
   if(!module || !module.secondary.length) return null;
   // Keep administration and authentication screens uncluttered; contextual navigation is public-facing.
-  if(path==="/owner" || path.startsWith("/owner/") || path==="/admin" || path.startsWith("/admin/")) return null;
+  if(path==="/area-pessoal" || path==="/owner" || path.startsWith("/owner/") || path==="/admin" || path.startsWith("/admin/")) return null;
   return <ModuleSecondaryLinks module={module} role={role} diasporaEnabled={diasporaEnabled} mapEnabled={mapEnabled}/>;
 }
 

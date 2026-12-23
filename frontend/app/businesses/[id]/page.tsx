@@ -4,6 +4,8 @@ import { cache } from "react";
 import { ProfileHeader, ListingGrid } from "@/components/ui/primitives";
 import { BusinessPhotos } from "@/components/business-photos";
 import { BusinessCard } from "@/components/business-card";
+import { FavoriteButton } from "@/components/favorite-button";
+import { getSession } from "@/lib/session";
 import { ShareProfile } from "@/components/share-profile";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -30,6 +32,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BusinessPage({ params }: Props) {
   const { business, all } = await load((await params).id);
   if (!business) notFound();
+  const session = await getSession();
   const images = business.images ?? [];
   const services = profileLines(business.services);
   const hours = profileLines(business.openingHours);
@@ -53,6 +56,7 @@ export default async function BusinessPage({ params }: Props) {
           {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="profile-solid">WhatsApp ↗</a> :
             phone ? <a href={`tel:${phone}`} className="profile-solid">Ligar para o negócio</a> : <a href="#contact" className="profile-solid">Contacto</a>}
           <ShareProfile name={business.name} />
+          <FavoriteButton businessId={business.id} signedIn={!!session}/>
         </div>
       </div>
       <nav className="profile-nav" aria-label="Navegação da página do negócio">

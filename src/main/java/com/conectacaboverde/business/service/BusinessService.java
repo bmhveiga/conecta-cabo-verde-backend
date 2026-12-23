@@ -23,11 +23,13 @@ public class BusinessService {
     private final BusinessRepository businessRepository;
     private final CatalogService catalog;
     private final BusinessImageService imageService;
+    private final com.conectacaboverde.user.profile.FavoriteRepository favorites;
 
-    public BusinessService(BusinessRepository businessRepository, CatalogService catalog, BusinessImageService imageService) {
+    public BusinessService(BusinessRepository businessRepository, CatalogService catalog, BusinessImageService imageService, com.conectacaboverde.user.profile.FavoriteRepository favorites) {
         this.businessRepository = businessRepository;
         this.catalog = catalog;
         this.imageService = imageService;
+        this.favorites = favorites;
     }
 
     public BusinessResponseDTO createBusiness(BusinessRequestDTO requestDTO, User owner) {
@@ -83,6 +85,7 @@ public class BusinessService {
                 .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
         if (!business.getOwner().getId().equals(currentUser.getId()))
             throw new UnauthorizedBusinessAccessException("Não tem permissão para aceder a este negócio");
+        favorites.removeBusiness(businessId);
         imageService.deleteAll(businessId);
         businessRepository.delete(business);
     }
@@ -152,7 +155,7 @@ public class BusinessService {
         return new org.springframework.web.server.ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, message);
     }
 
-    private BusinessResponseDTO toPublicResponse(Business business) {
+    public BusinessResponseDTO toPublicResponse(Business business) {
         var response = toResponse(business);
         // Explicit privacy modes conceal the stored address from public profiles/API, not just the map.
         if (business.getMapVisibility() == MapVisibility.AREA || business.getMapVisibility() == MapVisibility.NONE)

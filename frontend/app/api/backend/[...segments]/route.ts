@@ -16,7 +16,11 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
     (request.method === "PUT" && tail === "order" && !match[2]) ||
     (request.method === "DELETE" && id && !match[2])
   );
-  if ((!allowed.test(path) && !mediaAllowed) || (path === "catalog" && request.method !== "GET"))
+  const personal = (path === "me" && ["GET","PUT"].includes(request.method)) ||
+    (path === "me/avatar" && ["GET","POST","DELETE"].includes(request.method)) ||
+    (path === "me/favorites" && request.method === "GET") ||
+    (/^me\/favorites\/businesses\/[1-9][0-9]*$/.test(path) && ["PUT","DELETE"].includes(request.method));
+  if ((!allowed.test(path) && !mediaAllowed && !personal) || (path === "catalog" && request.method !== "GET"))
     return NextResponse.json({ error: "Não encontrado" }, { status: 404 });
   const token = (await cookies()).get("conecta_session")?.value;
   const headers: Record<string, string> = {};
@@ -25,7 +29,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
   if (token) headers.Authorization = `Bearer ${token}`;
   const hasBody = ["POST", "PUT"].includes(request.method);
   try {
-    if (match && request.method === "POST" && !contentType?.startsWith("multipart/form-data;"))
+    if ((match || path === "me/avatar") && request.method === "POST" && !contentType?.startsWith("multipart/form-data;"))
       return NextResponse.json({ error: "Escolha uma imagem para enviar." }, { status: 400 });
     // Forward the original multipart body and boundary, without converting binary bytes into text.
     const options: RequestInit & { duplex?: "half" } = {
@@ -38,7 +42,7 @@ async function proxy(request: Request, context: { params: Promise<{ segments: st
       const value = response.headers.get(name);
       if (value) responseHeaders.set(name, value);
     }
-    if (match) responseHeaders.set("Cache-Control", "no-store");
+    if (match || personal) responseHeaders.set("Cache-Control", "no-store");
     return new Response(response.body, { status: response.status, headers: responseHeaders });
   } catch { return NextResponse.json({ error: "Servidor indisponível" }, { status: 503 }); }
 }
@@ -46,3 +50,4 @@ export const GET = proxy;
 export const POST = proxy;
 export const PUT = proxy;
 export const DELETE = proxy;
+

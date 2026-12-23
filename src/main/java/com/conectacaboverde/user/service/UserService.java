@@ -24,19 +24,25 @@ public class UserService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
+    private final com.conectacaboverde.user.profile.FavoriteRepository favorites;
+    private final com.conectacaboverde.media.MediaCleanup cleanup;
 
     // Constructor injection
     public UserService(UserRepository userRepository,
                        PasswordEncoder passwordEncoder,
-                       JwtService jwtService) {
+                       JwtService jwtService,
+                       com.conectacaboverde.user.profile.FavoriteRepository favorites,
+                       com.conectacaboverde.media.MediaCleanup cleanup) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
+        this.favorites = favorites;
+        this.cleanup = cleanup;
     }
 
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
-        if (requestDTO.getRole() != Role.BUSINESS_OWNER) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "O registo público destina-se apenas a proprietários de negócios");
+        if (requestDTO.getRole() == Role.ADMIN) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não é permitido criar uma conta de administrador pelo registo público");
         }
 
 
@@ -49,7 +55,7 @@ public class UserService {
         user.setFullName(requestDTO.getFullName());
         user.setEmail(requestDTO.getEmail());
         user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
-        user.setRole(requestDTO.getRole());
+        user.setRole(requestDTO.getRole() == null ? Role.USER : requestDTO.getRole());
         User savedUser = userRepository.save(user);
         UserResponseDTO responseDTO = new UserResponseDTO();
         responseDTO.setId(savedUser.getId());
@@ -88,8 +94,14 @@ public class UserService {
         return dto;
     }
 
+    @org.springframework.transaction.annotation.Transactional
     public void deleteUser(Long id) {
-        userRepository.deleteById(id);
+        var user = userRepository.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Utilizador não encontrado"));
+        user = userRepository.lockByEmail(user.getEmail()).orElseThrow();
+        favorites.removeUser(id);
+        if (user.getAvatarKey() != null) cleanup.removeAfterCommit(user.getAvatarKey());
+        userRepository.delete(user);
+        userRepository.flush();
     }
 
     public LoginResponseDTO login(LoginRequestDTO requestDTO) {
@@ -116,3 +128,4 @@ public class UserService {
         return new LoginResponseDTO(token);
     }
 }
+

@@ -1,2 +1,5 @@
 import { AccountForm } from "@/components/account-form";
-export default function Login() { return <AccountForm mode="login" />; }
+import { safeReturn } from "@/lib/account";
+export default async function Page({searchParams}:{searchParams:Promise<{next?:string|string[]}>}) {
+  return <AccountForm mode="login" next={safeReturn((await searchParams).next)}/>;
+}

@@ -33,7 +33,7 @@ test("navigation uses explicit route boundaries and role-aware actions", () => {
   assert.equal(activeModule("/eventos/test"),"eventos");
   assert.equal(activeModule("/eventos-other"),undefined);
   assert.equal(roadmapModules.length,6);
-  for(const [role,path] of [[null,"/register"],["ADMIN","/admin"],["BUSINESS_OWNER","/owner"]]) assert.equal(secondaryNavigation(platformModules[1],role).at(-1).href,path);
+  for(const [role,path] of [[null,"/register?next=%2Fowner"],["USER","/owner"],["ADMIN","/admin"],["BUSINESS_OWNER","/owner"]]) assert.equal(secondaryNavigation(platformModules[1],role).at(-1).href,path);
 });
 test("new previews support accent-insensitive and combined filters", () => {
   assert.equal(filterCommunity("diaspora","","Diáspora").length,1);
