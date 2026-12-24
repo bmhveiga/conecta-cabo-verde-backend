@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {chromium} from "playwright";
 import {mkdir} from "node:fs/promises";
+import {lateContent} from "./late-content.mjs";
 const base=process.env.FRONTEND_URL??"http://127.0.0.1:3001";
 const folder="redesign-screenshots";
 await mkdir(folder,{recursive:true});
@@ -21,6 +22,7 @@ try {
  const ad=(await(await fetch(base+"/api/backend/mercado/listings?size=50")).json()).items.find(item=>item.example);
  // Connected flows remove their ads, so publish one real ad with two photos for the contact and gallery checks.
  const realAd=await publishAd();
+ for(const path of ["/","/negocios","/mercado","/atividades"])assert.deepEqual(lateContent(await (await fetch(base+path)).text()),[],path+" sends late content inside an element (React error 418)");
  for(const width of [360,390,430,768,1280,1440,1920]){
   const page=await browser.newPage({viewport:{width,height:width<768?844:900}});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));

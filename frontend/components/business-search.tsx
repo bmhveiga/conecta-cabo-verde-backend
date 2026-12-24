@@ -8,6 +8,7 @@ import { CatalogFields } from "./catalog-fields";
 import { SearchInput, Button, State, ListingGrid } from "./ui/primitives";
 import { imageUrl } from "@/lib/media";
 import { BusinessCard } from "./business-card";
+import { LateContent } from "./home-sections";
 
 export function BusinessSearch({ businesses, catalog, error = false, listHref, diasporaEnabled = false, mapEnabled = false, content = {}, discoverySections, moduleNavigation, globalSearchEnabled = true, signedIn = false }: {
   businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>; discoverySections?:ReactNode; moduleNavigation?:ReactNode; globalSearchEnabled?:boolean; signedIn?:boolean;
@@ -54,7 +55,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
         </div>}
         <p>{diasporaEnabled ? "Nas ilhas e na diáspora" : "Nas ilhas de Cabo Verde"}</p>
       </div></div>
-      {moduleNavigation}
+      <LateContent>{moduleNavigation}</LateContent>
       <div className="home-width">
       {(!error && categories.length > 0) ? <section className="home-section home-categories" id="categories" aria-labelledby="category-heading">
         <div className="home-section-heading"><h2 id="category-heading">Encontre profissionais por categoria</h2><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
@@ -84,7 +85,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
           {!filtered&&results.length>12&&<button type="button" className="home-category-more" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}>{expanded?"Mostrar menos negócios":"Mostrar todos os negócios ("+results.length+")"}</button>}
         </>}
       </section>
-      {discoverySections}
+      <LateContent>{discoverySections}</LateContent>
       <section className="home-section home-islands" id="islands" aria-labelledby="islands-heading">
         <div className="home-section-heading"><div><p className="home-overline">Por todo o arquipélago</p><h2 id="islands-heading">Explore as ilhas{diasporaEnabled ? " e a diáspora" : ""}</h2></div><p className="home-section-copy">Cada ilha tem a sua identidade. Descubra negócios e serviços nos lugares que mais lhe interessam.</p></div>
         {error && <State className="empty-state">Os dados das ilhas estão temporariamente indisponíveis.</State>}{mapEnabled&&<p><Link className="home-text-link" href="/mapa">Explorar localidades no mapa ↗</Link></p>}<div className="home-island-grid">{!error && islands.map(island => <button type="button" key={island.id} className="home-island-card"

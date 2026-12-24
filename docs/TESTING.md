@@ -63,3 +63,7 @@ Development 13.1: the existing connected Chromium test checks the quick preview,
 Trust fixes: `TrustTests` (re-review, reason, resubmission, linked ads, e-mails, migration), `PhotoOrientationTests` (all eight EXIF orientations, damaged metadata, WebP), `review.test.mjs` (owner warning), connected `smoke-flow.mjs`, and `redesign-browser.mjs` (business form at 320–430 px in every location mode). See [TRUST](TRUST.md).
 
 Kria foundation: connected `redesign-browser.mjs` checks owner listing rows, on-demand new/edit forms, image panel, search and Kria business selection at desktop and phone widths. Backend and existing frontend checks remain active. See [PROJECT_STATUS](PROJECT_STATUS.md) for baseline run evidence. Documentation-only handover changes do not rerun runtime tests or assert new production readiness.
+
+## Late content check
+
+`redesign-browser.mjs` fails if the homepage, business list, Mercado or activities send late content directly inside an element, which can cause React hydration error #418. Give the section plain data in a client component, or wrap the slot in `LateContent` (`components/home-sections.tsx`).
