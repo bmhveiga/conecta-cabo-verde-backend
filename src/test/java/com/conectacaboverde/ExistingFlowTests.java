@@ -241,6 +241,14 @@ class ExistingFlowTests {
                 .andExpect(jsonPath("$.items[0].id").value("business:"+id)).andExpect(jsonPath("$.items[0].mapEligible").value(true))
                 .andExpect(jsonPath("$.items[0].address").doesNotExist()).andExpect(jsonPath("$.items[0].email").doesNotExist())
                 .andExpect(jsonPath("$.items[0].mapLatitude").doesNotExist());
+            // Names stored in English are shown in Portuguese, and both can be searched and filtered.
+            for (String name : new String[]{"Alimentação e bebidas","Food & Drink"})
+                mvc.perform(get("/api/search").param("q","map listing").param("category",name)).andExpect(status().isOk())
+                    .andExpect(jsonPath("$.total").value(1)).andExpect(jsonPath("$.items[0].category").value("Alimentação e bebidas"))
+                    .andExpect(jsonPath("$.items[0].subcategory").value("Cafés e padarias"))
+                    .andExpect(jsonPath("$.categories['Alimentação e bebidas']").value(1)).andExpect(jsonPath("$.categories['Food & Drink']").doesNotExist());
+            for (String words : new String[]{"map listing padarias","map listing bakeries"})
+                mvc.perform(get("/api/search").param("q",words)).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(1));
             mvc.perform(get("/api/search").param("q","Private address example")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
             mvc.perform(get("/api/search").param("q","map listing").param("region","sal")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));
             mvc.perform(get("/api/search").param("q","map listing").param("category","Outros")).andExpect(status().isOk()).andExpect(jsonPath("$.total").value(0));

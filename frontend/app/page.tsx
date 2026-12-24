@@ -34,7 +34,7 @@ export default async function Home() {
   // Place names must still work for the other areas when the directory is off or unavailable.
   const geography=catalog.islands.length?catalog.islands:(await loadClassifiedGeography()).islands;
   const islands=geography.filter(i=>i.inhabited&&i.municipalities.length>0);
-  const search={islands,...await Promise.all([businessEnabled&&!error?businessCategories(businesses):undefined,marketFunctional?marketCategories():undefined,activities?activityCategories():undefined]).then(([negocios,mercado,atividades])=>({negocios,mercado,atividades}))};
+  const search={islands,...await Promise.all([businessEnabled&&!error?businessCategories():undefined,marketFunctional?marketCategories():undefined,activities?activityCategories():undefined]).then(([negocios,mercado,atividades])=>({negocios,mercado,atividades}))};
   const ids:HomeAreaId[]=[...(businessEnabled?["negocios" as const]:[]),...previews.map(p=>p.id)];
   const areas=bannerAreas({ids,marketFunctional,createLinks:{negocios:listHref,mercado:"/mercado/publicar",atividades:"/atividades/publicar"},businessPhotos:businessPhotos(businesses)});
   const {bannerTitle,bannerText,bannerImage,bannerLink}=state.content;

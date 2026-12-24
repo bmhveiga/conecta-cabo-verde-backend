@@ -5,7 +5,7 @@ import {homeSearchAreas} from "../lib/home-search.ts";
 import {shortPlace,initials} from "../lib/home-cards.ts";
 import {bannerAreas,areaTexts,isPreviewArea} from "../lib/home-areas.ts";
 const islands=[{id:"santiago",name:"Santiago",inhabited:true,municipalities:[{id:"praia",name:"Praia"}]},{id:"sao-vicente",name:"São Vicente",inhabited:true,municipalities:[{id:"sao-vicente",name:"São Vicente"}]}];
-const all=homeSearchAreas({islands,negocios:{categories:[],labels:{"Tutoring":"Explicações"}},mercado:[],atividades:[]});
+const all=homeSearchAreas({islands,negocios:[],mercado:[],atividades:[]});
 const area=id=>all.find(a=>a.id===id);
 const hit=key=>({key,title:key,detail:"",place:"",href:"/",example:false});
 test("one failing area does not hide the others",async()=>{
@@ -25,7 +25,7 @@ test("municipalities follow the island",()=>{assert.deepEqual(area("negocios").e
 test("business results use Portuguese names and activities show no time",async()=>{
  const original=globalThis.fetch;
  try{
-  globalThis.fetch=async()=>Response.json({total:1,items:[{id:"business:1",title:"A",category:"Education",subcategory:"Tutoring",place:"Praia, Santiago",href:"/businesses/1",example:false}]});
+  globalThis.fetch=async()=>Response.json({total:1,items:[{id:"business:1",title:"A",category:"Educação e formação",subcategory:"Explicações",place:"Praia, Santiago",href:"/businesses/1",example:false}]});
   assert.equal((await area("negocios").search(noChoices)).items[0].detail,"Explicações");
   globalThis.fetch=async()=>Response.json({total:1,items:[{id:2,data:{title:"B",subcategory:"Dança",country:"CV",region:"santiago",city:"praia",format:"Presencial"},thumbnails:[],sessions:[{startTime:"18:00"}],example:true}]});
   assert.ok(!JSON.stringify(await area("atividades").search(noChoices)).includes("18:00"));

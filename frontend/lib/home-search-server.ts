@@ -1,33 +1,16 @@
 import { activityCatalog } from "./activities";
 import { classifiedCategories } from "./classifieds";
-import type { Business } from "./business";
 import type { Option } from "./area-search";
 
 const mostFirst = (counted: (Option & { count: number })[]): Option[] => counted.filter(c => c.count > 0).sort((a, b) => b.count - a.count).map(({ value, label }) => ({ value, label }));
 
-type StoredNames = { id: string; category: string; subcategory: string };
-/**
- * The search service filters by, and returns, the category names as stored, and some of those are in English.
- * Matching its records with the directory gives the Portuguese name of each one that is in use.
- */
-export async function businessCategories(businesses: Business[]): Promise<{ categories: Option[]; labels: Record<string, string> }> {
+/** The search service counts the businesses in each category, by the name it also filters by. */
+export async function businessCategories(): Promise<Option[]> {
   try {
-    const response = await fetch((process.env.BACKEND_API_URL ?? "http://localhost:8081") + "/api/search?limit=240", { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) });
+    const response = await fetch((process.env.BACKEND_API_URL ?? "http://localhost:8081") + "/api/search?limit=1", { next: { revalidate: 60 }, signal: AbortSignal.timeout(4000) });
     if (!response.ok) throw new Error();
-    return matchCategories(businesses, (await response.json() as { items: StoredNames[] }).items);
-  } catch { return { categories: [], labels: {} }; }
-}
-function matchCategories(businesses: Business[], stored: StoredNames[]) {
-  const byId = new Map(businesses.map(business => ["business:" + business.id, business]));
-  const labels: Record<string, string> = {}, counts = new Map<string, Option & { count: number }>();
-  for (const item of stored) {
-    const business = byId.get(item.id);
-    if (!business?.categoryName || !item.category) continue;
-    labels[item.category] = business.categoryName;
-    if (item.subcategory && business.subcategoryName) labels[item.subcategory] = business.subcategoryName;
-    counts.set(item.category, { value: item.category, label: business.categoryName, count: (counts.get(item.category)?.count ?? 0) + 1 });
-  }
-  return { categories: mostFirst([...counts.values()]), labels };
+    return mostFirst(Object.entries((await response.json() as { categories: Record<string, number> }).categories).map(([name, count]) => ({ value: name, label: name, count })));
+  } catch { return []; }
 }
 
 // Counts only (one record each), remembered for a minute. A category that cannot be counted is left out.
