@@ -121,8 +121,10 @@ await request("/api/backend/users", { method: "POST", body: { fullName: "Test Ow
 const owner = await login(email, password, "BUSINESS_OWNER");
 const ownerPage = (await request("/owner", { cookie: owner })).text;
 assert.match(ownerPage, /Os meus negócios/);
-assert.match(ownerPage, /Rua, bairro ou ponto de referência/);
-for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(ownerPage.includes(`name="${name}"`));
+assert.match(ownerPage, /Área profissional/);
+const ownerForm = (await request("/owner?view=new", { cookie: owner })).text;
+assert.match(ownerForm, /Rua, bairro ou ponto de referência/);
+for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(ownerForm.includes(`name="${name}"`));
 const fields = { name: listingName, description: "Temporary test business", phone: "000", email, address: "Plateau", categoryId: "food-drink", subcategoryId: "cafes-bakeries", islandId: "santiago", municipalityId: "praia" };
 await request("/api/backend/businesses", { method: "POST", body: { ...fields, islandId: "sal" }, cookie: owner, status: 400 });
 const profile = {

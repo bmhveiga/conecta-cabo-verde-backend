@@ -35,11 +35,12 @@ export function PersonalArea({islands,initialTab,marketEnabled=false,activitiesE
   const sections=[...(activitiesEnabled&&hasActivities?[{id:"atividades",label:"As minhas atividades"}]:[]),...personalSections(profile.businessCount),...(marketEnabled&&hasAds?[{id:"anuncios",label:"Os meus anúncios"}]:[])];
   return <div className="container personal-page">
     <header className="personal-heading"><div><p className="eyebrow">ÁREA PESSOAL</p><h1>Olá, {profile.fullName.split(" ")[0]}!</h1><p className="muted">A sua conta konekta.cv.</p></div>
-      <Link className="nav-list-business" href={(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"/admin":"/owner"}>{(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"Administração":profile.businessCount?"Gerir negócios":"Divulgar o meu negócio"}</Link>
+      <Link className="nav-list-business" href={(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"/admin":"/owner"}>{(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))?"Administração":profile.businessCount?"Área profissional":"Divulgar o meu negócio"}</Link>
     </header>
     <div className="personal-grid">
       <nav className="personal-nav" aria-label="Área pessoal">
         <Link href="/suporte">Suporte</Link>
+        {profile.businessCount>0&&!["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??"")&&<Link href="/owner?view=kria">Kria Negócio · Prévia</Link>}
         {sections.map(section=>section.id==="negocios"?<Link key={section.id} href="/owner">{section.label}</Link>:<button key={section.id} aria-current={tab===section.id?"page":undefined} onClick={()=>{setTab(section.id);setError("");}}>{section.label}</button>)}
         {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(profile.role??""))&&<Link href="/admin">Administração</Link>}
       </nav>

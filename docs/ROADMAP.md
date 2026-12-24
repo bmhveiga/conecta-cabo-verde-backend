@@ -47,3 +47,12 @@ Public identity migrated to **konekta.cv**, with original vector network mark, s
 artwork, icons, Manrope and the existing Concept D compact layout. See
 [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md). Domain, DNS and professional email
 configuration remain Development 14; no domain registration or deployment in this phase.
+
+## Kria Negócio — private microbusiness management
+
+- Foundation (preview): professional workspace, public listing management, clear entry to Kria and business selection.
+- Kria 01: private, business-scoped cashbook with dated income/expense entries, amounts in CVE initially, category, optional note, month totals and opening balance. Define access rules, migration, exports and tests before launch. Keep customer contacts and public listings separate.
+- Kria 02: optional clients and work orders (including home orders and service calls), simple statuses and unpaid amounts.
+- Kria 03: agenda, tasks, recurring appointments and internal products/services; inventory purchased only if users need it.
+- Kria 04: useful reports, exports, backup/recovery, and optional paid features after validating demand. Finance records must never become public; platform analytics should be aggregated.
+- Kria Administração remains a separate future management workspace for the platform operator.

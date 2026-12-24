@@ -44,3 +44,7 @@ The compact Concept D layout is unchanged.
 - Category controls keep circular photos (44–62px) and align the registration counts within each row. Listings use square corners, including covers, logos, placeholders and business previews. Buttons retain their control styling.
 - Business, Mercado and activity details share an 800px maximum content width. Activity and Mercado details stack at 760px. Keep class title and location above the photograph. Weekly times are visible, individual upcoming dates expand on demand. Omit empty media and related groups.
 - Run `frontend/scripts/redesign-browser.mjs` with the connected demo as in CI. It checks alignment, corner radii, widths, photo heights, schedules and an unscheduled, photo-free class with a long public email.
+
+## Área profissional / Kria Negócio
+
+The owner workspace uses a compact sidebar, the actual listing status counts, searchable rows and separate on-demand forms for public listing information and images. The Kria preview is available at /owner?view=kria, with business selection from the authenticated owner's list. No financial or client data is collected by the preview. Ordinary accounts do not get a mandatory ERP dashboard. The existing business APIs and permissions remain authoritative.
