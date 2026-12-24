@@ -66,4 +66,8 @@ Kria foundation: connected `redesign-browser.mjs` checks owner listing rows, on-
 
 ## Late content check
 
-`redesign-browser.mjs` fails if the homepage, business list, Mercado or activities send late content directly inside an element, which can cause React hydration error #418. Give the section plain data in a client component, or wrap the slot in `LateContent` (`components/home-sections.tsx`).
+`redesign-browser.mjs` fails if the homepage, business list, Mercado or activities send late content directly inside an element, which can cause React hydration error #418. Give the section plain data in a client component, or wrap the slot in `LateContent` (`components/home/late-content.tsx`).
+
+## Homepage (feature/home-page)
+
+`home.test.mjs` covers the search definitions, short places and banner states. `redesign-browser.mjs` checks, at every width, the area panel and constant banner height, search and category results, square cards, the fixed banner, that #islands, #vision and the footer are uncovered, and the island link. These replace the Concept D checks of circular categories, the module strip and the homepage filter panel. Check by hand on a real Android phone and iPhone: the browser bar changes the screen height.

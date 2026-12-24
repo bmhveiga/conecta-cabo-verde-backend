@@ -8,7 +8,7 @@ Updated 2026-12-24 against the tested professional workspace baseline identified
 | Catalog | Functional | Categories/subcategories, 10 islands (9 inhabited), 22 municipalities; legacy records preserved |
 | Directory and profile | Functional | Search/filters, quick preview, targeted public detail/related API, contacts, services, gallery and hours |
 | Image management | Functional | Validated uploads, logo/cover/gallery, compression, thumbnails, private storage and cleanup |
-| Homepage, branding, navigation | Functional | Portuguese, compact responsive layout, konekta.cv, independent module controls |
+| Homepage, branding, navigation | Functional | Portuguese, compact responsive layout, konekta.cv, independent module controls; homepage area panel and search across businesses, Mercado and activities |
 | Mercado | Functional when enabled | Free ads, optional owned-business link, photos, expiry/renewal, moderation, favorites, reports; direct contact; no checkout |
 | Aulas e Atividades | Functional when enabled | Optional price and weekly schedule, agenda, exceptions, images, favorites, reports and direct contact; no booking/payment |
 | Diáspora | Partial | International geography shared by personal/market/activity workflows; diaspora discovery page uses labeled fictional examples; international Business persistence not implemented |

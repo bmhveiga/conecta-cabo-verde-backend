@@ -47,7 +47,7 @@ for(const asset of ["logo.svg","logo-dark.svg","logo-mono.svg","symbol.svg","com
   assert.ok((await response.arrayBuffer()).byteLength>0,asset);
 }
 assert.equal(catalog.categories.find(c => c.id === "food-drink").name, "Alimentação e bebidas");
-for (const text of ["Descubra.", "Faça parte.", "Encontre profissionais por categoria", "Explore as ilhas", "Explore o konekta.cv", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
+for (const text of ["Descubra.", "Faça parte.", "O que precisa hoje?", "Explore negócios e serviços locais", "Explore as ilhas", "A chegar ao konekta.cv", "Escola Digital", "Mercado"]) assert.ok(directory.includes(text), text);
 for (const [route, title, examples] of [
   ["experiencias", "Experiências", ["capoeira", "cachupa", "pesca", "fogo", "pintura", "musica"]],
   ["escola-digital", "Escola Digital", ["negocio", "fotografia", "informatica", "ingles", "costura", "culinaria"]],
@@ -116,7 +116,7 @@ const homepageAsset = await fetch(base + "/images/cabo-verde-hero.webp");
 assert.equal(homepageAsset.status, 200);
 assert.match(homepageAsset.headers.get("content-type") ?? "", /image\/webp/);
 
-for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(directory.includes(`name="${name}"`));
+for (const name of ["categoryId", "subcategoryId", "islandId", "municipalityId"]) assert.ok(businessDirectory.includes(`name="${name}"`));
 await request("/api/backend/users", { method: "POST", body: { fullName: "Test Owner", email, password, role: "BUSINESS_OWNER" } });
 const owner = await login(email, password, "BUSINESS_OWNER");
 const ownerPage = (await request("/owner", { cookie: owner })).text;
@@ -149,7 +149,7 @@ const photoPath = photo.url.replace("/api/", "/api/backend/");
 assert.equal((await fetch(base + photoPath)).status, 404);
 assert.equal((await fetch(base + photoPath, {headers:{Cookie:owner}})).status, 200);
 assert.ok((await request("/api/backend/businesses/my", { cookie: owner })).json().some(b => b.id === submitted.id));
-assert.ok(!(await request("/")).text.includes(listingName));
+assert.ok(!(await request("/negocios")).text.includes(listingName));
 assert.equal((await request("/api/search?q="+encodeURIComponent(listingName))).json().total,0);
 await request(path + "/approve", { method: "PUT", cookie: owner, status: 403 });
 
@@ -157,7 +157,7 @@ const admin = await login("demo.admin@example.test", "DemoAdmin123!", "ADMIN");
 assert.match((await request("/admin", { cookie: admin })).text, /Analisar negócios/);
 assert.ok((await request("/api/backend/businesses/pending", { cookie: admin })).json().some(b => b.id === submitted.id));
 await request(path + "/approve", { method: "PUT", cookie: admin });
-assert.ok((await request("/")).text.includes(listingName));
+assert.ok((await request("/negocios")).text.includes(listingName));
 let searchListing=(await request("/api/search?q="+encodeURIComponent(listingName))).json();
 assert.equal(searchListing.total,1);assert.equal(searchListing.items[0].href,"/businesses/"+submitted.id);
 assert.ok(searchListing.items[0].image);assert.ok(!("email" in searchListing.items[0]));assert.ok(!("mapLatitude" in searchListing.items[0]));
@@ -174,11 +174,11 @@ assert.ok(businessPage.includes("Cafés e padarias"));
 for (const value of ["Fresh coffee in Praia", "Coffee tasting", "Fresh pastries", "Horário de funcionamento", "https://wa.me/2389000000", "https://example.com/", "Instagram", "business-band-name"]) assert.ok(businessPage.includes(value), value);
 await request(path, { method: "PUT", cookie: owner, body: { ...fields, name: listingName + " edited", categoryId: "retail", subcategoryId: "groceries", islandId: "sal", municipalityId: "sal", address: null } });
 // Content changes leave the public directory until an administrator approves them again.
-assert.ok(!(await request("/")).text.includes(listingName));
+assert.ok(!(await request("/negocios")).text.includes(listingName));
 assert.equal((await fetch(base + photoPath)).status, 404);
 assert.equal((await request("/api/backend/businesses/my", { cookie: owner })).json().find(b => b.id === submitted.id).status, "PENDING");
 await request(path + "/approve", { method: "PUT", cookie: admin });
-assert.ok((await request("/")).text.includes(listingName + " edited"));
+assert.ok((await request("/negocios")).text.includes(listingName + " edited"));
 const editedPage = (await request(`/businesses/${submitted.id}`)).text;
 assert.ok(editedPage.includes("Mercearias e mercados"));
 assert.ok(editedPage.includes("Fresh coffee in Praia"), "Old clients preserve optional profile fields");
@@ -204,7 +204,7 @@ assert.equal((await request("/api/search?q=Morada%20interna%20teste")).json().to
 
 // Hours, phone and location edits above and below never needed a new approval.
 await request(path,{method:"PUT",cookie:owner,body:{...fields,phone:"+238 900 00 01",openingHours:"09:00-12:00",mapVisibility:"NONE"}});
-assert.ok((await request("/")).text.includes(listingName));
+assert.ok((await request("/negocios")).text.includes(listingName));
 
 const rejectionReason = "Falta indicar a morada comercial.";
 await request(path + "/resubmit", { method: "PUT", cookie: owner, status: 409 });
@@ -216,7 +216,7 @@ await request("/api/backend/users", { method: "POST", body: { fullName: "Test Ow
 await login(email.toUpperCase(), password, "BUSINESS_OWNER");
 await request(path + "/reject", { method: "PUT", cookie: admin });
 assert.equal((await request("/api/search?q="+encodeURIComponent(listingName))).json().total,0);
-assert.ok(!(await request("/")).text.includes(listingName));
+assert.ok(!(await request("/negocios")).text.includes(listingName));
 assert.equal((await fetch(base + photoPath)).status, 404);
 await request(path, { method: "DELETE", cookie: owner });
 assert.match((await request("/admin/users", { cookie: admin })).text, /Utilizadores/);

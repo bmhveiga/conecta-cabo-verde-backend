@@ -20,6 +20,8 @@ Run `mvn package`, frontend `npm ci`, `node --experimental-strip-types --test sc
 
 Windows: `git fetch origin`, `git switch feature/ux-ui-redesign`, `git pull`, `START-DEMO.cmd`. Visit the homepage and `/design#conceitos` with demo flag.
 
+> The homepage parts of this document are history. The current homepage is described in [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+
 ## Approved refinement — Concept D (konekta.cv Moderno)
 The actual homepage uses self-hosted Manrope (OFL license in `frontend/public/fonts`),
 a full-width emerald hero with a soft photo transition, one global header search when

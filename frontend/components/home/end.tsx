@@ -38,10 +38,10 @@ export function HomeIslands({ islands, error, diaspora, map, listHref }: { islan
   </div></section>;
 }
 
-export function HomeVision({ listHref, signedIn }: { listHref: string; signedIn: boolean }) {
+export function HomeVision({ listHref, signedIn }: { listHref?: string; signedIn: boolean }) {
   return <section id="vision" aria-labelledby="vision-heading"><div className="inicio-width"><div className="inicio-vision">
     <div><p className="inicio-overline">A visão do konekta.cv</p><h2 id="vision-heading">Um país. Mais possibilidades.</h2></div>
     <p>Cabo Verde é feito de pessoas com talento, ideias e vontade de crescer. Criamos um espaço para que os negócios locais, a aprendizagem e as oportunidades cheguem mais longe, nas ilhas e na diáspora.</p>
-    <Link className="inicio-gold" href={listHref}>{signedIn ? "Gerir negócios" : "Divulgar o meu negócio"} ↗</Link>
+    {listHref && <Link className="inicio-gold" href={listHref}>{signedIn ? "Gerir negócios" : "Divulgar o meu negócio"} ↗</Link>}
   </div></div></section>;
 }

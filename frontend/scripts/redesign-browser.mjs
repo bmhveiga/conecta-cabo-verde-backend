@@ -53,63 +53,87 @@ try {
    assert.equal(dimensions.columns,width<=760?1:2);
    console.log(selector,width,dimensions);
   }
-  await check("/",".home-hero","home");
-  const measure=await page.evaluate(()=>{
-   const rect=selector=>document.querySelector(selector).getBoundingClientRect();
-   const hero=rect(".home-hero"),impact=rect(".home-impact"),stats=rect(".home-stats"),location=rect(".home-impact>p");
-   const metrics=[...document.querySelectorAll(".home-stats>div")].map(el=>el.getBoundingClientRect());
-   return {left:hero.left,right:hero.right,height:hero.height,bottom:impact.bottom,
-    impactLeft:impact.left,impactRight:impact.right,statsLeft:stats.left,statsRight:stats.right,
-    locationLeft:location.left,locationRight:location.right,metrics:metrics.map(m=>({left:m.left,right:m.right,width:m.width,top:m.top})),
-    categoryBottom:rect(".home-categories").bottom,columns:getComputedStyle(document.querySelector(".home-business-grid")).gridTemplateColumns.split(" ").length,
-    zoom:getComputedStyle(document.documentElement).zoom,bodyZoom:getComputedStyle(document.body).zoom};
-  });
-  assert.ok(measure.left<=1&&measure.right>=width-1,"hero is full width");
-  assert.ok(measure.statsLeft-measure.impactLeft>=10&&measure.impactRight-measure.locationRight>=10,"stats have page gutters");
-  assert.ok(measure.metrics.every(m=>Math.abs(m.width-measure.metrics[0].width)<2),"equal statistic tracks");
-  assert.ok(["1","normal"].includes(measure.zoom)&&["1","normal"].includes(measure.bodyZoom),"no CSS zoom");
-  if(width>=1280){
-   assert.ok(measure.height<=280&&measure.categoryBottom<=830,"compact hero and categories fit initial view "+JSON.stringify(measure));
-   assert.ok(measure.statsRight<=measure.locationLeft,"geography follows the metrics without overlap");
-   assert.equal(measure.columns,width>=1600?7:6);
-  }
-  if(width<600)assert.equal(measure.columns,2);
-  assert.equal(await page.locator(".shelf-card").count(),12,"6 actual ads and 6 actual activities");
-  assert.equal(await page.locator(".home-module-strip .home-module-link").count(),7);
-  assert.equal(await page.locator(".home-explore .area-tile").count(),4);
-  assert.equal(await page.locator(".home-category").count(),6);
-  assert.equal(await page.locator(".home-hero-search").count(),0,"no duplicate global search");
-  assert.ok(await page.evaluate(()=>document.fonts.check("700 18px Manrope")&&getComputedStyle(document.body).fontFamily.includes("Manrope")));
-  assert.ok(await page.locator(".category-circle").first().evaluate(e=>getComputedStyle(e).borderRadius==="50%"));
-  const categories=await page.locator(".home-category").evaluateAll(elements=>elements.map(el=>({
-   top:el.getBoundingClientRect().top,
-   diameter:el.querySelector(".category-circle").getBoundingClientRect().width,
-   count:el.querySelector(".home-category-count").getBoundingClientRect().top
-  })));
-  assert.ok(categories.every(c=>c.diameter<=62&&c.diameter>=44));
-  for(const item of categories)assert.ok(categories.filter(c=>c.top===item.top).every(c=>Math.abs(c.count-item.count)<1),"counts align within each row");
-  assert.ok(await page.locator(".business-card,.business-card-link,.business-card-media,.business-card .card-cover,.business-card .card-logo,.shelf-photo").evaluateAll(els=>els.length>0&&els.every(el=>getComputedStyle(el).borderRadius==="0px")),"square listing media");
-  if([390,1440].includes(width))await page.locator(".home-categories").screenshot({path:folder+"/categories-"+width+".png"});
+  await check("/",".inicio-banner","home");
   // The SSR controls can appear before Next.js has attached event handlers.
   await page.waitForLoadState("networkidle");
-  await page.locator('[data-category-id="homemade-food"]').click();
-  await page.waitForFunction(()=>document.querySelector('select[name="categoryId"]').value==="homemade-food");
-  assert.equal(await page.locator('select[name="categoryId"]').inputValue(),"homemade-food");
-  assert.equal(await page.locator('select[name="subcategoryId"]').inputValue(),"");
-  const expected=rows.filter(row=>row.categoryId==="homemade-food").length;
-  assert.equal(await page.locator(".home-business-grid .business-card").count(),expected);
-  await page.getByRole("button",{name:"Limpar filtros"}).click();
+  const height=width<768?844:900;
+  await page.addStyleTag({content:"html{scroll-behavior:auto!important}"});
+  const measure=await page.evaluate(()=>{
+   const rect=selector=>document.querySelector(selector).getBoundingClientRect();
+   const banner=rect(".inicio-banner"),panel=rect(".inicio-panel"),cards=[...document.querySelectorAll("#directory .inicio-card")].map(e=>e.getBoundingClientRect());
+   return {left:banner.left,right:banner.right,height:banner.height,bottom:banner.bottom,panelTop:panel.top,panelBottom:panel.bottom,rows:new Set(cards.map(c=>Math.round(c.top))).size,cards:cards.length,
+    square:[...document.querySelectorAll(".inicio-card-photo")].every(e=>{const r=e.getBoundingClientRect();return Math.abs(r.width-r.height)<1.5&&r.width<=500;}),
+    zoom:getComputedStyle(document.documentElement).zoom,bodyZoom:getComputedStyle(document.body).zoom};
+  });
+  assert.ok(measure.left<=1&&measure.right>=width-1,"banner is full width");
+  assert.ok(["1","normal"].includes(measure.zoom)&&["1","normal"].includes(measure.bodyZoom),"no CSS zoom");
+  assert.ok(measure.panelTop<measure.bottom&&measure.panelBottom>measure.bottom,"area panel sits over the banner edge");
+  if(width>=768)assert.ok(measure.height<=462&&measure.panelBottom<=height,"banner and panel fit the first view "+JSON.stringify(measure));
+  assert.equal(measure.cards,Math.min(12,rows.length));
+  assert.equal(measure.rows,width<900?1:Math.ceil(measure.cards/6),"six across, or one sideways row");
+  assert.ok(measure.square,"square photos");
+  assert.equal(await page.locator("#novidades .inicio-card").count(),6);
+  assert.equal(await page.locator("#aulas .inicio-card").count(),6);
+  assert.equal(await page.locator("#em-breve .inicio-tile").count(),4);
+  assert.equal(await page.locator(".home-category,.home-filter-panel,.home-hero").count(),0,"old sections are gone");
+  assert.ok(await page.evaluate(()=>document.fonts.check("700 18px Manrope")&&getComputedStyle(document.body).fontFamily.includes("Manrope")));
+  // Area panel: the banner changes, keeps its height and returns to the welcome state.
+  const areas=page.locator(".inicio-panel button");
+  assert.equal(await areas.count(),7);
+  const bannerHeight=()=>page.locator(".inicio-banner").evaluate(e=>e.offsetHeight);
+  const welcomeHeight=await bannerHeight();
+  assert.equal(await page.locator(".inicio-photo-set").count(),1,"only the welcome photo at first");
+  for(const index of [1,3]){
+   await areas.nth(index).click();
+   assert.equal(await areas.nth(index).getAttribute("aria-pressed"),"true");
+   assert.match(await page.locator("h1").innerText(),index===1?/entre ilhas/:/das ilhas/);
+   assert.equal(await bannerHeight(),welcomeHeight,"banner keeps its height");
+  }
+  assert.equal(new URL(page.url()).pathname,"/");
+  await areas.nth(3).click();
+  assert.match(await page.locator("h1").innerText(),/Descubra/);
+  // General search.
+  const found=page.locator(".inicio-found"),choice=page.locator(".inicio-bar select");
+  assert.equal(await found.count(),0,"no results before use");
+  await choice.first().selectOption("negocios");
+  const settled=text=>page.waitForFunction(text=>{const e=document.querySelector(".inicio-found[aria-busy=false] .inicio-found-top strong");return e&&e.textContent===text;},text);
+  await settled(rows.length+" negócios");
+  const category=rows.find(row=>row.categoryId==="homemade-food").categoryName,expected=rows.filter(row=>row.categoryName===category).length;
+  await page.locator(".inicio-chips button",{hasText:category}).click();
+  await settled(expected+(expected===1?" negócio":" negócios"));
+  assert.equal(await found.locator(".inicio-card").count(),expected);
+  await page.getByRole("button",{name:"Limpar",exact:true}).click();
+  assert.equal(await found.count(),0);
+  // The banner stays still, and the last block and footer can be reached and are not covered.
+  const visible=selector=>page.evaluate(selector=>{const e=document.querySelector(selector),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+Math.min(r.width/2,60),r.top+r.height/2);return !!h&&(e===h||e.contains(h));},selector);
+  await page.evaluate(()=>scrollTo(0,300));
+  await page.waitForFunction(()=>Math.abs(document.querySelector(".inicio-banner").getBoundingClientRect().top)<1);
+  await page.evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+  await page.waitForFunction(()=>scrollY>0&&scrollY+innerHeight>=document.documentElement.scrollHeight-2);
+  assert.ok(await visible("#vision-heading")&&await visible(".site-footer a[href='/suporte']"),"vision and footer uncovered at the end");
+  for(const id of ["islands","vision"]){
+   await page.evaluate(()=>scrollTo(0,0));
+   await page.evaluate(id=>{location.hash=id;},id);
+   await page.waitForFunction(id=>{const e=document.getElementById(id+"-heading"),r=e.getBoundingClientRect(),h=document.elementFromPoint(r.left+20,r.top+r.height/2);return h&&(e===h||e.contains(h));},id);
+  }
+  await page.locator(".inicio-map button",{hasText:"Santiago"}).click();
+  const inSantiago=rows.filter(row=>row.islandId==="santiago").length;
+  assert.ok((await page.locator(".inicio-island-now").innerText()).includes(inSantiago+(inSantiago===1?" negócio":" negócios")),"real island count");
+  await page.locator(".inicio-island .inicio-gold").click();await page.waitForURL("**/negocios?region=santiago");
+  await page.waitForFunction(count=>document.querySelectorAll(".business-card").length===count,inSantiago);
+  await check("/",".inicio-banner","home-header-search");
+  await page.waitForLoadState("networkidle");
   await page.getByLabel("Pesquisar em todas as áreas").fill("capoeira");
   await page.locator(".header-search button").click();await page.waitForURL("**/pesquisa?q=capoeira");
-  await check("/",".home-hero","home-again");
+  await check("/",".inicio-banner","home-again");
   await page.waitForLoadState("networkidle");
-  await page.locator(".business-card-link").first().click();
+  await page.locator("#directory .inicio-card").first().click();
   await page.locator(".directory-preview[open]").waitFor();
   const homePreview=await page.locator(".directory-preview[open]").boundingBox();
   assert.ok(homePreview.x>=0&&homePreview.y>=0&&homePreview.x+homePreview.width<=width&&homePreview.y+homePreview.height<=(width<768?844:900),"home preview is fully on screen "+JSON.stringify(homePreview));
   await page.keyboard.press("Escape");
   await page.locator(".directory-preview[open]").waitFor({state:"hidden"});
-  assert.ok(await page.locator(".business-card-link").first().evaluate(el=>document.activeElement===el),"home focus restored");
+  assert.ok(await page.locator("#directory .inicio-card").first().evaluate(el=>document.activeElement===el),"home focus restored");
   await check("/negocios",".home-business-grid","directory");
   const featured=rows.find(row=>row.images?.some(image=>image.type==="COVER"))??rows[0];
   await page.waitForLoadState("networkidle");

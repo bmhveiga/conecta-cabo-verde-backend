@@ -81,10 +81,10 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
     assert.equal(home.includes('href="/pesquisa"'),index===1||index===3);
     assert.equal(home.includes('href="/mapa"'),index===1||index===3);
     assert.equal(home.includes('href="/diaspora"'),index===1||index===3);
-    assert.equal(home.includes("Explore o konekta.cv"),index===3);
+    assert.equal(home.includes("A chegar ao konekta.cv"),index===3);
     assert.equal(home.includes("Comunidade"),index===3);
-    assert.equal(home.includes("home-module-strip"),true);
-    assert.equal(home.includes("home-explore-grid"),index===3);
+    assert.equal(home.includes("inicio-panel"),true);
+    assert.equal(home.includes("inicio-soon-grid"),index===3);
     assert.equal(home.includes('href="/escola-digital"'),false);
     for(const module of ["comunidade","eventos","mercado"]) assert.equal(home.includes('href="/'+module+'"'),index===3);
     console.log(`Design route with ${setting ?? "default"}: ${expected}; preview route visibility verified`);

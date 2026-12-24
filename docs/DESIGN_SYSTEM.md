@@ -51,7 +51,7 @@ The owner workspace uses a compact sidebar, the actual listing status counts, se
 
 ## Approved public pages (2026-12-24, branch feature/new-page-design)
 
-The homepage, header, main menu and footer are the approved reference. They change only when the founder asks: so far the second menu, the demo strip and the homepage pop-up. New page styles live in `frontend/styles/public-pages.css`, scoped to each page. `--cv-page` is the only new token.
+The header, main menu and footer are the approved reference and change only when the founder asks. The homepage now follows its own approved design (next section). New page styles live in `frontend/styles/public-pages.css`, scoped to each page. `--cv-page` is the only new token.
 
 - The second (contextual) menu under the header and the local demo strip were removed on every page at the founder's request. Their links remain in the main menu, + Criar, Área pessoal and the pages themselves. Administrator announcements still use the strip.
 - Business list (`/negocios`, `BusinessDirectory`): one slim emerald row with the title, count, search, category and island, then the businesses in the homepage card style. Subcategory and municipality appear once their category or island is chosen; the duplicate category chips were removed. A normal click opens a centred pop-up for that one business, fully on screen at 1270x590 without scrolling (photo beside the text from 700px, above it on phones). Escape, close and backdrop restore focus and position; modified clicks and direct links open the full page. WhatsApp is the main contact when valid, otherwise phone (`primaryContact` in `lib/profile.ts`).
@@ -60,3 +60,15 @@ The homepage, header, main menu and footer are the approved reference. They chan
 - Mercado ad (`/mercado/[id]`, `AdPage`): same 780px width, text and button sizes as the business page; price first, square photo with selectable thumbnails, seller box, facts, safety tip with reporting, and similar ads from the same category. Examples keep their notice and have no contact link. Live ads and preview examples share the layout.
 - Below 700px both pages keep one contact button at the bottom of the screen; it stops above the footer.
 - Check the first view at about 1270x590 as well as the usual widths: name or price, photo and main contact must be visible without scrolling.
+
+## Approved homepage (2026-12-24, branch feature/home-page)
+
+Replaces the earlier homepage. Components live in `frontend/components/home/`, styles in `frontend/styles/home.css` (every rule starts with `.inicio`).
+
+- Banner and area panel (`banner.tsx`): choosing an area changes the banner without leaving the page; choosing it again returns to the welcome state. Hidden copies of every state keep one height. All area texts are in `lib/home-areas.ts`: approved wording, no lists of example products or jobs. The administrator's banner title, text, image and link control the welcome state.
+- General search (`area-search.tsx`): the bar knows nothing about the areas. Each area is one definition in `lib/home-search.ts` (name, extra filter, categories, search, results address); adding an area means adding one definition there and its categories in `lib/home-search-server.ts`. It uses `/api/search` and the public Mercado and activity endpoints, and is hidden when global search is off.
+- The search service stores and returns some business category names in English. `businessCategories` matches them with the directory to show Portuguese names; `/pesquisa` itself still shows the stored names.
+- Full results keep the choices: `/pesquisa` for businesses and Tudo, `/mercado?q&categoryId&region&max&currency`, `/atividades?q&categoryId&format&geoCountry&geoRegion`. The island button opens `/negocios?region=`.
+- Rows (`rows.tsx`): up to 12 businesses (with the pop-up), 6 ads and 6 activities; six across, one sideways row below 900px. No day or time on activity cards.
+- Islands and vision (`end.tsx`): real counts, placed by island id. No fixed heights.
+- Fixed banner and reveal (`shell.tsx`): `position: sticky` only. No ancestor may hide overflow. Heights come from a ResizeObserver, links and keyboard focus are brought out from behind the sliding content, and reduced motion turns the effect off. The shared footer joins the last block only on this page.
