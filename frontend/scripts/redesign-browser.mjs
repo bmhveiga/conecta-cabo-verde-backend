@@ -293,7 +293,7 @@ try {
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"Kria fits viewport");
    await page.screenshot({path:folder+"/kria-"+width+".png",fullPage:true});
    await page.request.post(base+"/api/session",{data:{email:"demo.super@example.test",password:"DemoSuper123!"}});
-   await check("/area-pessoal",".personal-content","account");
+   await check("/area-pessoal",".pa-content","account");
    await check("/admin",".admin-workspace","admin");
    assert.equal(await page.locator(".admin-brand .brand-lockup").getAttribute("src"),"/brand/logo-dark.svg");
   }

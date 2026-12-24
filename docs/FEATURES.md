@@ -14,7 +14,7 @@ Updated 2026-12-24 against the tested professional workspace baseline identified
 | Diáspora | Partial | International geography shared by personal/market/activity workflows; diaspora discovery page uses labeled fictional examples; international Business persistence not implemented |
 | Interactive map | Functional when enabled | Domestic approved businesses with consent, Mercado/activities adapters and optional illustrative preview layers; no tracking |
 | Global search | Functional when enabled | Bounded public search, suggestions, geography, filters and visible module adapters; preview results labeled |
-| Área pessoal | Functional | Free USER account, private profile/avatar, relevant sections and favorites |
+| Área pessoal | Functional | Free USER account; five tabs: what needs attention, everything published, saved items, participation (previews) and private profile |
 | Administration | Functional | Separate staff roles, moderation, user/catalog management, settings, public content, highlights, aggregate counters, support, audit, manual expenses and basic health |
 | Área profissional | Functional | Listing overview, counts, search, separate editing and photo panels |
 | Kria Negócio | Workspace preview | Business selector and six planned tools; no private ERP database or workflow |
