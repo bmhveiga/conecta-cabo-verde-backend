@@ -2,10 +2,10 @@
 
 import { useRouter } from "next/navigation";
 
-export function SignOut() {
+export function SignOut({ label = "Sair", className = "secondary-button" }: { label?: string; className?: string }) {
   const router = useRouter();
-  return <button className="secondary-button" onClick={async () => {
+  return <button className={className} onClick={async () => {
     const response = await fetch("/api/session", { method: "DELETE" });
     if (response.ok) { router.replace("/"); router.refresh(); }
-  }}>Sair</button>;
+  }}>{label}</button>;
 }

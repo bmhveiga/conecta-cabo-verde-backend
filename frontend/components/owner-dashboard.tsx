@@ -11,7 +11,7 @@ import { ImageManager } from "./image-manager";
 import { BusinessForm, type BusinessFields } from "./business-form";
 import { imageUrl } from "@/lib/media";
 
-export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, initialView="overview" }: { catalog: Catalog;mapEnabled?:boolean;streetTiles?:boolean;initialView?:"overview"|"new"|"kria" }) {
+export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, initialView="overview", open }: { catalog: Catalog;mapEnabled?:boolean;streetTiles?:boolean;initialView?:"overview"|"new"|"kria";open?:{id:number;panel:"edit"|"photos"} }) {
   const router = useRouter();
   const [businesses, setBusinesses] = useState<Business[]>([]);
   const [mediaBusiness, setMediaBusiness] = useState<Business>();
@@ -38,6 +38,17 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, ini
     } finally { setLoading(false); }
   }, [router]);
   useEffect(() => { void reload(); }, [reload]);
+  // A link from the personal area opens the form or the photos of one of the person's own businesses, once.
+  const pending = useRef(open);
+  useEffect(() => {
+    if (loading || error || !pending.current) return;
+    const { id, panel } = pending.current;
+    pending.current = undefined;
+    const business = businesses.find(b => b.id === id);
+    if (!business) setError("Este negócio não está na sua conta.");
+    else if (panel === "photos") setMediaBusiness(business);
+    else { setEditing(business); setShowForm(true); }
+  }, [loading, error, businesses]);
 
   async function save(fields: BusinessFields) {
     if (editing && changesNeedReview(editing, fields) && !window.confirm(reviewWarning + "\n\nGuardar as alterações?")) return false;
@@ -85,7 +96,7 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, ini
       <nav aria-label="Área profissional">
         <Link href="/owner" aria-current={!kria?"page":undefined}><span>Os meus negócios</span></Link>
         <Link href="/owner?view=kria" aria-current={kria?"page":undefined}><span>Kria Negócio</span><small>Prévia</small></Link>
-        <Link href="/area-pessoal">Área pessoal</Link>
+        <Link href="/area-pessoal?tab=publico">Área pessoal</Link>
         <Link href="/suporte">Ajuda e suporte</Link>
       </nav>
       <Link className="professional-back" href="/">← Voltar ao konekta.cv</Link>
