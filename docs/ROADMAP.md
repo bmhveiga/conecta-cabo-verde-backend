@@ -18,7 +18,8 @@ See [PROJECT_STATUS.md](PROJECT_STATUS.md) for the current branch and test evide
 | 12 | Redesign UX/UI | Implemented; refined Concept D |
 | 13 | Identidade Visual e Branding | Implemented as konekta.cv |
 | 13.1–13.2 | Quick preview, speed, compact profiles and consistent scale | Implemented |
-| Trust fixes | Re-approval of edits, rejection reason and resubmission, photo orientation, e-mail matching, phone form | Implemented on `feature/trust-fixes`; not merged |
+| Trust fixes | Re-approval of edits, rejection reason and resubmission, photo orientation, e-mail matching, phone form | Implemented |
+| Public pages and homepage | New business list, business page, Mercado ad, homepage and general search | Implemented; accepted by the founder |
 | Kria foundation | Área profissional and Kria business workspace | Implemented listing management; ERP preview only |
 
 ## Next work — two tracks

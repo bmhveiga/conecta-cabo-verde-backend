@@ -49,7 +49,7 @@ The compact Concept D layout is unchanged.
 
 The owner workspace uses a compact sidebar, the actual listing status counts, searchable rows and separate on-demand forms for public listing information and images. The Kria preview is available at /owner?view=kria, with business selection from the authenticated owner's list. No financial or client data is collected by the preview. Ordinary accounts do not get a mandatory ERP dashboard. The existing business APIs and permissions remain authoritative.
 
-## Approved public pages (2026-12-24, branch feature/new-page-design)
+## Approved public pages (2026-12-24)
 
 The header, main menu and footer are the approved reference and change only when the founder asks. The homepage now follows its own approved design (next section). New page styles live in `frontend/styles/public-pages.css`, scoped to each page. `--cv-page` is the only new token.
 
@@ -61,7 +61,7 @@ The header, main menu and footer are the approved reference and change only when
 - Below 700px both pages keep one contact button at the bottom of the screen; it stops above the footer.
 - Check the first view at about 1270x590 as well as the usual widths: name or price, photo and main contact must be visible without scrolling.
 
-## Approved homepage (2026-12-24, branch feature/home-page)
+## Approved homepage (2026-12-24)
 
 Replaces the earlier homepage. Components live in `frontend/components/home/`, styles in `frontend/styles/home.css` (every rule starts with `.inicio`).
 

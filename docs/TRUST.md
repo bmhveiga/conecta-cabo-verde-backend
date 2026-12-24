@@ -1,6 +1,6 @@
 # Trust fixes
 
-Branch `feature/trust-fixes`. Not merged or deployed.
+Developed on `feature/trust-fixes`. Not deployed.
 
 ## Re-approval
 
