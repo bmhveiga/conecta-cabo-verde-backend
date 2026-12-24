@@ -1,0 +1,17 @@
+"use client";
+import {useEffect,useState,type FormEvent} from "react";
+import Link from "next/link";
+import {api,errorMessage} from "@/lib/api-client";
+import {type Page,type Ticket,stateLabels} from "@/lib/admin";
+import {Button,Input,Textarea,Select,State,Card} from "./ui/primitives";
+const root="/api/backend/platform/support";
+export function SupportCenter(){
+ const [tickets,setTickets]=useState<Ticket[]>([]),[active,setActive]=useState<Ticket>(),[error,setError]=useState(""),[busy,setBusy]=useState(false),[page,setPage]=useState(0),[pages,setPages]=useState(0);
+ const [subject,setSubject]=useState(""),[category,setCategory]=useState("Conta"),[description,setDescription]=useState(""),[reply,setReply]=useState("");
+ async function load(){try{const result=await api<Page<Ticket>>(root+"?page="+page);setTickets(result.content);setPages(result.totalPages);}catch(e){setError(errorMessage(e));}}
+ useEffect(()=>{void load();},[page]);
+ async function create(e:FormEvent){e.preventDefault();setBusy(true);setError("");try{setActive(await api<Ticket>(root,"POST",{subject,category,description}));setSubject("");setDescription("");await load();}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}
+ async function open(id:number){setError("");try{setActive(await api<Ticket>(root+"/"+id));}catch(e){setError(errorMessage(e));}}
+ async function send(e:FormEvent){e.preventDefault();if(!active)return;setBusy(true);setError("");try{setActive(await api<Ticket>(root+"/"+active.id+"/reply","POST",{message:reply,internal:false}));setReply("");await load();}catch(e){setError(errorMessage(e));}finally{setBusy(false);}}
+ return <><Link href="/area-pessoal">← Área pessoal</Link><h1>Centro de suporte</h1><p>Envie uma questão à equipa do konekta.cv e acompanhe as respostas.</p>{error&&<State kind="error">{error}</State>}<div className="personal-grid"><Card><h2>Os meus pedidos</h2>{tickets.length===0&&<p>Nenhum pedido.</p>}{tickets.map(t=><p key={t.id}><Button variant="text" onClick={()=>open(t.id)}>{t.subject} · {stateLabels[t.status]??t.status}</Button></p>)}<Button variant="secondary" disabled={page===0} onClick={()=>setPage(p=>p-1)}>Anterior</Button> <Button variant="secondary" disabled={page+1>=pages} onClick={()=>setPage(p=>p+1)}>Seguinte</Button></Card><Card>{active?<><Button variant="text" onClick={()=>{setActive(undefined);setReply("");}}>+ Novo pedido</Button><h2>{active.subject}</h2><p>{stateLabels[active.status]??active.status}</p><p>{active.description}</p>{active.messages.map(m=><div key={m.id}><strong>{m.staff?"Equipa konekta.cv":"Eu"}</strong><p>{m.message}</p></div>)}{active.status!=="CLOSED"&&<form onSubmit={send}><label>Resposta<Textarea required maxLength={2000} value={reply} onChange={e=>setReply(e.target.value)}/></label><Button type="submit" disabled={busy}>Enviar resposta</Button></form>}</>:<form onSubmit={create}><h2>Novo pedido</h2><label>Assunto<Input required maxLength={150} value={subject} onChange={e=>setSubject(e.target.value)}/></label><label>Categoria<Select value={category} onChange={e=>setCategory(e.target.value)}>{["Conta","Negócios","Mercado","Sugestão","Outro"].map(c=><option key={c}>{c}</option>)}</Select></label><label>Descrição<Textarea required maxLength={2000} value={description} onChange={e=>setDescription(e.target.value)}/></label><Button type="submit" disabled={busy}>Enviar pedido</Button></form>}</Card></div></>;
+}

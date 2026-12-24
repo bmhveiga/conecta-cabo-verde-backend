@@ -17,10 +17,12 @@ public class BusinessController {
 
     private final BusinessService businessService;
     private final UserRepository userRepository;
+    private final com.conectacaboverde.admin.PlatformConfig config;
 
-    public BusinessController(BusinessService businessService, UserRepository userRepository) {
+    public BusinessController(BusinessService businessService, UserRepository userRepository, com.conectacaboverde.admin.PlatformConfig config) {
         this.businessService = businessService;
         this.userRepository = userRepository;
+        this.config = config;
     }
 
     @PostMapping
@@ -30,7 +32,7 @@ public class BusinessController {
         String email = authentication.getName();
 
         User owner = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         return businessService.createBusiness(requestDTO, owner);
     }
@@ -41,7 +43,7 @@ public class BusinessController {
         String email = authentication.getName();
 
         User owner = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         return businessService.getMyBusinesses(owner.getId());
     }
@@ -51,14 +53,45 @@ public class BusinessController {
         return businessService.getApprovedBusinesses();
     }
 
+    @GetMapping("/public/{id}")
+    public BusinessResponseDTO getApprovedBusiness(@PathVariable Long id) {
+        if (!config.businessEnabled()) throw com.conectacaboverde.admin.AdminAccess.missing();
+        return businessService.getApprovedBusiness(id);
+    }
+
+    @GetMapping("/public/{id}/related")
+    public List<BusinessResponseDTO> getRelatedBusinesses(@PathVariable Long id) {
+        if (!config.businessEnabled()) throw com.conectacaboverde.admin.AdminAccess.missing();
+        return businessService.getRelatedBusinesses(id);
+    }
+
+    @GetMapping("/admin")
+    public List<BusinessResponseDTO> getAllBusinesses() {
+        return businessService.getAllBusinesses();
+    }
+
+    @GetMapping("/pending")
+    public List<BusinessResponseDTO> getPendingBusinesses() {
+        return businessService.getPendingBusinesses();
+    }
+
     @PutMapping("/{id}/approve")
     public BusinessResponseDTO approveBusiness(@PathVariable Long id) {
         return businessService.approveBusiness(id);
     }
 
+    public record Rejection(String reason) {}
+
     @PutMapping("/{id}/reject")
-    public BusinessResponseDTO rejectBusiness(@PathVariable Long id) {
-        return businessService.rejectBusiness(id);
+    public BusinessResponseDTO rejectBusiness(@PathVariable Long id, @RequestBody(required = false) Rejection rejection) {
+        return businessService.rejectBusiness(id, rejection == null ? null : rejection.reason());
+    }
+
+    @PutMapping("/{id}/resubmit")
+    public BusinessResponseDTO resubmitBusiness(@PathVariable Long id, Authentication authentication) {
+        User currentUser = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
+        return businessService.resubmitBusiness(id, currentUser);
     }
 
     @PutMapping("/{id}")
@@ -69,7 +102,7 @@ public class BusinessController {
         String email = authentication.getName();
 
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         return businessService.updateBusiness(id, requestDTO, currentUser);
     }
@@ -80,10 +113,10 @@ public class BusinessController {
         String email = authentication.getName();
 
         User currentUser = userRepository.findByEmail(email)
-                .orElseThrow(() -> new RuntimeException("Authenticated user not found"));
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
 
         businessService.deleteBusiness(id, currentUser);
 
-        return "Business deleted successfully";
+        return "Negócio eliminado com sucesso";
     }
 }

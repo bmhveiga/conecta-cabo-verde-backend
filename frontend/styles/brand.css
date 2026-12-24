@@ -1,0 +1,20 @@
+/* Reusable original identity; do not change the approved layout density. */
+.brand-lockup{display:block;width:154px;max-width:100%;height:auto;flex:none}
+.site-header .conecta-brand{min-width:0;line-height:1}
+.site-header .conecta-brand .brand-lockup{width:154px}
+.brand-footer{display:inline-flex;align-items:center;flex:none}
+.brand-footer .brand-lockup{width:142px}
+.admin-brand{display:flex;flex-direction:column;gap:6px;min-width:0}
+.admin-brand .brand-lockup{width:140px}
+.admin-brand .brand-admin-label{font-size:12px;letter-spacing:0;color:#dce8e6}
+.concept-bar .brand-lockup{width:120px}
+.brand-showcase{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px;align-items:center;margin-bottom:18px}
+.brand-showcase img{display:block;max-width:100%;height:auto}
+.brand-showcase>div{background:var(--cv-brand-emerald);border-radius:10px;padding:14px}
+.brand-showcase>img:last-child{width:64px;margin:auto}
+@media(max-width:600px){
+ .site-header .conecta-brand .brand-lockup{width:125px;max-width:100%}
+ .brand-footer .brand-lockup{width:125px}
+ .brand-showcase{grid-template-columns:1fr 1fr;gap:8px}
+ .brand-showcase>img:last-child{grid-column:1/-1}
+}

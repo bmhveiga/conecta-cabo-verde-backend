@@ -1,0 +1,32 @@
+import assert from "node:assert/strict";
+const base=process.env.FRONTEND_URL??"http://127.0.0.1:3001";
+let cookie;
+async function req(path,method="GET",payload,status=200){
+ const r=await fetch(base+path,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(payload!==undefined?{"Content-Type":"application/json"}:{})},body:payload===undefined?undefined:JSON.stringify(payload),redirect:"manual"});
+ const body=await r.text();assert.equal(r.status,status,method+" "+path+": "+body.slice(0,200));
+ return {r,body,json:()=>JSON.parse(body)};
+}
+const root="/api/backend/mercado";
+assert.equal((await req(root+"/listings")).json().total,30);
+assert.match((await req("/mercado")).body,/Publique gratuitamente/);
+await req("/mercado/publicar","GET",undefined,307);
+const email="market-flow-"+Date.now()+"@example.test",password="FlowMarket123!";
+await req("/api/backend/users","POST",{fullName:"Maria do Mercado",email,password});
+const login=await req("/api/session","POST",{email,password});cookie=login.r.headers.get("set-cookie").split(";")[0];
+assert.match((await req("/mercado/publicar")).body,/Guardar rascunho/);
+const draft={title:"Bicicleta teste integrado",description:"Bicicleta de passeio em excelente estado.",categoryId:"produtos",subcategory:"Desporto",type:"Venda",condition:"Como novo",priceMode:"fixo",amount:15000,currency:"CVE",country:"CV",region:"santiago",city:"praia",contact:"Telefone",contactValue:"+238 900 0000",attributes:{}};
+const a=(await req(root+"/mine","POST",draft,201)).json();
+assert.equal(a.status,"DRAFT");await req(root+"/listings/"+a.id,"GET",undefined,404);
+assert.match((await req("/area-pessoal?tab=anuncios")).body,/A carregar|Os meus anúncios/);
+await req(root+"/mine/"+a.id+"/action","PUT",{action:"publish"},400);
+await req(root+"/mine/"+a.id+"/action","PUT",{action:"publish",accepted:true});
+assert.match((await req("/mercado/"+a.id)).body,/Bicicleta teste integrado/);
+assert.equal((await req(root+"/listings?q=Bicicleta%20teste%20integrado")).json().total,1);
+const search=(await req("/api/search?q=Bicicleta%20teste%20integrado&module=mercado")).json();
+assert.ok(search.items.some(h=>h.href==="/mercado/"+a.id&&!h.example));
+await req(root+"/favorites/"+a.id,"PUT",undefined,204);
+assert.equal((await req(root+"/favorites")).json().length,1);
+await req(root+"/mine/"+a.id+"/action","PUT",{action:"pause"});
+await req(root+"/listings/"+a.id,"GET",undefined,404);
+await req(root+"/mine/"+a.id+"/action","PUT",{action:"remove"});
+console.log("Functional Mercado connected flow passed.");

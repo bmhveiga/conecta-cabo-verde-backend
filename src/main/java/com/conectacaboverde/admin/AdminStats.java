@@ -1,0 +1,25 @@
+package com.conectacaboverde.admin;
+import org.springframework.stereotype.Service;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.beans.factory.annotation.Value;
+import java.time.*;
+import java.nio.file.*;
+import java.util.*;
+@Service
+public class AdminStats {
+ private final JdbcTemplate jdbc;private final AdminAccess access;private final Path media;
+ public AdminStats(JdbcTemplate jdbc,AdminAccess access,@Value("${conecta.media.directory:./media-data}") String media){this.jdbc=jdbc;this.access=access;this.media=Path.of(media);}
+ public record Count(String label,long count){}
+ public record Day(String date,long users,long businesses,long advertisements){}
+ public record Dashboard(Map<String,Long> counts,List<Day> growth,List<Count> categories,List<Count> islands,List<Count> marketCategories,List<Count> diaspora,List<Count> municipalities,List<Count> searches,List<Count> noResults,List<Count> views){}
+ private long count(String sql){return Objects.requireNonNull(jdbc.queryForObject(sql,Long.class));}
+ private List<Count> groups(String sql){return jdbc.query(sql,(r,n)->new Count(r.getString(1),r.getLong(2)));}
+ private Map<String,Long> daily(String table,LocalDate start,LocalDate end){return jdbc.query("select cast(created_at as date),count(*) from "+table+" where created_at >= ? and created_at < ? group by cast(created_at as date)",r->{var out=new HashMap<String,Long>();while(r.next())out.put(r.getString(1),r.getLong(2));return out;},java.sql.Timestamp.valueOf(start.atStartOfDay()),java.sql.Timestamp.valueOf(end.plusDays(1).atStartOfDay()));}
+ public Dashboard dashboard(LocalDate start,LocalDate end){access.staff();if(start==null)start=LocalDate.now().minusDays(29);if(end==null)end=LocalDate.now();if(start.isAfter(end)||java.time.temporal.ChronoUnit.DAYS.between(start,end)>366)throw AdminAccess.bad("Período máximo de 366 dias.");var totals=new LinkedHashMap<String,Long>();
+  totals.put("users",count("select count(*) from users"));totals.put("suspended",count("select count(*) from users where suspended=true"));totals.put("businesses",count("select count(*) from businesses"));totals.put("approved",count("select count(*) from businesses where status='APPROVED'"));totals.put("pending",count("select count(*) from businesses where status='PENDING'"));totals.put("rejected",count("select count(*) from businesses where status='REJECTED'"));totals.put("advertisements",count("select count(*) from market_listings"));for(String s:List.of("DRAFT","PUBLISHED","PAUSED","EXPIRED","COMPLETED","REMOVED"))totals.put("market_"+s,count("select count(*) from market_listings where status='"+s+"'"+(s.equals("PUBLISHED")?" and expires_at > CURRENT_TIMESTAMP":"")));totals.put("reports",count("select count(*) from market_reports where resolved=false"));totals.put("support",count("select count(*) from support_tickets where status not in ('RESOLVED','CLOSED')"));
+  var u=daily("users",start,end);var b=daily("businesses",start,end);var a=daily("market_listings",start,end);var growth=new ArrayList<Day>();for(var date=start;!date.isAfter(end);date=date.plusDays(1)){String d=date.toString();growth.add(new Day(d,u.getOrDefault(d,0L),b.getOrDefault(d,0L),a.getOrDefault(d,0L)));}
+  return new Dashboard(totals,growth,groups("select c.name,count(*) from businesses b join business_subcategories s on b.subcategory_id=s.id join business_categories c on s.category_id=c.id group by c.name order by count(*) desc"),groups("select i.name,count(*) from businesses b join municipalities m on b.municipality_id=m.id join islands i on m.island_id=i.id group by i.name order by count(*) desc"),groups("select category_id,count(*) from market_listings group by category_id order by count(*) desc"),groups("select country,count(*) from users where country is not null and country<>'CV' group by country order by count(*) desc"),groups("select m.name,count(*) from businesses b join municipalities m on b.municipality_id=m.id group by m.name order by count(*) desc"),groups("select metric_key,sum(metric_count) from discovery_metrics where metric_type='SEARCH' group by metric_key order by sum(metric_count) desc limit 20"),groups("select metric_key,sum(metric_count) from discovery_metrics where metric_type='EMPTY' group by metric_key order by sum(metric_count) desc limit 20"),groups("select metric_type,sum(metric_count) from discovery_metrics where metric_type in ('BUSINESS','MARKET','ACTIVITY') group by metric_type"));
+ }
+ public record Health(String database,String storage,Long files,Long bytes,Long freeBytes,String backup,String version){}
+ public Health health(){access.superAdmin();String db;try{jdbc.queryForObject("select 1",Integer.class);db="HEALTHY";}catch(Exception e){db="UNAVAILABLE";}try(var files=Files.list(media)){long[] totals={0,0};files.filter(Files::isRegularFile).forEach(p->{try{totals[0]++;totals[1]+=Files.size(p);}catch(Exception ignored){}});return new Health(db,"HEALTHY",totals[0],totals[1],Files.getFileStore(media).getUsableSpace(),"NOT_CONFIGURED","Development 10");}catch(Exception e){return new Health(db,"UNAVAILABLE",null,null,null,"NOT_CONFIGURED","Development 10");}}
+}

@@ -4,13 +4,15 @@ import com.conectacaboverde.user.dto.LoginRequestDTO;
 import com.conectacaboverde.user.dto.LoginResponseDTO;
 import com.conectacaboverde.user.dto.UserRequestDTO;
 import com.conectacaboverde.user.dto.UserResponseDTO;
-import com.conectacaboverde.user.entity.User;
 import com.conectacaboverde.user.service.UserService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Optional;
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
+import org.springframework.web.server.ResponseStatusException;
 
 @RestController
 @RequestMapping("/api/users")
@@ -33,14 +35,21 @@ public class UserController {
     }
 
     @GetMapping("/{id}")
-    public Optional<User> getUserById(@PathVariable Long id) {
+    public UserResponseDTO getUserById(@PathVariable Long id) {
         return userService.getUserById(id);
     }
 
     @DeleteMapping("/{id}")
-    public String deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return "User deleted successfully";
+    public String deleteUser(@PathVariable Long id, Authentication authentication) {
+        if (userService.getUserById(id).getEmail().equals(authentication.getName())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Não pode eliminar a sua própria conta");
+        }
+        try {
+            userService.deleteUser(id);
+        } catch (DataIntegrityViolationException ex) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Este utilizador ainda possui negócios");
+        }
+        return "Utilizador eliminado com sucesso";
     }
 
     @PostMapping("/login")

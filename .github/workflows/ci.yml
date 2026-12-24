@@ -1,0 +1,114 @@
+name: Build web app
+on:
+  pull_request:
+  push:
+    branches: [main, feature/directory-frontend, feature/business-images, feature/business-profile-v2, feature/homepage-redesign, feature/engineering-foundations, feature/platform-navigation, feature/classifieds-marketplace, feature/diaspora-geography, feature/interactive-map, feature/global-search, feature/adaptive-user-profiles, feature/mercado-functional, feature/platform-administration, feature/recurring-activities, feature/ux-ui-redesign, feature/conecta-moderno, feature/compact-layout, feature/brand-identity, feature/ux-performance-refinement, feature/consistent-layout, feature/kria-professional-workspace, feature/trust-fixes, feature/new-page-design, feature/home-page]
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - run: mvn package
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - name: Verify connected demo
+        shell: bash
+        run: |
+          set -euo pipefail
+          mvn spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/conecta-api.log 2>&1 &
+          api_pid=$!
+          (cd frontend && BACKEND_API_URL=http://127.0.0.1:8081 NEXT_PUBLIC_DEMO_MODE=true npm run dev -- --hostname 127.0.0.1 --port 3000) > /tmp/conecta-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for port_url in http://127.0.0.1:8081/api/businesses http://127.0.0.1:3000/; do
+            for attempt in {1..90}; do
+              if curl --silent --fail --max-time 10 "$port_url" > /dev/null; then break; fi
+              sleep 2
+            done
+            if ! curl --silent --fail --max-time 10 "$port_url" > /dev/null; then
+              cat /tmp/conecta-api.log /tmp/conecta-web.log
+              exit 1
+            fi
+          done
+          if ! node frontend/scripts/smoke-flow.mjs; then
+            cat /tmp/conecta-api.log /tmp/conecta-web.log
+            exit 1
+          fi
+  market:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --prefix frontend
+      - name: Install Chromium for connected layout checks
+        run: |
+          cd frontend
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - name: Verify functional Mercado
+        shell: bash
+        run: |
+          set -euo pipefail
+          CONECTA_ACTIVITIES_MODE=functional CONECTA_MERCADO_MODE=functional PORT=8082 SPRING_DATASOURCE_URL='jdbc:h2:mem:market-smoke;MODE=PostgreSQL;DB_CLOSE_DELAY=-1' mvn spring-boot:run -Dspring-boot.run.profiles=demo > /tmp/mercado-api.log 2>&1 &
+          api_pid=$!
+          (cd frontend && CONECTA_MERCADO_MODE=functional BACKEND_API_URL=http://127.0.0.1:8082 NEXT_PUBLIC_DEMO_MODE=true npm run dev -- --hostname 127.0.0.1 --port 3001) > /tmp/mercado-web.log 2>&1 &
+          web_pid=$!
+          trap 'kill "$api_pid" "$web_pid" 2>/dev/null || true' EXIT
+          for url in http://127.0.0.1:8082/api/mercado/listings http://127.0.0.1:3001/; do
+            for attempt in {1..90}; do
+              if curl --silent --fail --max-time 10 "$url" >/dev/null; then break; fi
+              sleep 2
+            done
+            curl --silent --fail --max-time 10 "$url" >/dev/null || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+          done
+          FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/market-flow.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+          FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/activity-flow.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+          FRONTEND_URL=http://127.0.0.1:3001 node frontend/scripts/redesign-browser.mjs || { cat /tmp/mercado-api.log /tmp/mercado-web.log; exit 1; }
+      - name: Save responsive redesign screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-12-screenshots
+          path: redesign-screenshots/
+          if-no-files-found: ignore
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci
+      - run: node --experimental-strip-types --test scripts/*.test.mjs
+      - run: npm run build
+      - run: node scripts/design-routes.mjs
+
+      - name: Verify diaspora, map and search in Chromium
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node scripts/diaspora-browser.mjs
+          node scripts/map-browser.mjs
+          node scripts/search-browser.mjs
+          node scripts/personal-browser.mjs

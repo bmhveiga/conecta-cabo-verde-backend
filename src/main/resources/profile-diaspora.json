@@ -1,0 +1,104 @@
+{
+  "US": {
+    "US-MA": [
+      "US-MA:boston",
+      "US-MA:quincy",
+      "US-MA:brockton",
+      "US-MA:new-bedford",
+      "US-MA:fall-river"
+    ],
+    "US-RI": [
+      "US-RI:providence",
+      "US-RI:pawtucket"
+    ],
+    "US-CT": [
+      "US-CT:hartford",
+      "US-CT:bridgeport"
+    ],
+    "US-NJ": [
+      "US-NJ:newark"
+    ],
+    "US-NY": [
+      "US-NY:new-york"
+    ]
+  },
+  "PT": {
+    "PT-aml": [
+      "PT-aml:lisboa",
+      "PT-aml:amadora",
+      "PT-aml:sintra",
+      "PT-aml:odivelas",
+      "PT-aml:loures",
+      "PT-aml:setubal"
+    ],
+    "PT-amp": [
+      "PT-amp:porto"
+    ]
+  },
+  "FR": {
+    "FR-IDF": [
+      "FR-IDF:paris"
+    ]
+  },
+  "NL": {
+    "NL-ZH": [
+      "NL-ZH:rotterdam",
+      "NL-ZH:den-haag"
+    ]
+  },
+  "LU": {
+    "LU-LU": [
+      "LU-LU:luxembourg"
+    ]
+  },
+  "IT": {
+    "IT-62": [
+      "IT-62:roma"
+    ]
+  },
+  "SN": {
+    "SN-DK": [
+      "SN-DK:dakar"
+    ]
+  },
+  "AO": {
+    "AO-LUA": [
+      "AO-LUA:luanda"
+    ]
+  },
+  "ES": {
+    "ES-MD": [
+      "ES-MD:madrid"
+    ]
+  },
+  "GB": {
+    "GB-LND": [
+      "GB-LND:london"
+    ]
+  },
+  "CH": {
+    "CH-GE": [
+      "CH-GE:geneva"
+    ]
+  },
+  "DE": {
+    "DE-HH": [
+      "DE-HH:hamburg"
+    ]
+  },
+  "BE": {
+    "BE-BRU": [
+      "BE-BRU:brussels"
+    ]
+  },
+  "BR": {
+    "BR-SP": [
+      "BR-SP:sao-paulo"
+    ]
+  },
+  "CA": {
+    "CA-ON": [
+      "CA-ON:toronto"
+    ]
+  }
+}
