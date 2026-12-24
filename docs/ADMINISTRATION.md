@@ -21,6 +21,9 @@ USER, BUSINESS_OWNER, ADMIN, MODERATOR and SUPER_ADMIN before migrating. Do not 
 New tables store settings, audit, highlights, aggregate discovery metrics, expenses and support.
 Existing user suspension and catalog archive fields are additive.
 
+The reason given when rejecting a business is shown to its owner; do not include internal notes.
+The owner can correct the listing and resubmit it. See [TRUST](TRUST.md).
+
 ## Module and content settings
 The administrator can hide or publish implemented modules, and hide or preview future modules.
 `conecta.modules.emergency-hidden` is a comma-separated deployment override (CONECTA_MODULES_EMERGENCY_HIDDEN). Existing environment

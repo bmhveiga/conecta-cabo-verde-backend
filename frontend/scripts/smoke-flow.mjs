@@ -173,11 +173,17 @@ assert.ok(businessPage.includes("Plateau, Praia, Santiago"));
 assert.ok(businessPage.includes("Cafés e padarias"));
 for (const value of ["Fresh coffee in Praia", "Coffee tasting", "Fresh pastries", "Horário de funcionamento", "https://wa.me/2389000000", "https://example.com/", "Instagram", "profile-identity"]) assert.ok(businessPage.includes(value), value);
 await request(path, { method: "PUT", cookie: owner, body: { ...fields, name: listingName + " edited", categoryId: "retail", subcategoryId: "groceries", islandId: "sal", municipalityId: "sal", address: null } });
+// Content changes leave the public directory until an administrator approves them again.
+assert.ok(!(await request("/")).text.includes(listingName));
+assert.equal((await fetch(base + photoPath)).status, 404);
+assert.equal((await request("/api/backend/businesses/my", { cookie: owner })).json().find(b => b.id === submitted.id).status, "PENDING");
+await request(path + "/approve", { method: "PUT", cookie: admin });
 assert.ok((await request("/")).text.includes(listingName + " edited"));
 const editedPage = (await request(`/businesses/${submitted.id}`)).text;
 assert.ok(editedPage.includes("Mercearias e mercados"));
 assert.ok(editedPage.includes("Fresh coffee in Praia"), "Old clients preserve optional profile fields");
 await request(path, { method:"PUT", cookie:owner, body:{...fields, tagline:"", services:"", openingHours:"", website:"", whatsapp:"", instagram:""} });
+await request(path + "/approve", { method: "PUT", cookie: admin });
 const clearedPage = (await request(`/businesses/${submitted.id}`)).text;
 assert.ok(!clearedPage.includes("Coffee tasting"));
 assert.ok(!clearedPage.includes("Horário de funcionamento"));
@@ -196,6 +202,18 @@ searchListing=(await request("/api/search?q="+encodeURIComponent(listingName))).
 assert.equal(searchListing.total,1);assert.equal(searchListing.items[0].mapEligible,false);
 assert.equal((await request("/api/search?q=Morada%20interna%20teste")).json().total,0);
 
+// Hours, phone and location edits above and below never needed a new approval.
+await request(path,{method:"PUT",cookie:owner,body:{...fields,phone:"+238 900 00 01",openingHours:"09:00-12:00",mapVisibility:"NONE"}});
+assert.ok((await request("/")).text.includes(listingName));
+
+const rejectionReason = "Falta indicar a morada comercial.";
+await request(path + "/resubmit", { method: "PUT", cookie: owner, status: 409 });
+await request(`/api/backend/admin/businesses/${submitted.id}/status`, { method: "PUT", cookie: admin, body: { action: "reject", reason: rejectionReason } });
+assert.equal((await request("/api/backend/businesses/my", { cookie: owner })).json().find(b => b.id === submitted.id).rejectionReason, rejectionReason);
+await request(path + "/resubmit", { method: "PUT", cookie: owner });
+await request(path + "/approve", { method: "PUT", cookie: admin });
+await request("/api/backend/users", { method: "POST", body: { fullName: "Test Owner", email: email.toUpperCase(), password }, status: 409 });
+await login(email.toUpperCase(), password, "BUSINESS_OWNER");
 await request(path + "/reject", { method: "PUT", cookie: admin });
 assert.equal((await request("/api/search?q="+encodeURIComponent(listingName))).json().total,0);
 assert.ok(!(await request("/")).text.includes(listingName));

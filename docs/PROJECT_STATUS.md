@@ -4,6 +4,10 @@ Application baseline: `feature/kria-professional-workspace`, `bde3badacb009419fb
 
 For current per-feature implementation and limitations, see [FEATURES.md](FEATURES.md). Functional means demo/code, not public deployment.
 
+## Pending acceptance: trust fixes
+
+Branch `feature/trust-fixes`, based on `docs/claude-handover` (`88e0297`), not merged or deployed. Local Windows results on 2026-12-24: 33 backend tests and 46 frontend unit tests passed; production build, route checks, connected smoke, Mercado and activity flows, and the browser checks passed using installed Google Chrome. GitHub Actions has not run on it yet. Details and limitations: [TRUST](TRUST.md).
+
 ## Current checkpoint
 
 - Functional directory, image management, Mercado (when enabled), activities (when enabled), private accounts, supported search/map layers and staff administration.

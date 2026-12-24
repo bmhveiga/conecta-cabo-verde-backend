@@ -233,3 +233,8 @@ body:has(.professional-workspace) .site-header :is(.header-search,.header-module
 body:has(.professional-workspace) .site-header .header-inner{grid-template-columns:minmax(0,1fr) auto;max-width:1328px;min-height:54px;gap:12px;padding-block:8px}
 body:has(.professional-workspace) .site-header .account-navigation{grid-column:2;grid-row:1;justify-content:flex-end}
 @media(max-width:420px){body:has(.professional-workspace) .site-header .header-inner{grid-template-columns:minmax(0,1fr)}body:has(.professional-workspace) .site-header .account-navigation{grid-column:1;grid-row:2;justify-content:flex-start}}
+
+.review-note{background:#fff8e6;border-left:3px solid #d29a2e;padding:10px 12px;margin:10px 0;font-size:13px;line-height:1.45}
+.professional-rejection{grid-column:1/-1;background:#fff0ec;border-left:3px solid #a23b32;padding:12px 14px;display:grid;gap:8px;justify-items:start;min-width:0}
+.professional-rejection p{margin:0;font-size:13px;line-height:1.45;overflow-wrap:anywhere;white-space:pre-line}
+.admin-business-content{display:grid;gap:8px;margin:10px 0}.admin-business-content dt{font-weight:700;font-size:12px}.admin-business-content dd{margin:0;white-space:pre-line;overflow-wrap:anywhere}

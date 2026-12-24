@@ -4,7 +4,7 @@ Updated 2026-12-24 against the tested professional workspace baseline identified
 
 | Capability | Status | Notes |
 |---|---|---|
-| Business registration, owner CRUD and moderation | Functional | Public visibility requires approval |
+| Business registration, owner CRUD and moderation | Functional | Public visibility requires approval; owner content changes return to review; rejection reason and resubmission. See [TRUST](TRUST.md) |
 | Catalog | Functional | Categories/subcategories, 10 islands (9 inhabited), 22 municipalities; legacy records preserved |
 | Directory and profile | Functional | Search/filters, quick preview, targeted public detail/related API, contacts, services, gallery and hours |
 | Image management | Functional | Validated uploads, logo/cover/gallery, compression, thumbnails, private storage and cleanup |

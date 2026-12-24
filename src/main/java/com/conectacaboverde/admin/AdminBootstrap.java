@@ -15,6 +15,8 @@ public class AdminBootstrap implements CommandLineRunner {
   if(env.matchesProfiles("demo")){if(users.findByEmail("demo.super@example.test").isEmpty()){var u=new User();u.setFullName("Direção de demonstração");u.setEmail("demo.super@example.test");u.setPassword(passwords.encode("DemoSuper123!"));u.setRole(Role.SUPER_ADMIN);u.setCreatedAt(java.time.LocalDateTime.now());users.save(u);}return;}
   String email=env.getProperty("CONECTA_BOOTSTRAP_SUPER_ADMIN_EMAIL","");if(email.isBlank())return;
   if(users.findAll().stream().anyMatch(u->u.getRole()==Role.SUPER_ADMIN))return;
-  var u=users.findByEmail(email).filter(a->a.getRole()==Role.ADMIN&&!a.isSuspended()).orElseThrow(()->new IllegalStateException("Bootstrap requires an existing active administrative account."));u.setRole(Role.SUPER_ADMIN);
+  var matches=users.findAllByEmailIgnoreCaseOrderById(email.trim()).stream().filter(a->a.getRole()==Role.ADMIN&&!a.isSuspended()).toList();
+  if(matches.size()!=1)throw new IllegalStateException("Bootstrap requires exactly one existing active administrative account.");
+  matches.getFirst().setRole(Role.SUPER_ADMIN);
  }
 }

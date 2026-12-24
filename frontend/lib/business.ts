@@ -29,6 +29,7 @@ export type Business = {
   municipalityId: string | null;
   municipalityName: string | null;
   status: "PENDING" | "APPROVED" | "REJECTED";
+  rejectionReason?: string | null;
   ownerId: number;
   createdAt: string;
   updatedAt: string;
@@ -85,6 +86,18 @@ export function filterBusinesses(businesses: Business[], filters: Classification
       .some(value => value && normalizeSearch(value).includes(term));
     return matchesFilters && matchesSearch;
   });
+}
+
+const reviewedFields = ["name", "description", "tagline", "services", "website", "facebook", "instagram", "linkedin", "subcategoryId"] as const;
+type ReviewedContent = Partial<Record<(typeof reviewedFields)[number], string | null>>;
+
+export const reviewWarning = "Esta alteração precisa de nova aprovação. O negócio e as atividades ligadas a ele deixam de estar visíveis ao público até a equipa aprovar.";
+
+// Warns before saving; the server decides (BusinessService.reviewedContent). Hours, contacts and location stay live.
+export function changesNeedReview(business: ReviewedContent & Pick<Business, "status">, fields: ReviewedContent): boolean {
+  const clean = (value?: string | null) => (value ?? "").replace(/\r\n/g, "\n").trim();
+  return business.status === "APPROVED" &&
+    reviewedFields.some(key => fields[key] !== undefined && clean(fields[key]) !== clean(business[key]));
 }
 
 export function businessStatusLabel(status: Business["status"]): string {

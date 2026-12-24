@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { businessCategory, businessLocation, businessStatusLabel, type Business } from "@/lib/business";
+import { businessCategory, businessLocation, businessStatusLabel, changesNeedReview, reviewWarning, type Business } from "@/lib/business";
 import type { Catalog } from "@/lib/catalog";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 import { Badge, State } from "./ui/primitives";
@@ -40,15 +40,26 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, ini
   useEffect(() => { void reload(); }, [reload]);
 
   async function save(fields: BusinessFields) {
+    if (editing && changesNeedReview(editing, fields) && !window.confirm(reviewWarning + "\n\nGuardar as alterações?")) return false;
     setBusy(true); setError(""); setNotice("");
     try {
       const path = editing ? `/api/backend/businesses/${editing.id}` : "/api/backend/businesses";
       const saved = await api<Business>(path, editing ? "PUT" : "POST", fields);
       setMediaBusiness(saved); setShowForm(false);
-      setNotice(editing ? "Negócio atualizado." : "Negócio submetido para análise. Pode adicionar imagens abaixo.");
+      setNotice(editing ? saved.status === "REJECTED" ? "Alterações guardadas. Quando terminar, escolha «Voltar a submeter»."
+        : editing.status === "APPROVED" && saved.status === "PENDING" ? "Alterações guardadas. O negócio voltou a análise e fica oculto do público até ser aprovado."
+        : "Negócio atualizado." : "Negócio submetido para análise. Pode adicionar imagens abaixo.");
       setEditing(undefined); await reload(); router.refresh();
       return true;
     } catch (err) { setError(errorMessage(err)); return false; }
+    finally { setBusy(false); }
+  }
+  async function resubmit(business: Business) {
+    setBusy(true); setError(""); setNotice("");
+    try {
+      await api(`/api/backend/businesses/${business.id}/resubmit`, "PUT");
+      setNotice(`"${business.name}" foi submetido de novo para análise.`); await reload();
+    } catch (err) { setError(errorMessage(err)); }
     finally { setBusy(false); }
   }
   async function remove(business: Business) {
@@ -65,6 +76,7 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, ini
   const counts = {total:businesses.length, approved:businesses.filter(b=>b.status==="APPROVED").length, pending:businesses.filter(b=>b.status==="PENDING").length, rejected:businesses.filter(b=>b.status==="REJECTED").length};
   const selected = businesses.find(b=>b.id===selectedId) ?? businesses[0];
   const visible = businesses.filter(b=>[b.name,businessLocation(b),businessCategory(b)].join(" ").toLocaleLowerCase("pt").includes(search.trim().toLocaleLowerCase("pt")));
+  const mediaStatus = (businesses.find(b=>b.id===mediaBusiness?.id) ?? mediaBusiness)?.status;
   const kria = initialView==="kria";
   const locked = busy || mediaBusy;
   return <div className="professional-workspace">
@@ -116,10 +128,10 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, ini
         </div>}
         {mediaBusiness&&<div ref={mediaPanel} className="form-panel media-panel professional-media">
           <div className="dashboard-title"><h2>Imagens · {mediaBusiness.name}</h2><button className="secondary-button" disabled={locked} onClick={()=>setMediaBusiness(undefined)}>Concluir</button></div>
-          <ImageManager key={mediaBusiness.id} businessId={mediaBusiness.id} initialImages={mediaBusiness.images} onBusy={setMediaBusy} onChanged={()=>{void reload();router.refresh();}}/>
+          <ImageManager key={mediaBusiness.id} businessId={mediaBusiness.id} initialImages={mediaBusiness.images} reviewWarning={mediaStatus==="APPROVED"?reviewWarning:undefined} onBusy={setMediaBusy} onChanged={()=>{void reload();router.refresh();}}/>
         </div>}
         <section className="professional-list">
-          <div className="professional-list-heading"><div><h2>Negócios submetidos</h2><p>Os novos negócios aguardam aprovação.</p></div>
+          <div className="professional-list-heading"><div><h2>Negócios submetidos</h2><p>Os novos negócios e as alterações de conteúdo aguardam aprovação.</p></div>
             <label className="professional-search">Pesquisar<input type="search" value={search} onChange={e=>setSearch(e.target.value)} placeholder="Nome, categoria ou localidade"/></label>
           </div>
           {loading?<State kind="loading">A carregar os seus negócios…</State>:visible.length?<div className="professional-rows">
@@ -134,6 +146,11 @@ export function OwnerDashboard({ catalog,mapEnabled=false,streetTiles=false, ini
                 {b.status==="APPROVED"&&<Link className="secondary-button" href={"/businesses/"+b.id}>Ver página pública</Link>}
                 <button className="professional-delete" disabled={locked} onClick={()=>void remove(b)}>Eliminar</button>
               </div>
+              {b.status==="REJECTED"&&<div className="professional-rejection">
+                <p><strong>Motivo da rejeição:</strong> {b.rejectionReason||"Não foi indicado um motivo. Contacte o suporte se precisar de ajuda."}</p>
+                <p>Corrija as informações ou as imagens e volte a submeter.</p>
+                <button className="button" disabled={locked} onClick={()=>void resubmit(b)}>Voltar a submeter</button>
+              </div>}
             </article>;})}
           </div>:!error&&<State>{businesses.length?"Nenhum negócio corresponde à pesquisa.":"Ainda não submeteu negócios."}</State>}
         </section>

@@ -4,7 +4,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 
 const apiUrl = process.env.BACKEND_API_URL ?? "http://localhost:8081";
-const allowed = /^businesses(?:\/(?:my|pending|admin|[0-9]+(?:\/(?:approve|reject))?))?$|^users(?:\/[0-9]+)?$|^catalog$/;
+const allowed = /^businesses(?:\/(?:my|pending|admin|[0-9]+(?:\/(?:approve|reject|resubmit))?))?$|^users(?:\/[0-9]+)?$|^catalog$/;
 const media = /^businesses\/[0-9]+\/images(?:\/(LOGO|COVER|GALLERY|order|[0-9a-f-]{36})(\/thumbnail)?)?$/;
 
 async function proxy(request: Request, context: { params: Promise<{ segments: string[] }> }) {

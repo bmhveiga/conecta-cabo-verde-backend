@@ -44,7 +44,17 @@ public class BusinessImageService {
     private boolean canManage(Business business, Authentication auth) {
         return auth != null && auth.isAuthenticated() &&
                 (auth.getAuthorities().stream().anyMatch(a -> java.util.Set.of("ROLE_ADMIN","ROLE_SUPER_ADMIN","ROLE_MODERATOR").contains(a.getAuthority()))
-                        || business.getOwner().getEmail().equals(auth.getName()));
+                        || isOwner(business, auth));
+    }
+
+    private static boolean isOwner(Business business, Authentication auth) {
+        return business.getOwner().getEmail().equals(auth.getName());
+    }
+
+    // Photos added or removed by the owner need a new review. Staff changes and reordering do not.
+    private static void requireReview(Business business, Authentication auth) {
+        if (business.getStatus() == BusinessStatus.APPROVED && isOwner(business, auth))
+            business.setStatus(BusinessStatus.PENDING);
     }
 
     private Business manage(Long id, Authentication auth) {
@@ -108,6 +118,7 @@ public class BusinessImageService {
             remove(sameType.getFirst());
             images.flush();
         }
+        requireReview(business, auth);
         return BusinessImageDTO.from(images.saveAndFlush(image));
     }
 
@@ -117,8 +128,9 @@ public class BusinessImageService {
     }
 
     public void delete(Long businessId, String id, Authentication auth) {
-        manage(businessId, auth);
+        Business business = manage(businessId, auth);
         remove(image(businessId, id));
+        requireReview(business, auth);
     }
 
     // BusinessService holds a write lock when removing an entire business.

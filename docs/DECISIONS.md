@@ -10,6 +10,9 @@
 - Preserve data, use additive migrations, no force pushes or unauthorized merges/deployments. Production security and operations gates remain.
 - Deferred: experiences, digital school, events, community; future initiatives in FUTURE_INITIATIVES.md are exploratory. Pricing and release dates undecided.
 
+- Approved businesses return to PENDING, and leave public view, when the owner changes name, tagline, category, description, services, links or photos. Hours, contacts and location stay live. Mercado ads publish immediately without approval.
+- E-mail addresses are compared without regard to capitals. Existing duplicates are reported, never merged or deleted automatically.
+
 ## Commercial and release decisions
 - Free account and free core directory/market/activity publication; direct contact and external arrangements. Future experiences should also support direct contact. No mandatory reservation or commission for these services.
 - Provisional Digital School 75% creator / 25% platform split; only after payment settlement feasibility and cost validation. Free publishing is intended. No payment provider selected or sales implemented. Protect course entitlements and Os meus cursos.

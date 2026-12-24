@@ -40,7 +40,8 @@ On Windows, extract this branch and double-click `START-DEMO.cmd` (Java 21 and N
 - GET /api/businesses/my → Get my businesses
 - PUT /api/businesses/{id} → Update business
 - PUT /api/businesses/{id}/approve → Admin approve
-- PUT /api/businesses/{id}/reject → Admin reject
+- PUT /api/businesses/{id}/reject → Admin reject (optional body `{"reason": "..."}`)
+- PUT /api/businesses/{id}/resubmit → Owner sends a rejected business back to review
 
 ## 📌 Status
 
@@ -64,10 +65,10 @@ Business owners and administrators can upload a logo, a cover image and up to 15
 - `MEDIA_DIRECTORY` — local persistent private directory (default `./media-data`, relative to the backend working directory). Mount it on a persistent volume and back it up with the database. Do not expose it as a static web directory.
 - `conecta.media.cleanup-delay-ms` — interval for retrying committed file deletions, default 60000 ms.
 - Multipart limits: 10 MiB per file, 11 MiB per request. The application also rejects files above 24 megapixels or 12,000 pixels per axis.
-- JPEG, PNG and WebP are decoded from actual content using ImageIO (WebP reader provided by TwelveMonkeys). Images are re-encoded as JPEG or PNG when transparency is needed, with longest sides limited to 1600 px (display) and 480 px (thumbnail), no original metadata retained. Animated images use the first frame; EXIF orientation is not applied.
+- JPEG, PNG and WebP are decoded from actual content using ImageIO (WebP reader provided by TwelveMonkeys). Images are re-encoded as JPEG or PNG when transparency is needed, with longest sides limited to 1600 px (display) and 480 px (thumbnail), no original metadata retained. Animated images use the first frame; the EXIF orientation of JPEG and WebP phone photos is applied before the metadata is discarded. Photos uploaded before this fix lost that information and must be uploaded again.
 - The database holds IDs, business relationships, types, positions, storage keys, dimensions, byte count and upload timestamps. The filesystem stores the optimized variants only. `MediaStorage` is the interface to replace with a future cloud storage adapter; keep the same keys and migrate the existing objects.
 - Replacements create new objects before committing metadata. Failed transactions delete new objects; old objects are queued for removal in the same database transaction as replacement/deletion, and a scheduled job retries deletion. A business deletion queues all its assets. A hard process crash during an uncommitted upload or an unavailable disk during rollback can leave unreferenced files; stop writers and compare the directory to the `business_images` and `media_deletions` tables before manually removing such files.
-- Approval behavior is preserved: pending/rejected images are visible only to the owner and admins; approved images are public. Image editing does not change the existing listing's approval status. Responses use no-store for image content so approval status is rechecked.
+- Approval behavior is preserved: pending/rejected images are visible only to the owner and admins; approved images are public. When the owner of an approved business adds, replaces or removes a photo, the business returns to PENDING; reordering and staff changes do not. Responses use no-store for image content so approval status is rechecked.
 
 ### Database upgrade
 

@@ -52,6 +52,7 @@ export function BusinessForm({ business, catalog, busy, onSave, onCancel,mapEnab
   }
   return <section className="form-panel">
     <h2>{business ? "Editar negócio" : "Submeter negócio"}</h2>
+    {business?.status === "APPROVED" && <p className="review-note"><strong>Antes de guardar:</strong> mudar o nome, a categoria, a descrição, os serviços ou as ligações envia o negócio de novo para aprovação e oculta-o do público até ser aprovado. O horário, os contactos e a localização mudam de imediato.</p>}
     <form onSubmit={submit}>
       <label>Nome do negócio<Input name="name" defaultValue={business?.name} required maxLength={255} /></label>
       <label>Descrição<Textarea name="description" defaultValue={business?.description ?? ""} rows={4} maxLength={1000} /></label>

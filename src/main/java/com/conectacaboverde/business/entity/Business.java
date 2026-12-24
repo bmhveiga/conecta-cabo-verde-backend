@@ -180,6 +180,12 @@ public class Business {
     @Enumerated(EnumType.STRING)
     private BusinessStatus status;
 
+    // Shown only to the owner and staff while the business is REJECTED.
+    @Column(name = "rejection_reason", length = 500)
+    private String rejectionReason;
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String value) { this.rejectionReason = value; }
+
     // Relationship: many businesses → one user
     @ManyToOne
     @JoinColumn(name = "owner_id")

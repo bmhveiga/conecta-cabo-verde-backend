@@ -80,9 +80,18 @@ public class BusinessController {
         return businessService.approveBusiness(id);
     }
 
+    public record Rejection(String reason) {}
+
     @PutMapping("/{id}/reject")
-    public BusinessResponseDTO rejectBusiness(@PathVariable Long id) {
-        return businessService.rejectBusiness(id);
+    public BusinessResponseDTO rejectBusiness(@PathVariable Long id, @RequestBody(required = false) Rejection rejection) {
+        return businessService.rejectBusiness(id, rejection == null ? null : rejection.reason());
+    }
+
+    @PutMapping("/{id}/resubmit")
+    public BusinessResponseDTO resubmitBusiness(@PathVariable Long id, Authentication authentication) {
+        User currentUser = userRepository.findByEmail(authentication.getName())
+                .orElseThrow(() -> new RuntimeException("Utilizador autenticado não encontrado"));
+        return businessService.resubmitBusiness(id, currentUser);
     }
 
     @PutMapping("/{id}")

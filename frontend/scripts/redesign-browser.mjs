@@ -185,6 +185,24 @@ try {
   assert.deepEqual(errors,[],width+" JS errors");console.log("Development 12 layout passed:",width);
   await page.close();
  }
+ // The business form fits narrow phones in every location mode, including the long default option.
+ const phone=await browser.newPage();
+ assert.ok((await phone.request.post(base+"/api/session",{data:{email:"demo.owner@example.test",password:"DemoOwner123!"}})).ok());
+ for(const width of [320,360,390,430]){
+  await phone.setViewportSize({width,height:844});
+  await phone.goto(base+"/owner?view=new",{waitUntil:"networkidle"});
+  const mode=phone.locator("select[name=mapVisibility]");
+  for(const value of ["LEGACY","NONE","AREA","PUBLIC"]){
+   await mode.selectOption(value);
+   const wide=await phone.locator(".professional-editor").evaluate(panel=>{
+    const right=panel.getBoundingClientRect().right;
+    return [...panel.querySelectorAll("input,select,textarea,button,fieldset,details,.map-canvas-wrap")].filter(e=>e.getBoundingClientRect().right>right).map(e=>e.name||e.className||e.tagName);
+   });
+   assert.deepEqual(wide,[],"business form fits "+width+" "+value);
+   assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),"business form page fits "+width+" "+value);
+  }
+ }
+ await phone.close();
  // An independent provider without media or fixed hours should still fit a narrow phone.
  const page=await browser.newPage({viewport:{width:360,height:780}});
  const api=page.request;

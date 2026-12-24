@@ -33,8 +33,8 @@ function UploadZone({ label, type, disabled, onFiles }: {
   </div>;
 }
 
-export function ImageManager({ businessId, initialImages = [], onChanged, onBusy }: {
-  businessId: number; initialImages?: BusinessImage[]; onChanged: () => void; onBusy?: (busy: boolean) => void;
+export function ImageManager({ businessId, initialImages = [], onChanged, onBusy, reviewWarning }: {
+  reviewWarning?: string; businessId: number; initialImages?: BusinessImage[]; onChanged: () => void; onBusy?: (busy: boolean) => void;
 }) {
   const [images, setImages] = useState(initialImages);
   const [busy, setBusy] = useState(false);
@@ -70,6 +70,7 @@ export function ImageManager({ businessId, initialImages = [], onChanged, onBusy
       const issue = validateImage(file);
       if (issue) { setError(`${file.name}: ${issue}`); return; }
     }
+    if (reviewWarning && !window.confirm(reviewWarning + "\n\nGuardar as fotografias?")) return;
     if (!begin()) return;
     let uploaded = 0;
     try {
@@ -85,7 +86,7 @@ export function ImageManager({ businessId, initialImages = [], onChanged, onBusy
   }
 
   async function remove(image: BusinessImage) {
-    if (!window.confirm("Remover esta imagem?") || !begin()) return;
+    if (!window.confirm((reviewWarning ? reviewWarning + "\n\n" : "") + "Remover esta imagem?") || !begin()) return;
     try { await api(path + "/" + image.id, "DELETE"); setImages(prev => prev.filter(i => i.id !== image.id)); await reload(); setNotice("Imagem removida."); }
     catch (err) { setError(errorMessage(err)); } finally { end(); }
   }
@@ -101,6 +102,7 @@ export function ImageManager({ businessId, initialImages = [], onChanged, onBusy
   return <section className="image-manager">
     <h2>Imagens do negócio</h2>
     <p className="muted">JPEG, PNG ou WebP, até 10 MB por imagem. As imagens são otimizadas automaticamente.</p>
+    {reviewWarning && <p className="review-note">Adicionar, substituir ou remover fotografias envia o negócio de novo para aprovação. Mudar a ordem não.</p>}
     {error && <p className="form-error" role="alert">{error}</p>}
     {notice && <p className="form-notice" role="status">{notice}</p>}
     <div className="image-manager-featured">

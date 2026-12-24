@@ -67,6 +67,9 @@ public class BusinessResponseDTO {
     private String municipalityId;
     private String municipalityName;
     private BusinessStatus status;
+    private String rejectionReason;
+    public String getRejectionReason() { return rejectionReason; }
+    public void setRejectionReason(String value) { this.rejectionReason = value; }
     private Long ownerId;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;

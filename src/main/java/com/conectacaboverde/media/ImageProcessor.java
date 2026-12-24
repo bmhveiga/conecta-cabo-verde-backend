@@ -26,6 +26,7 @@ public class ImageProcessor {
         if (file.getSize() > MAX_BYTES)
             throw new ResponseStatusException(HttpStatus.PAYLOAD_TOO_LARGE, "As imagens devem ter até 10 MB.");
         BufferedImage decoded;
+        int orientation;
         try (InputStream source = file.getInputStream();
              ImageInputStream input = ImageIO.createImageInputStream(source)) {
             if (input == null) throw bad("Imagem inválida.");
@@ -42,15 +43,17 @@ public class ImageProcessor {
                     throw bad("As dimensões da imagem são demasiado grandes (máximo de 24 megapíxeis).");
                 decoded = reader.read(0);
                 if (decoded == null) throw bad("Imagem inválida.");
+                orientation = ExifOrientation.read(file.getBytes());
             } finally { reader.dispose(); }
         } catch (IOException | IllegalArgumentException ex) {
             throw bad("Não foi possível ler a imagem. Escolha um ficheiro JPEG, PNG ou WebP válido.");
         }
+        // Turn the photo upright first, because the orientation tag is dropped with the rest of the metadata.
         // Re-encode pixels only: no uploaded filenames, EXIF, scripts or trailing bytes are retained.
         boolean alpha = decoded.getColorModel().hasAlpha();
         String extension = alpha ? "png" : "jpg";
-        BufferedImage full = resize(decoded, 1600, alpha);
-        BufferedImage thumb = resize(decoded, 480, alpha);
+        BufferedImage full = ExifOrientation.apply(resize(decoded, 1600, alpha), orientation);
+        BufferedImage thumb = ExifOrientation.apply(resize(decoded, 480, alpha), orientation);
         try {
             return new Processed(encode(full, extension), encode(thumb, extension), extension,
                     alpha ? "image/png" : "image/jpeg", full.getWidth(), full.getHeight());

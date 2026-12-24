@@ -78,24 +78,40 @@ public class BusinessService {
     }
 
     public BusinessResponseDTO approveBusiness(Long businessId) {
-        return changeStatus(businessId, BusinessStatus.APPROVED);
+        return changeStatus(businessId, BusinessStatus.APPROVED, null);
     }
 
-    public BusinessResponseDTO rejectBusiness(Long businessId) {
-        return changeStatus(businessId, BusinessStatus.REJECTED);
+    public BusinessResponseDTO rejectBusiness(Long businessId, String reason) {
+        return changeStatus(businessId, BusinessStatus.REJECTED,
+                optional(com.conectacaboverde.admin.AdminAccess.optional(reason, 500)));
     }
 
-    private BusinessResponseDTO changeStatus(Long businessId, BusinessStatus status) {
+    // The owner asks for a new review of a rejected business; approval still belongs to staff.
+    public BusinessResponseDTO resubmitBusiness(Long businessId, User currentUser) {
+        Business business = lockOwnedBusiness(businessId, currentUser);
+        if (business.getStatus() != BusinessStatus.REJECTED)
+            throw new org.springframework.web.server.ResponseStatusException(
+                    org.springframework.http.HttpStatus.CONFLICT, "Só pode voltar a submeter um negócio rejeitado.");
+        business.setStatus(BusinessStatus.PENDING);
+        business.setRejectionReason(null);
+        return toResponse(businessRepository.saveAndFlush(business));
+    }
+
+    private BusinessResponseDTO changeStatus(Long businessId, BusinessStatus status, String rejectionReason) {
         Business business = businessRepository.lockById(businessId).orElseThrow(()->new BusinessNotFoundException("Negócio não encontrado"));
         if(status==BusinessStatus.APPROVED&&business.getOwner().isSuspended())throw com.conectacaboverde.admin.AdminAccess.bad("O proprietário está suspenso.");
         audit.record("STATUS","business",businessId.toString(),business.getStatus()+" → "+status);
         business.setStatus(status);
+        business.setRejectionReason(rejectionReason);
         return toResponse(businessRepository.saveAndFlush(business));
     }
 
     public BusinessResponseDTO updateBusiness(Long businessId, BusinessRequestDTO requestDTO, User currentUser) {
-        Business business = findOwnedBusiness(businessId, currentUser);
+        Business business = lockOwnedBusiness(businessId, currentUser);
+        var approvedContent = reviewedContent(business);
         applyFields(business, requestDTO);
+        if (business.getStatus() == BusinessStatus.APPROVED && !approvedContent.equals(reviewedContent(business)))
+            business.setStatus(BusinessStatus.PENDING);
         return toResponse(businessRepository.saveAndFlush(business));
     }
 
@@ -109,13 +125,19 @@ public class BusinessService {
         businessRepository.delete(business);
     }
 
-    private Business findBusiness(Long id) {
-        return businessRepository.findById(id)
-                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
+    // Content staff approve. Hours, contacts (phone, WhatsApp, e-mail) and location are left out: they stay live.
+    // Mirrored by changesNeedReview in frontend/lib/business.ts, which only drives the warning.
+    private static List<String> reviewedContent(Business b) {
+        return java.util.stream.Stream.of(b.getName(), b.getDescription(), b.getTagline(), b.getServices(),
+                        b.getWebsite(), b.getFacebook(), b.getInstagram(), b.getLinkedin(),
+                        b.getSubcategory() == null ? null : b.getSubcategory().getId())
+                .map(value -> value == null ? "" : value.replace("\r\n", "\n").trim()).toList();
     }
 
-    private Business findOwnedBusiness(Long id, User user) {
-        Business business = findBusiness(id);
+    // Locked so that an edit and a moderation decision cannot overwrite each other.
+    private Business lockOwnedBusiness(Long id, User user) {
+        Business business = businessRepository.lockById(id)
+                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
         if (!business.getOwner().getId().equals(user.getId())) {
             throw new UnauthorizedBusinessAccessException("Não tem permissão para aceder a este negócio");
         }
@@ -176,6 +198,7 @@ public class BusinessService {
 
     public BusinessResponseDTO toPublicResponse(Business business) {
         var response = toResponse(business);
+        response.setRejectionReason(null);
         // Explicit privacy modes conceal the stored address from public profiles/API, not just the map.
         if (business.getMapVisibility() == MapVisibility.AREA || business.getMapVisibility() == MapVisibility.NONE)
             response.setAddress(null);
@@ -236,6 +259,7 @@ public class BusinessService {
             response.setMapLongitude(business.getMapLongitude());
         }
         response.setStatus(business.getStatus());
+        response.setRejectionReason(business.getRejectionReason());
         response.setOwnerId(business.getOwner().getId());
         response.setCreatedAt(business.getCreatedAt());
         response.setUpdatedAt(business.getUpdatedAt());

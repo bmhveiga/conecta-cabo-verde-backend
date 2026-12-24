@@ -79,8 +79,13 @@ public class MarketService {
   l.contact=required(d.contact(),1,30);l.contactValue=required(d.contactValue(),3,160);
   if("Email".equals(l.contact)){if(!l.contactValue.matches("[^\\s@]+@[^\\s@]+\\.[^\\s@]+"))throw bad("E-mail de contacto inválido.");}
   else if(!Set.of("Telefone","WhatsApp").contains(l.contact)||!l.contactValue.matches("\\+?[0-9 ()-]{7,25}")||l.contactValue.replaceAll("\\D","").length()<7)throw bad("Número de contacto inválido.");
+  Long linked=l.businessId;String approvedName=l.advertiser;
   l.businessId=d.businessId();l.advertiser=u.getFullName();
-  if(l.businessId!=null){var b=businesses.findById(l.businessId).filter(x->x.getOwner().getId().equals(u.getId())&&x.getStatus()==BusinessStatus.APPROVED).orElseThrow(MarketService::forbidden);l.advertiser=b.getName();}
+  if(l.businessId!=null){var b=businesses.findById(l.businessId).filter(x->x.getOwner().getId().equals(u.getId())).orElseThrow(MarketService::forbidden);
+   if(b.getStatus()==BusinessStatus.APPROVED)l.advertiser=b.getName();
+   // An ad linked before the business returned to review stays editable, showing the last approved name.
+   else if(b.getStatus()==BusinessStatus.PENDING&&l.businessId.equals(linked))l.advertiser=approvedName;
+   else throw forbidden();}
   Map<String,String> attrs=d.attributes()==null?Map.of():d.attributes();
   List<String> keys=switch(l.categoryId){case "emprego"->List.of("regime","requisitos");case "imobiliario"->List.of("Terrenos","Espaços comerciais").contains(l.subcategory)?List.of("imovel"):List.of("imovel","quartos");case "veiculos"->"Peças e acessórios".equals(l.subcategory)?List.of():List.of("marca","modelo","ano","quilometragem");case "servicos"->List.of("disponibilidade");default->List.of();};
   if(!keys.containsAll(attrs.keySet()))throw bad("Características inválidas.");

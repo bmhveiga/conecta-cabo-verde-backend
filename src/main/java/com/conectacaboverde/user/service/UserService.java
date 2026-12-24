@@ -16,7 +16,6 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
@@ -45,6 +44,10 @@ public class UserService {
         this.market = market;this.activities=activities;this.config=config;this.audit=audit;
     }
 
+    public static String normalizeEmail(String email) {
+        return email.trim().toLowerCase(java.util.Locale.ROOT);
+    }
+
     public UserResponseDTO createUser(UserRequestDTO requestDTO){
         if (!"true".equals(config.value("registration","true"))) throw new ResponseStatusException(HttpStatus.FORBIDDEN,"Registo temporariamente indisponível.");
         if (requestDTO.getRole() != null && requestDTO.getRole().canModerate()) {
@@ -52,20 +55,26 @@ public class UserService {
         }
 
 
-        Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
+        String email = normalizeEmail(requestDTO.getEmail());
 
-        if (existingUser.isPresent()) {
+        if (!userRepository.findAllByEmailIgnoreCaseOrderById(email).isEmpty()) {
             throw new EmailAlreadyExistsException("Este e-mail já está registado");
         }
         User user = new User();
         user.setFullName(requestDTO.getFullName());
-        user.setEmail(requestDTO.getEmail());
+        user.setEmail(email);
         user.setPassword(passwordEncoder.encode(requestDTO.getPassword()));
         user.setRole(requestDTO.getRole() == null ? Role.USER : requestDTO.getRole());
         user.setCreatedAt(java.time.LocalDateTime.now());
         user.setUpdatedAt(user.getCreatedAt());
         user.setSuspended(false);
-        User savedUser = userRepository.save(user);
+        User savedUser;
+        try {
+            savedUser = userRepository.saveAndFlush(user);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            // Two simultaneous registrations: the unique constraint decides.
+            throw new EmailAlreadyExistsException("Este e-mail já está registado");
+        }
         UserResponseDTO responseDTO = new UserResponseDTO();
         responseDTO.setId(savedUser.getId());
         responseDTO.setFullName(savedUser.getFullName());
@@ -118,22 +127,15 @@ public class UserService {
 
     public LoginResponseDTO login(LoginRequestDTO requestDTO) {
 
-        Optional<User> existingUser = userRepository.findByEmail(requestDTO.getEmail());
-
-        if (existingUser.isEmpty()) {
-            throw new InvalidCredentialsException("E-mail ou palavra-passe inválidos");
-        }
-
-        User user = existingUser.get();
-
-        boolean passwordMatches = passwordEncoder.matches(
-                requestDTO.getPassword(),
-                user.getPassword()
-        );
-
-        if (!passwordMatches || user.isSuspended()) {
-            throw new InvalidCredentialsException("E-mail ou palavra-passe inválidos");
-        }
+        String typed = requestDTO.getEmail().trim();
+        // Older duplicates that differ only in capitals stay reachable: the exact spelling is tried first,
+        // and the password decides which account opens.
+        User user = userRepository.findAllByEmailIgnoreCaseOrderById(typed).stream()
+                .sorted(java.util.Comparator.comparing(candidate -> !candidate.getEmail().equals(typed)))
+                .filter(candidate -> !candidate.isSuspended()
+                        && passwordEncoder.matches(requestDTO.getPassword(), candidate.getPassword()))
+                .findFirst()
+                .orElseThrow(() -> new InvalidCredentialsException("E-mail ou palavra-passe inválidos"));
 
         String token = jwtService.generateToken(user.getEmail(), user.getRole().name());
 

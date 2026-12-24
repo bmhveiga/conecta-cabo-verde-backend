@@ -109,8 +109,9 @@ public class DemoProviderSeed implements CommandLineRunner {
 
             User owner = users.findByEmail("demo.owner@example.test").orElseThrow();
             var existing = businesses.findByOwnerId(owner.getId());
-            var auth = UsernamePasswordAuthenticationToken.authenticated(owner.getEmail(), null,
-                    List.of(new SimpleGrantedAuthority("ROLE_BUSINESS_OWNER")));
+            // Acts as staff: a photo uploaded by the owner would send the approved example back to review.
+            var auth = UsernamePasswordAuthenticationToken.authenticated("demo-provider-seed", null,
+                    List.of(new SimpleGrantedAuthority("ROLE_ADMIN")));
 
             for (Example example : EXAMPLES) {
                 String email = example.key() + EXAMPLE_SUFFIX;
