@@ -102,9 +102,12 @@ try {
   await check("/",".home-hero","home-again");
   await page.waitForLoadState("networkidle");
   await page.locator(".business-card-link").first().click();
-  await page.locator(".business-preview[open]").waitFor();
+  await page.locator(".directory-preview[open]").waitFor();
+  const homePreview=await page.locator(".directory-preview[open]").boundingBox();
+  assert.ok(homePreview.x>=0&&homePreview.y>=0&&homePreview.x+homePreview.width<=width&&homePreview.y+homePreview.height<=(width<768?844:900),"home preview is fully on screen "+JSON.stringify(homePreview));
   await page.keyboard.press("Escape");
-  await page.locator(".business-preview[open]").waitFor({state:"hidden"});
+  await page.locator(".directory-preview[open]").waitFor({state:"hidden"});
+  assert.ok(await page.locator(".business-card-link").first().evaluate(el=>document.activeElement===el),"home focus restored");
   await check("/negocios",".home-business-grid","directory");
   const featured=rows.find(row=>row.images?.some(image=>image.type==="COVER"))??rows[0];
   await page.waitForLoadState("networkidle");
