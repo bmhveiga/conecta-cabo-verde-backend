@@ -36,7 +36,7 @@ try {
    assert.equal(await logo.getAttribute("src"),admin?"/brand/logo-dark.svg":"/brand/logo.svg");
    if(!admin)assert.equal(await page.locator(".site-footer .brand-lockup").getAttribute("src"),"/brand/logo-dark.svg");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow "+path+" "+width);
-   if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
+   if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.race([Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))),new Promise(done=>setTimeout(done,10000))]));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
   };
   async function checkDetail(selector, photoSelector) {
    const dimensions=await page.locator(selector).evaluate((el,photoSelector)=>{
@@ -180,7 +180,7 @@ try {
    assert.equal(await bar.count()===1&&await bar.isVisible(),phone,label+" contact bar "+width);
    assert.equal(await page.locator(main).isVisible(),!phone,label+" main contact "+width);
    const box=await (phone?bar:page.locator(main)).boundingBox();
-   assert.ok(box.height>=(phone||label==="ad"?44:36)&&box.y+box.height<=(phone?844:590)+1,label+" contact in the first view "+JSON.stringify(box));
+   assert.ok(box.height>=(phone?44:36)&&box.y+box.height<=(phone?844:590)+1,label+" contact in the first view "+JSON.stringify(box));
   }
   await check("/businesses/"+featured.id,".business-page","profile");
   const cover=await page.locator(".business-band .profile-cover").boundingBox();
