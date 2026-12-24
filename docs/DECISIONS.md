@@ -9,3 +9,10 @@
 - Founder administration separate from ordinary accounts; least privilege, audit and aggregate analytics. No blanket access to future private ERP records.
 - Preserve data, use additive migrations, no force pushes or unauthorized merges/deployments. Production security and operations gates remain.
 - Deferred: experiences, digital school, events, community; future initiatives in FUTURE_INITIATIVES.md are exploratory. Pricing and release dates undecided.
+
+## Commercial and release decisions
+- Free account and free core directory/market/activity publication; direct contact and external arrangements. Future experiences should also support direct contact. No mandatory reservation or commission for these services.
+- Provisional Digital School 75% creator / 25% platform split; only after payment settlement feasibility and cost validation. Free publishing is intended. No payment provider selected or sales implemented. Protect course entitlements and Os meus cursos.
+- Optional Kria Pro after demand validation and aggregated, privacy-preserving feature adoption. No confirmed subscription amount or payment system.
+- Production launch and ERP development are separate tracks. Domain registration was deferred; no ownership or deployment claim. Do not enable previews or demo data in production.
+- Use the public repository for technical/product coordination; keep private business strategy and personal brand concepts elsewhere.

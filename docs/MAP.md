@@ -1,5 +1,7 @@
 # Development 06 — Mapa Interativo
 
+**Current status:** later Mercado and activities modules add actual published content layers when enabled. Preview entries remain clearly labeled. See [current features](FEATURES.md), [Mercado](CLASSIFIEDS.md) and [activities](ACTIVITIES.md). Earlier phase descriptions below record Development 06.
+
 ## Scope and navigation
 The Portuguese /mapa route integrates domestic business discovery with independent layers for Negócios e serviços, Mercado, Experiências, Escola Digital, Comunidade and Eventos. Use the Cabo Verde, Diáspora and global views, parent-dependent geographic selectors, text/category filters, viewport filtering, cluster zoom, result selection and reset. Filters are shareable URL parameters. The diaspora scope follows the existing diaspora flag independently; the preview module allowlist governs non-business layers. Entries from unreleased modules are explicitly fictional, read-only previews. There are no live international business registrations or purchases in this delivery.
 

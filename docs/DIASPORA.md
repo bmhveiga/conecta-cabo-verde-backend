@@ -1,4 +1,6 @@
-# Development 05 — Diáspora and geography
+# Development 05 — Diáspora and geography (foundation)
+
+**Current status:** the international discovery page remains a labeled example preview. Later personal, Mercado and activities modules persist their international geography selections; Business international registration is still pending. Map/search are implemented in later phases. The original phase-specific scope below is historical where it describes missing backend data or coordinates.
 
 ## Delivery and boundaries
 Diáspora is an international discovery context, not an island or a new primary module. /diaspora is a read-only preview, with independent server-side visibility, noindex/nofollow and 26 explicitly fictional examples (5 business, 5 market, 4 each experiences, learning, community and events). Existing illustrative media are reused; they do not depict verified providers or actual events. No fake contacts, dates, prices, accounts or database records. No live location tracking.

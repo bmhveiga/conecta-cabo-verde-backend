@@ -114,7 +114,7 @@ The homepage prioritizes twelve service and producer shortcuts (home baking and 
 
 ### Platform navigation and future module previews
 
-konekta.cv has one shared module navigation, a contextual secondary navigation and one account area. The working directory is available at `/negocios` as well as the homepage. Independent previews include `/experiencias`, `/escola-digital`, `/mercado`, `/comunidade` and `/eventos`. The community preview has fictional discussions and theme/location filters; events has nine fictional listings with illustrative AI-generated photography, dates, prices, category, island and municipality filters. Mercado now offers a 30-ad classifieds preview with filtering, detail routes and a validated local-only publication form. No posting, bookings, payments, courses, real events or backend tables are implemented by these previews. See [Classifieds architecture and limitations](docs/CLASSIFIEDS.md).
+konekta.cv has one shared module navigation, contextual navigation and a personal account. The directory at `/negocios` is functional. Mercado and Aulas e Atividades are functional when enabled; Experiências, Escola Digital, Comunidade and Eventos remain independent previews. See [current feature inventory](docs/FEATURES.md) and [project status](docs/PROJECT_STATUS.md).
 
 The local demo shows all five previews by default; outside demo mode they are hidden by default. To override the server-side preview allowlist, create/edit `frontend/.env.local`:
 
@@ -132,7 +132,7 @@ Run `node --experimental-strip-types --test scripts/modules.test.mjs` from `fron
 
 ## Engineering foundations and design system
 
-Start with [AGENTS.md](AGENTS.md) for contributor/AI instructions. The [vision](docs/VISION.md), [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [features](docs/FEATURES.md), [roadmap](docs/ROADMAP.md), [testing](docs/TESTING.md) and [deployment](docs/DEPLOYMENT.md) documents distinguish implemented behavior from future decisions.
+Start with [AGENTS.md](AGENTS.md) and [CLAUDE.md](CLAUDE.md) for contributor/AI instructions. Read [HANDOVER](docs/HANDOVER.md), [product strategy](docs/PRODUCT_STRATEGY.md), [ecosystem](docs/ECOSYSTEM.md), and [current project status](docs/PROJECT_STATUS.md). The [vision](docs/VISION.md), [architecture](docs/ARCHITECTURE.md), [design system](docs/DESIGN_SYSTEM.md), [features](docs/FEATURES.md), [roadmap](docs/ROADMAP.md), [testing](docs/TESTING.md) and [deployment](docs/DEPLOYMENT.md) documents distinguish implemented behavior from future decisions.
 
 The development reference page is available at http://127.0.0.1:3000/design in the demo or development mode. Use `CONECTA_DESIGN_ENABLED=false` in `frontend/.env.local` to hide it; explicit true enables it in other environments. It is not linked in public navigation, is noindex, and is disabled by default in non-demo production. It uses shared components and fictional local examples without changing records. No database migration, Java changes or new runtime dependencies.
 
@@ -180,3 +180,7 @@ unchanged. Configure `SITE_URL` only after verifying the deployment origin.
 
 ### Development 13.1 — UX refinement
 Business cards open a quick preview, with direct contact and a link to the compact full profile. Existing deep links remain valid. The public endpoints `GET /api/businesses/public/{id}` and `GET /api/businesses/public/{id}/related` return approved visible businesses and up to three related records; the primary profile no longer loads the whole directory. Analytics run after the response and supplementary sections stream separately. No schema changes are needed: activities can save `priceMode: "nao-indicado"` with a null amount and an empty rules array (excluded from date-filtered agenda results). Existing prices and schedules remain intact.
+
+
+## Development 13.2 and Kria foundation
+Shared detail widths, square listing images, compact categories and consistent responsive proportions. The professional workspace at /owner includes listing counts, search and on-demand editing/images. Kria Negócio at /owner?view=kria is a private workspace preview only; no finance or client data exists yet. See [Kria roadmap](docs/KRIA_NEGOCIO.md).

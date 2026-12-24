@@ -41,3 +41,7 @@ Set CONECTA_SEARCH_ENABLED=true on Java and Next to release global search; defau
 Brand metadata: set `SITE_URL` to the verified public origin (e.g. the actual HTTPS
 site URL) after domain registration and DNS setup; leave unset for local demo.
 The repository does not assume possession of the brand's matching domain.
+
+## Current module controls
+
+The Windows demo activates functional Mercado and Aulas e Atividades. For non-demo, configure `CONECTA_MERCADO_MODE` (hidden/preview/functional) on Java and Next and `CONECTA_ACTIVITIES_MODE` (hidden/functional) on Java. The public platform state from Java drives frontend module visibility. Super-admin stored settings take precedence over defaults; emergency `CONECTA_MODULES_EMERGENCY_HIDDEN` overrides them. See [ADMINISTRATION](ADMINISTRATION.md), [ACTIVITIES](ACTIVITIES.md) and README Development 09. Verify actual effective state rather than assuming environment defaults. Leave unreleased previews and fictional diaspora discovery hidden for production; no demo images/data or default demo accounts in public use. Kria preview does not represent a functional ERP release. Domain and real production infrastructure remain unconfigured.

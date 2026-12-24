@@ -1,5 +1,7 @@
 # Development 07 — Pesquisa Global
 
+**Current status:** later Mercado and Aulas e Atividades releases add functional search adapters. Respect publication, expiry, moderation and module visibility. The initial preview-specific descriptions below are historical. See [current features](FEATURES.md).
+
 ## Scope
 /pesquisa unifies approved persisted domestic businesses and enabled existing preview content. The six module IDs and geography IDs are reused. Diaspora preview respects both the diaspora flag and module allowlist. Every fictional result is labeled. No new production listings, accounts, payments, registrations or external search dependencies. The header search icon is globally available when enabled; module searches are preserved. Default presentation is a compact ranked result list (two columns at wide desktop), with tabs, counts, dependent geography filters, categories, online-only, title/newest/relevance sorting, pagination and recent searches stored locally with individual removal and clear-all. Search submissions, not keystrokes, are stored (six entries). User-entered queries are not logged by application code. Infrastructure access logs may log URLs; configure redaction and retention before production.
 

@@ -1,4 +1,6 @@
-# Development 04 — Mercado / Classificados
+# Development 04 — Mercado / Classificados (historical preview)
+
+**Current status (Development 09 onward):** functional Mercado is implemented when enabled. It supports real free classifieds, owner actions, images, expiration/renewal, favorites, reports, moderation and selected public contact, with no checkout or commission. Set `CONECTA_MERCADO_MODE=functional` on both servers (the Windows demo does this). `preview` retains the fictional workflow described below; `hidden` disables it. See [README Development 09](../README.md#development-09--mercado-funcional) for current API and data details. The remainder records the original Development 04 scope, not the current functional backend.
 The permanent business directory remains independent. Mercado is a **fictional, interactive preview**, not a live advertising, recruitment, housing or commerce service. The canonical module order is Início, Negócios e serviços, Mercado, Experiências, Escola Digital, Comunidade, Eventos; the six future cards follow that order.
 
 ## Preview routes

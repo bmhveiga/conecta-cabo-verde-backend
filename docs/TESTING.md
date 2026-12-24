@@ -58,3 +58,6 @@ branded page titles and loaded header/footer/admin logos while preserving the fu
 responsive layout matrix, feature switches and business workflows.
 
 Development 13.1: the existing connected Chromium test checks the quick preview, keyboard dismissal, focus/scroll restoration, full-page navigation, compact profile width and absence of price in activity cards. It logs click-to-preview, full-profile transition and targeted API timing at each viewport. These timings reflect the CI/demo environment, not a production SLA. Backend tests cover pending/rejected public detail, related listings and flexible activities remaining discoverable outside agenda filters.
+
+
+Kria foundation: connected `redesign-browser.mjs` checks owner listing rows, on-demand new/edit forms, image panel, search and Kria business selection at desktop and phone widths. Backend and existing frontend checks remain active. See [PROJECT_STATUS](PROJECT_STATUS.md) for baseline run evidence. Documentation-only handover changes do not rerun runtime tests or assert new production readiness.
