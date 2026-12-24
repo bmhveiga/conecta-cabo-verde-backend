@@ -26,6 +26,19 @@ try {
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"horizontal overflow "+path+" "+width);
    if([390,1440].includes(width)){await page.locator("img[loading=lazy]").evaluateAll(images=>images.forEach(image=>image.loading="eager"));await page.evaluate(()=>Promise.all([...document.images].map(image=>image.decode().catch(()=>{}))));await page.screenshot({path:folder+"/"+name+"-"+width+".png",fullPage:true,animations:"disabled"});}
   };
+  async function checkDetail(selector, photoSelector) {
+   const dimensions=await page.locator(selector).evaluate((el,photoSelector)=>{
+    const rect=el.getBoundingClientRect();
+    const photo=el.querySelector(photoSelector)?.getBoundingClientRect();
+    return {width:rect.width,center:rect.x+rect.width/2,photoHeight:photo?.height??0,
+     title:parseFloat(getComputedStyle(el.querySelector("h1")).fontSize),
+     columns:getComputedStyle(el).gridTemplateColumns.split(" ").length};
+   },photoSelector);
+   assert.ok(dimensions.width<=801&&Math.abs(dimensions.center-width/2)<2,JSON.stringify(dimensions));
+   assert.ok(dimensions.photoHeight<=231&&dimensions.title<=25,JSON.stringify(dimensions));
+   assert.equal(dimensions.columns,width<=760?1:2);
+   console.log(selector,width,dimensions);
+  }
   await check("/",".home-hero","home");
   const measure=await page.evaluate(()=>{
    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
@@ -54,6 +67,15 @@ try {
   assert.equal(await page.locator(".home-hero-search").count(),0,"no duplicate global search");
   assert.ok(await page.evaluate(()=>document.fonts.check("700 18px Manrope")&&getComputedStyle(document.body).fontFamily.includes("Manrope")));
   assert.ok(await page.locator(".category-circle").first().evaluate(e=>getComputedStyle(e).borderRadius==="50%"));
+  const categories=await page.locator(".home-category").evaluateAll(elements=>elements.map(el=>({
+   top:el.getBoundingClientRect().top,
+   diameter:el.querySelector(".category-circle").getBoundingClientRect().width,
+   count:el.querySelector(".home-category-count").getBoundingClientRect().top
+  })));
+  assert.ok(categories.every(c=>c.diameter<=62&&c.diameter>=44));
+  for(const item of categories)assert.ok(categories.filter(c=>c.top===item.top).every(c=>Math.abs(c.count-item.count)<1),"counts align within each row");
+  assert.ok(await page.locator(".business-card,.business-card-link,.business-card-media,.business-card .card-cover,.business-card .card-logo,.shelf-photo").evaluateAll(els=>els.length>0&&els.every(el=>getComputedStyle(el).borderRadius==="0px")),"square listing media");
+  if([390,1440].includes(width))await page.locator(".home-categories").screenshot({path:folder+"/categories-"+width+".png"});
   // The SSR controls can appear before Next.js has attached event handlers.
   await page.waitForLoadState("networkidle");
   await page.locator('[data-category-id="homemade-food"]').click();
@@ -111,10 +133,18 @@ try {
   }
   await check("/mercado",".classified-card","market");
   await check("/mercado/"+ad.id,".classified-detail-grid","market-detail");
+  await checkDetail(".classified-detail-grid",".classified-gallery>img");
   await check("/atividades",".activity-card","activities");
   assert.equal(await page.locator(".activity-card>strong").count(),0,"no price on discovery cards");
   await check("/atividades?view=agenda",".activity-week","agenda");
   await check("/atividades/"+activity.id,".activity-detail","activity-detail");
+  await checkDetail(".activity-detail",".activity-cover");
+  assert.equal(await page.locator(".activity-detail h1").innerText(),activity.data.title);
+  const sessions=page.locator(".activity-facts details");
+  if(await sessions.count()){
+    await sessions.locator("summary").click();
+    await sessions.locator("time").first().waitFor();
+  }
   await check("/pesquisa?q=capoeira",".global-search-page","search");
   await check("/mapa",".map-workspace","map");
   if([390,1440].includes(width)){
@@ -128,4 +158,29 @@ try {
   assert.deepEqual(errors,[],width+" JS errors");console.log("Development 12 layout passed:",width);
   await page.close();
  }
+ // An independent provider without media or fixed hours should still fit a narrow phone.
+ const page=await browser.newPage({viewport:{width:360,height:780}});
+ const api=page.request;
+ const credentials={email:"layout-"+Date.now()+"@example.test",password:"LayoutTest123!"};
+ const login=async data=>assert.ok((await api.post(base+"/api/session",{data})).ok());
+ assert.ok((await api.post(base+"/api/backend/users",{data:{...credentials,fullName:"Maria"}})).ok());
+ await login(credentials);
+ const root=base+"/api/backend/atividades";
+ const draft={title:"Pilates individual",description:"Sessões de prática individual",categoryId:"fitness",
+  subcategory:"Pilates",instructor:"Maria",level:"Todos",language:"Português",format:"Presencial",
+  groupType:"Individual",priceMode:"nao-indicado",currency:"CVE",country:"CV",region:"santiago",
+  city:"praia",zone:"Atlantic/Cape_Verde",
+  contacts:{Email:"professora"+"a".repeat(48)+"@example.test"},rules:[],exceptions:[]};
+ const created=await api.post(root+"/mine",{data:draft});
+ assert.equal(created.status(),201,await created.text());
+ const {id}=await created.json();
+ assert.ok((await api.put(root+"/mine/"+id+"/action",{data:{action:"publish"}})).ok());
+ await login({email:"demo.admin@example.test",password:"DemoAdmin123!"});
+ assert.ok((await api.put(base+"/api/backend/admin/activities/"+id+"/status",{data:{action:"approve",reason:"Teste de apresentação"}})).ok());
+ await page.goto(base+"/atividades/"+id);
+ await page.getByText("Horário a combinar diretamente.",{exact:true}).waitFor();
+ assert.equal(await page.locator(".activity-cover,.activity-fee,.activity-placeholder,.activity-time").count(),0);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"long activity contacts wrap");
+ await page.screenshot({path:folder+"/flexible-class-360.png",fullPage:true});
+ await page.close();
 }finally{await browser.close();}

@@ -34,6 +34,13 @@ The compact Concept D layout is unchanged.
 
 ## Development 13.1 — compact discovery and quick business preview
 - Native zoom; keep six to seven desktop discovery cards, two on phones. Increase section and heading spacing rather than enlarging cards.
-- Photo-led cards use rounded media, minimal borders and concise metadata. A normal click on a directory card opens the native accessible dialog immediately from its public listing data; modified clicks and direct URLs still navigate to the full profile. Escape, close and backdrop restore focus and browsing position.
+- Photo-led cards use square-cornered media, minimal borders and concise metadata. A normal click on a directory card opens the native accessible dialog immediately from its public listing data; modified clicks and direct URLs still navigate to the full profile. Escape, close and backdrop restore focus and browsing position.
 - The full business profile is centered at up to 800px. A cover and optional information sections only appear when data exists.
 - Activity discovery cards do not display prices or times. An activity may have an undisclosed price and zero weekly recurrence rules; scheduled sessions remain in the weekly agenda.
+
+## Development 13.2 — unified scale
+
+- Use the shared page, section, detail and card title sizes in `frontend/styles/tokens.css`. The homepage banner retains its display heading. Avoid global scaling.
+- Category controls keep circular photos (44–62px) and align the registration counts within each row. Listings use square corners, including covers, logos, placeholders and business previews. Buttons retain their control styling.
+- Business, Mercado and activity details share an 800px maximum content width. Activity and Mercado details stack at 760px. Keep class title and location above the photograph. Weekly times are visible, individual upcoming dates expand on demand. Omit empty media and related groups.
+- Run `frontend/scripts/redesign-browser.mjs` with the connected demo as in CI. It checks alignment, corner radii, widths, photo heights, schedules and an unscheduled, photo-free class with a long public email.
