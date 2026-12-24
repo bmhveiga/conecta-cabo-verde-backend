@@ -1,13 +1,14 @@
 import "../styles/home.css";
-import { serverModules,serverMode,serverMap,serverDiaspora,platformState,serverBusiness,serverSearch,featuredFirst } from "@/lib/platform-server";
-import { BusinessSearch } from "@/components/business-search";
+import { serverModules,serverMode,serverDiaspora,platformState,serverBusiness,serverSearch,featuredFirst } from "@/lib/platform-server";
+import { BusinessRow, ComingSoon } from "@/components/home/rows";
 import { HomeDiscovery } from "@/components/home-discovery";
-import { ExploreAreas, HomeShell, HomeVision } from "@/components/home-sections";
+import { HomeVision } from "@/components/home/end";
+import { HomeShell } from "@/components/home/shell";
 import { HomeBanner } from "@/components/home/banner";
 import { HomeSearch } from "@/components/home/home-search";
 import { businessCategories, marketCategories, activityCategories } from "@/lib/home-search-server";
 import { HomeNumbers } from "@/components/home/numbers";
-import { bannerAreas, welcomeText, type BannerState, type HomeAreaId } from "@/lib/home-areas";
+import { areaTexts, bannerAreas, welcomeText, type BannerState, type HomeAreaId } from "@/lib/home-areas";
 import { imageUrl } from "@/lib/media";
 import type { Business } from "@/lib/business";
 import { loadDirectory } from "@/lib/directory-data";
@@ -25,7 +26,7 @@ function businessPhotos(businesses: Business[]): string[] {
 }
 
 export default async function Home() {
-  const [state,businessEnabled,previews,mode,diaspora,map,searchEnabled,directory]=await Promise.all([platformState(),serverBusiness(),serverModules(),serverMode(),serverDiaspora(),serverMap(),serverSearch(),loadDirectory()]);
+  const [state,businessEnabled,previews,mode,diaspora,searchEnabled,directory]=await Promise.all([platformState(),serverBusiness(),serverModules(),serverMode(),serverDiaspora(),serverSearch(),loadDirectory()]);
   const marketFunctional=mode==="functional",activities=previews.some(p=>p.id==="atividades");
   const {catalog,error,listHref,session}=directory;
   const businesses=featuredFirst(directory.businesses,state.featured,"business");
@@ -36,11 +37,12 @@ export default async function Home() {
   const {bannerTitle,bannerText,bannerImage,bannerLink}=state.content;
   const welcome:BannerState={id:"",title:bannerTitle||welcomeText.title,highlight:bannerTitle?"":welcomeText.highlight,text:bannerText||welcomeText.text,photos:[{src:bannerImage||welcomeText.photo,position:"50% 50%"}],
     ...(businessEnabled?{main:{label:"Explorar negócios →",href:"#directory"},second:{label:"Registar negócio",href:listHref}}:areas[0]?{main:areas[0].main}:{})};
-  const discovery=<><HomeDiscovery islands={catalog.islands} market={marketFunctional} activities={activities} state={state}/><ExploreAreas modules={previews} marketFunctional={marketFunctional}/></>;
-  return <HomeShell className="conecta-home inicio"><HomeBanner welcome={welcome} areas={areas} moreLink={bannerLink}>
+  const upcoming=areas.filter(a=>a.preview).map(a=>({name:a.name!,summary:a.summary!,href:a.main!.href,photo:areaTexts[a.id as HomeAreaId].photos[0]}));
+  return <HomeShell end={<HomeVision listHref={listHref} signedIn={!!session}/>}><HomeBanner welcome={welcome} areas={areas} moreLink={bannerLink}>
     {businessEnabled&&!error&&<HomeNumbers businesses={businesses.length} islands={islands.length} categories={catalog.categories.length} diaspora={diaspora}/>}
     {searchEnabled&&<HomeSearch data={search}/>}
-    {businessEnabled?<BusinessSearch signedIn={!!session} businesses={businesses} catalog={catalog} error={error} diasporaEnabled={diaspora} mapEnabled={map} discoverySections={discovery}/>:discovery}
-    <HomeVision listHref={listHref} signedIn={!!session}/>
+    {businessEnabled&&<BusinessRow businesses={businesses.slice(0,12)} error={error} signedIn={!!session}/>}
+    <HomeDiscovery islands={catalog.islands} market={marketFunctional} activities={activities} state={state}/>
+    <ComingSoon areas={upcoming}/>
   </HomeBanner></HomeShell>;
 }
