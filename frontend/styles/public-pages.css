@@ -75,41 +75,46 @@ body:has(.directory-preview[open]){overflow:hidden}
 .page-related :is(.business-grid,.activity-grid,.classified-grid){margin-top:12px;grid-template-columns:repeat(6,minmax(0,1fr))}
 .page-contact-bar{display:none}
 
-/* Business page */
+/* Business page: narrower than the other pages so everything stays close together. */
+.business-page{font-size:13.5px}
+.business-page .page-width{max-width:calc(780px + 2*var(--layout-pad))}
+.business-page h2{font-size:15px}
 .business-band{background:var(--cv-brand-emerald);color:#fff}
-.business-band>.page-width{display:grid;grid-template-columns:minmax(0,1fr) 200px;gap:0 32px;align-items:center}
-.business-band-text{min-width:0;padding:14px 0}
-.business-band .profile-cover{width:200px;height:200px;margin:14px 0;border-radius:var(--cv-radius-card);box-shadow:none}
-.business-band .profile-cover-action{right:8px;bottom:8px;padding:5px 10px;font-size:12px}
+.business-band>.page-width{display:grid;grid-template-columns:minmax(0,1fr) 160px;gap:0 24px;align-items:center}
+.business-band-text{min-width:0;padding:10px 0}
+.business-band .profile-cover{width:160px;height:160px;margin:12px 0;border-radius:var(--cv-radius-card);box-shadow:none}
+.business-band .profile-cover-action{right:6px;bottom:6px;padding:4px 8px;font-size:12px}
 .business-band .page-crumbs{display:flex;flex-wrap:wrap;gap:4px 8px;font-size:13px;color:#d3e6e0}
 .business-band .page-crumbs a{color:#fff;font-weight:700;text-decoration:none}
 .business-band .page-crumbs a:hover{text-decoration:underline}
-.business-band-name{display:flex;align-items:center;gap:12px;margin-top:6px}
-.business-band-name .profile-emblem{flex:none;width:48px;height:48px;margin:0;border:0;border-radius:var(--cv-radius);box-shadow:none;background:#fff}
-.business-band h1{margin:0;font-size:clamp(22px,2.2vw,27px);line-height:1.15;letter-spacing:-.026em}
-.business-band :is(.business-band-tagline,.business-band-place){margin:4px 0 0;font-size:14px;line-height:1.4;color:#d3e6e0}
+.business-band-name{display:flex;align-items:center;gap:10px;margin-top:2px}
+.business-band-name .profile-emblem{flex:none;width:40px;height:40px;margin:0;border:0;border-radius:var(--cv-radius);box-shadow:none;background:#fff}
+.business-band h1{margin:0;font-size:22px;line-height:1.15;letter-spacing:-.026em}
+.business-band :is(.business-band-tagline,.business-band-place){margin:2px 0 0;font-size:13.5px;line-height:1.4;color:#d3e6e0}
 .business-band .business-band-tagline{color:#fff}
-.business-band-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.business-band-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .page-gold{display:inline-flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:8px 20px;border-radius:var(--cv-radius);background:var(--cv-brand-gold);color:var(--cv-brand-emerald);font-size:14px;font-weight:700;text-decoration:none}
 .page-gold:hover{background:#ffdf94}
 .business-band-actions .profile-outline{border-color:#7fb0a4;background:transparent;color:#fff}
 .business-band-actions .profile-outline:hover{background:#1c5a53}
 .business-band-actions .favorite-control small{color:#ffd9d2}
-.business-body{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:20px 32px;align-items:start;padding-block:16px 20px}
+.business-body{display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:16px 24px;align-items:start;padding-block:12px 14px}
 .business-body-single{grid-template-columns:minmax(0,440px)}
-.business-main{display:grid;gap:16px;min-width:0}
-.business-services{margin:8px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}
-.business-services li{display:flex;gap:10px;padding:6px 0;border-top:1px solid var(--cv-line);font-weight:700}
-.business-services li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--cv-accent)}
-.business-main .profile-gallery-grid{margin-top:10px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:8px}
+.business-page .page-panel{gap:10px;padding:12px 14px}
+.business-page .page-related{padding-block:10px 20px}
+.business-main{display:grid;gap:12px;min-width:0}
+.business-services{margin:5px 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:20px}
+.business-services li{display:flex;gap:8px;padding:4px 0;border-top:1px solid var(--cv-line);font-weight:700}
+.business-services li::before{content:"";flex:none;width:7px;height:7px;margin-top:7px;border-radius:50%;background:var(--cv-accent)}
+.business-main .profile-gallery-grid{margin-top:6px;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px}
 .business-main .profile-gallery-photo{aspect-ratio:1;border-radius:var(--cv-radius)}
-.business-page .page-panel section{display:grid;gap:4px;min-width:0}
-.business-page .page-panel section+section{border-top:1px solid var(--cv-line);padding-top:12px}
-.business-page .page-panel section>a:not(.profile-outline),.business-socials a{color:var(--cv-primary);font-weight:700;line-height:1.9;text-decoration:none}
+.business-page .page-panel section{display:grid;gap:2px;min-width:0}
+.business-page .page-panel section+section{border-top:1px solid var(--cv-line);padding-top:10px}
+.business-page .page-panel section>a:not(.profile-outline),.business-socials a{color:var(--cv-primary);font-weight:700;line-height:1.75;text-decoration:none}
 .business-page .page-panel section>a:hover,.business-socials a:hover{text-decoration:underline}
-.business-page .page-panel .business-phone{font-size:16px}
+.business-page .page-panel .business-phone{font-size:15px}
 .business-page .page-panel p{margin:0;color:var(--cv-muted)}
-.business-page .page-panel .profile-outline{margin-top:6px;border-color:var(--cv-control-line);text-align:center;white-space:normal}
+.business-page .page-panel .profile-outline{margin-top:6px;padding-inline:6px;border-color:var(--cv-control-line);text-align:center;white-space:normal}
 .business-socials{display:flex;flex-wrap:wrap;gap:0 14px}
 .business-hours{margin:0;padding:0;list-style:none}
 
@@ -149,11 +154,10 @@ body:has(.directory-preview[open]){overflow:hidden}
 .ad-tip :is(a,button:not(.ui-button)){padding:0;border:0;background:none;color:inherit;font:inherit;font-weight:700;text-decoration:underline;cursor:pointer}
 .ad-tip form{display:grid;gap:10px;margin-top:12px}
 
+/* Slimmer buttons for a mouse; touch screens keep 44px. */
+@media(min-width:700px) and (hover:hover) and (pointer:fine){.business-page :is(.page-gold,.profile-outline,.ui-button){min-height:36px;padding:6px 14px;font-size:13px}}
 @media(max-width:1000px){.page-related :is(.business-grid,.activity-grid,.classified-grid){grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:899px){
-  .business-band>.page-width,.business-body{grid-template-columns:minmax(0,1fr) 220px;column-gap:24px}
-  .business-band .profile-cover{justify-self:end}
-  .business-services{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ad-layout{grid-template-columns:minmax(0,280px) minmax(0,1fr);column-gap:28px}
 }
 @media(max-width:699px){

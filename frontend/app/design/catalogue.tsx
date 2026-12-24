@@ -12,7 +12,7 @@ import type { Island } from "@/lib/catalog";
 import { useState, type ReactNode } from "react";
 import { BusinessCard } from "@/components/business-card";
 import { ModuleListingCard } from "@/components/module-listing-card";
-import { ModuleNavigation, ModuleSecondaryLinks } from "@/components/module-navigation";
+import { ModuleNavigation } from "@/components/module-navigation";
 import { modulePreviews } from "@/lib/module-previews";
 import { filterPreviewListings, platformModules, type PreviewModule } from "@/lib/modules";
 import type { Business } from "@/lib/business";
@@ -106,7 +106,7 @@ export function DesignCatalogue({ modules,islands }: {modules: PreviewModule[];i
           <LocationEditor value={location} onChange={setLocation} island="santiago" municipality="praia"/>
         </Section>
         <Section id="navegacao" title="Navegação">
-          <Card><ModuleNavigation modules={modules}/><ModuleSecondaryLinks module={platformModules[1]} role={null}/><p className="design-note">A navegação real utiliza a configuração dos módulos disponíveis.</p></Card>
+          <Card><ModuleNavigation modules={modules}/><p className="design-note">A navegação real utiliza a configuração dos módulos disponíveis.</p></Card>
         </Section>
         <Section id="listagens" title="Pesquisa, filtros e cartões">
           <FilterPanel>

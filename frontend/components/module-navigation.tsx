@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { Navigation, NavigationLink, Badge } from "./ui/primitives";
-import { activeModule, visibleNavigation, secondaryNavigation, type PreviewModule, type NavigationRole, type PlatformModule } from "@/lib/modules";
+import { activeModule, visibleNavigation, type PreviewModule } from "@/lib/modules";
 
 export function ModuleNavigation({ modules,marketFunctional=false,businessEnabled=true }: { modules: PreviewModule[];marketFunctional?:boolean;businessEnabled?:boolean }) {
   const pathname = usePathname();
@@ -27,21 +27,4 @@ export function ModuleNavigation({ modules,marketFunctional=false,businessEnable
       </NavigationLink>)}
     </Navigation>
   </div>;
-}
-
-export function ModuleSecondaryNavigation({ modules, role, diasporaEnabled=false,mapEnabled=false,businessEnabled=true }: {modules: PreviewModule[]; role: NavigationRole;diasporaEnabled?:boolean;mapEnabled?:boolean;businessEnabled?:boolean}) {
-  const path=usePathname();
-  const module=visibleNavigation(modules).find(m=>m.id===activeModule(path));
-  if(!module || (!businessEnabled&&module.id==="negocios") || !module.secondary.length) return null;
-  // Keep administration and authentication screens uncluttered; contextual navigation is public-facing.
-  if(path==="/area-pessoal" || path==="/owner" || path.startsWith("/owner/") || path==="/admin" || path.startsWith("/admin/")) return null;
-  return <ModuleSecondaryLinks module={module} role={role} diasporaEnabled={diasporaEnabled} mapEnabled={mapEnabled}/>;
-}
-
-export function ModuleSecondaryLinks({module,role,diasporaEnabled=false,mapEnabled=false}:{module:PlatformModule;role:NavigationRole;diasporaEnabled?:boolean;mapEnabled?:boolean;businessEnabled?:boolean}) {
-  return <div className="platform-secondary"><Navigation className="container platform-secondary-inner" aria-label={`Navegação de ${module.label}`}>
-    {secondaryNavigation(module,role).map(link=><Link className="platform-secondary-link" key={link.href} href={link.href}>{link.label}</Link>)}
-    {mapEnabled&&<Link className="platform-secondary-link" href={"/mapa?layers="+encodeURIComponent(module.id)}>Ver no mapa ↗</Link>}
-    {diasporaEnabled && <Link className="platform-secondary-link" href={"/diaspora?module="+encodeURIComponent(module.id)}>Explorar na diáspora ↗</Link>}
-  </Navigation></div>;
 }

@@ -180,7 +180,7 @@ try {
    assert.equal(await bar.count()===1&&await bar.isVisible(),phone,label+" contact bar "+width);
    assert.equal(await page.locator(main).isVisible(),!phone,label+" main contact "+width);
    const box=await (phone?bar:page.locator(main)).boundingBox();
-   assert.ok(box.height>=44&&box.y+box.height<=(phone?844:590)+1,label+" contact in the first view "+JSON.stringify(box));
+   assert.ok(box.height>=(phone||label==="ad"?44:36)&&box.y+box.height<=(phone?844:590)+1,label+" contact in the first view "+JSON.stringify(box));
   }
   await check("/businesses/"+featured.id,".business-page","profile");
   const cover=await page.locator(".business-band .profile-cover").boundingBox();

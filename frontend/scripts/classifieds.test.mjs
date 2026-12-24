@@ -2,13 +2,12 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {classifiedAds} from "../lib/classified-data.ts";
 import {classifiedCategories, categoryTypes, categoryPrices, filterAds, emptyAdFilters, updateAdFilters, displayPrice, newDraft, validateDraft, draftFields, needsCondition, attributeFacts} from "../lib/classifieds.ts";
-import {platformModules, roadmapModules, visibleNavigation, resolvePreviewModules, secondaryNavigation} from "../lib/modules.ts";
+import {platformModules, roadmapModules, visibleNavigation, resolvePreviewModules} from "../lib/modules.ts";
 import {existsSync} from "node:fs";
 const islands=[{id:"santiago",name:"Santiago",inhabited:true,municipalities:[{id:"praia",name:"Praia"},{id:"santa-catarina",name:"Santa Catarina"}]},{id:"sao-vicente",name:"São Vicente",inhabited:true,municipalities:[{id:"sao-vicente",name:"São Vicente"}]}];
 test("official navigation and homepage ordering share registry",()=>{
  assert.deepEqual(visibleNavigation(resolvePreviewModules(undefined,true)).map(m=>m.id),["inicio","negocios","mercado","experiencias","escola-digital","comunidade","eventos"]);
  assert.deepEqual(roadmapModules.map(m=>m.id),["mercado","experiencias","escola-digital","comunidade","eventos","aplicacoes"]);
- assert.ok(secondaryNavigation(platformModules[2],null).some(l=>l.href==="/mercado/publicar"));
 });
 test("30 distinct fictional ads cover all categories and valid types, subcategories and media",()=>{
  assert.equal(classifiedAds.length,30);assert.equal(new Set(classifiedAds.map(a=>a.id)).size,30);

@@ -31,9 +31,6 @@ button{font-family:inherit}
 .site-header .module-nav-preview{font-size:9px;padding:2px 4px;border-radius:3px}
 .site-header .header-discovery{flex:none;gap:14px;padding-left:14px;border-left:1px solid var(--cv-line);white-space:nowrap}
 .site-header .header-discovery a{font-size:13px;color:var(--cv-primary)}
-.platform-secondary{background:#f9faf8}
-.platform-secondary .platform-secondary-inner{max-width:1800px;padding-inline:var(--layout-pad);gap:17px}
-.platform-secondary-link{font-size:12px;min-height:36px;display:flex;align-items:center}
 .demo-banner{font-size:11px;padding:4px 10px;text-align:center}
 .site-footer .footer-inner{max-width:1800px;padding:20px var(--layout-pad);min-height:78px}
 .site-footer a{font-size:13px}
