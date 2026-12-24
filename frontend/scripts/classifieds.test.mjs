@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {classifiedAds} from "../lib/classified-data.ts";
-import {classifiedCategories, categoryTypes, categoryPrices, filterAds, emptyAdFilters, updateAdFilters, displayPrice, newDraft, validateDraft, draftFields, needsCondition} from "../lib/classifieds.ts";
+import {classifiedCategories, categoryTypes, categoryPrices, filterAds, emptyAdFilters, updateAdFilters, displayPrice, newDraft, validateDraft, draftFields, needsCondition, attributeFacts} from "../lib/classifieds.ts";
 import {platformModules, roadmapModules, visibleNavigation, resolvePreviewModules, secondaryNavigation} from "../lib/modules.ts";
 import {existsSync} from "node:fs";
 const islands=[{id:"santiago",name:"Santiago",inhabited:true,municipalities:[{id:"praia",name:"Praia"},{id:"santa-catarina",name:"Santa Catarina"}]},{id:"sao-vicente",name:"São Vicente",inhabited:true,municipalities:[{id:"sao-vicente",name:"São Vicente"}]}];
@@ -39,4 +39,8 @@ test("draft validation and category-specific requirements",()=>{
  assert.ok(validateDraft(job,islands).regime);assert.ok(!needsCondition(job));
  assert.deepEqual(validateDraft({...job,attributes:{regime:"Tempo inteiro",requisitos:"Experiência"}},islands),{});
  assert.equal(draftFields({...draft,categoryId:"veiculos",subcategory:"Peças e acessórios"}).length,0);
+});
+
+test("ad attributes use the form labels and skip empty values",()=>{
+  assert.deepEqual(attributeFacts({marca:"Toyota",quilometragem:"98000",modelo:" ",outro:"x"}),[["Marca","Toyota"],["Quilometragem (km)","98000"],["outro","x"]]);
 });

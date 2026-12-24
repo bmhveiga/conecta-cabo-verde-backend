@@ -10,7 +10,7 @@ Branch `feature/trust-fixes`, based on `docs/claude-handover` (`88e0297`), not m
 
 ## In progress: approved public page designs
 
-Branch `feature/new-page-design`, based on `feature/trust-fixes` (`75263a6`), not pushed, merged or deployed. The business list is built and awaits founder acceptance; the business page and Mercado ad are not started. Local Windows results on 2026-12-24: 33 backend and 47 frontend unit tests, production build, route checks, connected smoke, Mercado, activity and browser checks passed using installed Google Chrome. GitHub Actions has not run on it. The homepage was compared before and after at 390, 768, 1280 and 1600px, with its pop-up closed and open: same elements and computed styles, no visible pixel differences.
+Branch `feature/new-page-design`, based on `feature/trust-fixes` (`75263a6`), not pushed, merged or deployed. The business page and Mercado ad are built and await founder acceptance. The founder found the business list too tall on first view; it will be made more compact. Local Windows results on 2026-12-24: 33 backend (backend unchanged since) and 48 frontend unit tests, production build, route checks, connected smoke, Mercado, activity and browser checks passed using installed Google Chrome. GitHub Actions has not run on it. The homepage was compared before and after at 390, 768, 1280 and 1600px, with its pop-up closed and open: same elements and computed styles, no visible pixel differences.
 
 ## Current checkpoint
 

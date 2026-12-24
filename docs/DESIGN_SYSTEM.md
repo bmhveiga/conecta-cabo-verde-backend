@@ -55,4 +55,7 @@ The homepage, header, menu and footer are the approved reference and do not chan
 
 - Business list (`/negocios`, `BusinessDirectory`): emerald search band, category chips, all previous filters and the homepage card style. A normal click opens a preview beside the list from 700px, or a full-screen modal below that. Escape and the close button restore focus and position; modified clicks and direct links open the full page. WhatsApp is the main contact when valid, otherwise phone (`primaryContact` in `lib/profile.ts`).
 - The homepage and other card groups keep the pop-up preview described under Development 13.1.
-- Business page and Mercado ad: not started.
+- Business page (`/businesses/[id]`): emerald band with name, place and contact beside a 300px square photo; empty sections and missing photos are left out. Gallery, sharing, favourites, map visibility rules, activities and similar businesses are kept.
+- Mercado ad (`/mercado/[id]`, `AdPage`): price first, square photo with selectable thumbnails, seller box, facts, safety tip with reporting, and similar ads from the same category. Examples keep their notice and have no contact link. Live ads and preview examples share the layout.
+- Below 700px both pages keep one contact button at the bottom of the screen; it stops above the footer.
+- Check the first view at about 1270x590 as well as the usual widths: name or price, photo and main contact must be visible without scrolling.

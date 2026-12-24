@@ -4,11 +4,23 @@ import {mkdir} from "node:fs/promises";
 const base=process.env.FRONTEND_URL??"http://127.0.0.1:3001";
 const folder="redesign-screenshots";
 await mkdir(folder,{recursive:true});
+async function publishAd(){
+ const email="layout-"+Date.now()+"@example.test",password="LayoutTest123!";
+ const send=async(path,method,body,cookie)=>{const form=body instanceof FormData;const r=await fetch(base+path,{method,headers:{...(cookie?{Cookie:cookie}:{}),...(form?{}:{"Content-Type":"application/json"})},body:form?body:JSON.stringify(body)});assert.ok(r.ok,method+" "+path+" "+r.status);return r;};
+ await send("/api/backend/users","POST",{fullName:"Teste Visual",email,password});
+ const cookie=(await send("/api/session","POST",{email,password})).headers.get("set-cookie").split(";")[0],mine="/api/backend/mercado/mine";
+ const created=await (await send(mine,"POST",{title:"Automóvel para teste visual",description:"Anúncio criado pelo teste de apresentação.",categoryId:"veiculos",subcategory:"Automóveis",type:"Venda",condition:"Como novo",priceMode:"negociavel",amount:850000,currency:"CVE",country:"CV",region:"santiago",city:"praia",contact:"WhatsApp",contactValue:"+238 900 0000",attributes:{marca:"Exemplo",modelo:"Teste",ano:"2015",quilometragem:"98000"}},cookie)).json();
+ for(const name of ["carro","carro-2"]){const form=new FormData();form.set("file",await (await fetch(base+"/images/previews/mercado/"+name+".jpg")).blob(),name+".jpg");await send(mine+"/"+created.id+"/images","POST",form,cookie);}
+ await send(mine+"/"+created.id+"/action","PUT",{action:"publish",accepted:true},cookie);
+ return created;
+}
 const browser=await chromium.launch();
 try {
  const rows=await (await fetch(base+"/api/backend/businesses")).json();
  const activity=(await(await fetch(base+"/api/backend/atividades/listings?size=1")).json()).items[0];
- const ad=(await(await fetch(base+"/api/backend/mercado/listings?size=1")).json()).items[0];
+ const ad=(await(await fetch(base+"/api/backend/mercado/listings?size=50")).json()).items.find(item=>item.example);
+ // Connected flows remove their ads, so publish one real ad with two photos for the contact and gallery checks.
+ const realAd=await publishAd();
  for(const width of [360,390,430,768,1280,1440,1920]){
   const page=await browser.newPage({viewport:{width,height:width<768?844:900}});
   const errors=[];page.on("pageerror",e=>errors.push(e.message));
@@ -152,21 +164,28 @@ try {
   const fullPath=await full.getAttribute("href");
   const transition=Date.now();await full.click();
   await page.waitForURL("**"+fullPath);
-  await page.locator(".profile-card-shell").waitFor();
+  await page.locator(".business-page").waitFor();
   console.log("Full profile transition (ms):",Date.now()-transition,"width",width);
   const apiStart=Date.now();const detail=await page.request.get(base+"/api/backend/businesses/public/"+featured.id);
   assert.equal(detail.status(),200);assert.equal((await detail.json()).id,featured.id);
   console.log("Targeted public business API (ms):",Date.now()-apiStart);
-  await check("/businesses/"+featured.id,".profile-card-shell","profile");
-  const profile=await page.evaluate(()=>{
-   const card=document.querySelector(".profile-card-shell"),r=card.getBoundingClientRect(),cover=card.querySelector(".profile-cover")?.getBoundingClientRect(),body=card.querySelector(".profile-content").getBoundingClientRect();
-   return {left:r.left,right:r.right,width:r.width,coverHeight:cover?.height??0,bodyLeft:body.left,bodyRight:body.right,
-    background:getComputedStyle(card).backgroundColor,profileColumns:getComputedStyle(card.querySelector(".profile-content")).gridTemplateColumns.split(" ").length};
-  });
-  assert.ok(profile.width<=801&&profile.left>=10&&Math.abs(profile.left-(width-profile.right))<2,"centered card "+JSON.stringify(profile));
-  assert.ok(profile.coverHeight<=171&&profile.bodyLeft>=profile.left&&profile.bodyRight<=profile.right,"compact cover and contained details");
-  assert.equal(profile.background,"rgb(255, 255, 255)");
-  assert.ok(width>760?[1,2].includes(profile.profileColumns):profile.profileColumns===1);
+  // One main contact button is always in reach: in the band on wide screens, fixed at the bottom on phones.
+  async function checkContact(main,label){
+   const bar=page.locator(".page-contact-bar"),phone=width<700;
+   assert.equal(await bar.count()===1&&await bar.isVisible(),phone,label+" contact bar "+width);
+   assert.equal(await page.locator(main).isVisible(),!phone,label+" main contact "+width);
+   const box=await (phone?bar:page.locator(main)).boundingBox();
+   assert.ok(box.height>=44&&box.y+box.height<=(phone?844:590)+1,label+" contact in the first view "+JSON.stringify(box));
+  }
+  await check("/businesses/"+featured.id,".business-page","profile");
+  const cover=await page.locator(".business-band .profile-cover").boundingBox();
+  assert.ok(cover.width<=506,"photo is not stretched");
+  if(width>=700)assert.ok(Math.abs(cover.width-cover.height)<1&&cover.y+cover.height<=590,"square photo in the first view "+JSON.stringify(cover));
+  await checkContact(".business-band .page-gold","business");
+  if(width<700){
+   await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+   assert.ok(await page.evaluate(()=>document.querySelector(".page-contact-bar").getBoundingClientRect().bottom<=document.querySelector(".site-footer").getBoundingClientRect().top+1),"contact bar never covers the footer");
+  }
   await page.waitForLoadState("networkidle");
   if(await page.getByRole("button",{name:"Ampliar imagem de capa"}).count()){
    await page.getByRole("button",{name:"Ampliar imagem de capa"}).click();
@@ -175,8 +194,21 @@ try {
    await page.locator("dialog[open]").waitFor({state:"hidden"});
   }
   await check("/mercado",".classified-card","market");
-  await check("/mercado/"+ad.id,".classified-detail-grid","market-detail");
-  await checkDetail(".classified-detail-grid",".classified-gallery>img");
+  await check("/mercado/"+ad.id,".ad-page","market-detail");
+  assert.ok(await page.evaluate(()=>document.querySelector(".ad-price").getBoundingClientRect().top<document.querySelector(".ad-page h1").getBoundingClientRect().top),"price comes first");
+  assert.ok(await page.getByText("Anúncio fictício de demonstração.").isVisible(),"example notice");
+  assert.equal(await page.locator('.ad-page :is(a[href^="tel:"],a[href*="wa.me"],a[href^="mailto:"])').count(),0,"examples have no contact link");
+  assert.ok(await page.getByRole("link",{name:"Denunciar anúncio"}).isVisible());
+  if(width>=700)assert.ok(await page.locator(".ad-page .page-panel").evaluate(el=>el.getBoundingClientRect().bottom<=590),"seller box in the first view");
+  {
+   await check("/mercado/"+realAd.id,".ad-page","market-real");
+   await checkContact(".ad-page .page-panel>.profile-solid","ad");
+   await page.waitForLoadState("networkidle");
+   const large=page.locator(".ad-photo"),first=await large.getAttribute("src");
+   await page.getByRole("button",{name:"Ver fotografia 2"}).click();
+   assert.notEqual(await large.getAttribute("src"),first,"second photo opens");
+   assert.equal(await page.getByRole("button",{name:"Ver fotografia 2"}).getAttribute("aria-pressed"),"true");
+  }
   await check("/atividades",".activity-card","activities");
   assert.equal(await page.locator(".activity-card>strong").count(),0,"no price on discovery cards");
   await check("/atividades?view=agenda",".activity-week","agenda");

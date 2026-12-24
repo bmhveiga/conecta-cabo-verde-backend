@@ -3,11 +3,12 @@ import {useEffect,useState,type FormEvent} from "react";
 import Link from "next/link";
 import {useRouter} from "next/navigation";
 import {api,errorMessage,ApiError} from "@/lib/api-client";
-import {classifiedCategories,categoryTypes,categoryPrices,conditions,adTypes,priceLabels,hasAmount,draftFields,type AdType,type PriceMode,type AdDraft} from "@/lib/classifieds";
+import {classifiedCategories,categoryTypes,categoryPrices,conditions,adTypes,priceLabels,hasAmount,draftFields,attributeFacts,type AdType,type PriceMode,type AdDraft} from "@/lib/classifieds";
 import {endpoint,marketGeo,marketPlace,marketPrice,statusLabels,type MarketAd,type MarketDraft,type MarketResults} from "@/lib/market";
 import {emptyGeography,type Geography} from "@/lib/geography";
 import {GeographySelector} from "../geography-selector";
 import {Badge,Button,Card,Field,Input,ListingGrid,MediaImage,Select,State,Textarea} from "../ui/primitives";
+import {AdPage,isGoods,SafetyTip} from "./ad-page";
 import type {Island} from "@/lib/catalog";
 import type {Business} from "@/lib/business";
 
@@ -28,13 +29,24 @@ export function FunctionalMarket({islands,diaspora}:{islands:Island[];diaspora:b
  <Button variant="text" onClick={()=>change(()=>{setQ("");setCat("");setSub("");setType("");setCondition("");setMin("");setMax("");setSince("");setSort("recent");setAll(true);setCurrency("");})}>Limpar filtros</Button>
  {busy?<State kind="loading">A carregar anúncios…</State>:err?<State kind="error">{err}</State>:data?.items.length?<><p>{data.total} anúncios</p><ListingGrid className="classified-grid">{data.items.map(ad=><MarketCard key={ad.id} ad={ad} islands={islands}/>)}</ListingGrid><div className="classified-actions"><Button variant="secondary" disabled={page===0} onClick={()=>setPage(page-1)}>Anterior</Button><span>Página {page+1} de {data.pages}</span><Button disabled={page+1>=data.pages} onClick={()=>setPage(page+1)}>Seguinte</Button></div></>:<State>Nenhum anúncio encontrado.</State>}</section></div></div>;
 }
-export function FunctionalDetail({ad,islands,authenticated}:{ad:MarketAd;islands:Island[];authenticated:boolean}){
- const [selected,setSelected]=useState(0),[notice,setNotice]=useState(""),[err,setErr]=useState(""),[saved,setSaved]=useState(false),[reason,setReason]=useState(""),[reporting,setReporting]=useState(false);
+export function FunctionalDetail({ad,islands,authenticated,related=[]}:{ad:MarketAd;islands:Island[];authenticated:boolean;related?:MarketAd[]}){
+ const [notice,setNotice]=useState(""),[err,setErr]=useState(""),[saved,setSaved]=useState(false),[reason,setReason]=useState(""),[reporting,setReporting]=useState(false);
  useEffect(()=>{if(authenticated)api<MarketAd[]>(endpoint+"/favorites").then(v=>setSaved(v.some(a=>a.id===ad.id))).catch(()=>{});},[ad.id,authenticated]);
  async function favorite(){try{await api(endpoint+"/favorites/"+ad.id,saved?"DELETE":"PUT");setSaved(!saved);setNotice(saved?"Anúncio removido dos favoritos.":"Anúncio guardado.");}catch(e){setErr(errorMessage(e));}}
  async function report(e:FormEvent){e.preventDefault();try{await api(endpoint+"/listings/"+ad.id+"/reports","POST",{reason});setReporting(false);setNotice("Denúncia enviada.");}catch(e){setErr(errorMessage(e));}}
- const tel=ad.contactValue.replace(/[^+0-9]/g,"");const contact=ad.contact==="Email"?"mailto:"+ad.contactValue:ad.contact==="WhatsApp"?"https://wa.me/"+tel.replace(/^\+/,""):"tel:"+tel;
- return <div className="home-width classified-detail"><Link href="/mercado">← Voltar ao Mercado</Link>{ad.example&&<State>Anúncio fictício de demonstração. Não existe contacto real.</State>}<div className="classified-detail-grid"><Card className="classified-gallery">{ad.images[selected]?<MediaImage src={ad.images[selected]} alt={ad.title}/>:<div className="market-placeholder">Sem fotografia</div>}<div className="classified-thumbnails">{ad.thumbnails.map((s,i)=><button key={s} onClick={()=>setSelected(i)} aria-pressed={selected===i}><MediaImage src={s} alt={"Fotografia "+(i+1)}/></button>)}</div></Card><Card className="classified-info"><Badge>{ad.subcategory}</Badge><h1>{ad.title}</h1><strong className="classified-price">{marketPrice(ad)}</strong><p>{marketPlace(ad,islands)} · {ad.type} · {ad.condition}</p><h2>Descrição</h2><p>{ad.description}</p><dl>{Object.entries(ad.attributes).map(([k,v])=><div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl><h2>Anunciante</h2><p>{ad.advertiser}</p>{ad.businessId&&<Link href={"/businesses/"+ad.businessId}>Ver negócio</Link>}{!ad.example&&<p><a className="ui-button" data-variant="primary" href={contact}>{ad.contact}: {ad.contactValue}</a></p>}<p className="muted">Combine diretamente com o anunciante. O konekta.cv não intermedeia pagamentos.</p>{authenticated?<div className="classified-actions"><Button variant="secondary" onClick={favorite}>{saved?"♥ Guardado":"♡ Guardar"}</Button><Button variant="text" onClick={()=>setReporting(!reporting)}>Denunciar anúncio</Button></div>:<Link href={"/login?next="+encodeURIComponent("/mercado/"+ad.id)}>Iniciar sessão para guardar ou denunciar</Link>}{reporting&&<form onSubmit={report}><Field label="Motivo"><Textarea required minLength={5} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></Field><Button type="submit">Enviar denúncia</Button></form>}{notice&&<State>{notice}</State>}{err&&<State kind="error">{err}</State>}</Card></div></div>;
+ const login="/login?next="+encodeURIComponent("/mercado/"+ad.id);
+ const tel=ad.contactValue.replace(/[^+0-9]/g,"");
+ const contact=ad.example?undefined:ad.contact==="Email"?{href:"mailto:"+ad.contactValue,label:"Enviar e-mail"}:ad.contact==="WhatsApp"?{href:"https://wa.me/"+tel.replace(/^\+/,""),label:"Enviar WhatsApp",external:true}:{href:"tel:"+tel,label:"Ligar ao anunciante"};
+ const published=new Date(ad.publishedAt??ad.createdAt).toLocaleDateString("pt-PT",{timeZone:"Atlantic/Cape_Verde"});
+ return <AdPage title={ad.title} price={marketPrice(ad)} place={marketPlace(ad,islands).split(" · ").filter((part,i,all)=>all.indexOf(part)===i&&!(ad.country==="CV"&&part==="Cabo Verde")).join(", ")} images={ad.images} thumbnails={ad.thumbnails} description={ad.description} advertiser={ad.advertiser}
+  sellerNote={ad.example?undefined:ad.contact+": "+ad.contactValue} sellerLink={ad.businessId&&<Link href={"/businesses/"+ad.businessId}>Ver negócio</Link>} contact={contact}
+  notice={ad.example?"Anúncio fictício de demonstração. Não existe contacto real.":undefined}
+  facts={[...(ad.condition?[["Estado",ad.condition] as [string,string]]:[]),["Tipo",ad.type],["Categoria",ad.subcategory],...attributeFacts(ad.attributes),["Publicado",published]]}
+  actions={authenticated?<Button variant="secondary" aria-pressed={saved} onClick={favorite}>{saved?"♥ Guardado":"♡ Guardar"}</Button>:<Link className="profile-outline" href={login}>♡ Guardar</Link>}
+  tip={<><SafetyTip goods={isGoods(ad.categoryId)}/> {authenticated?<button type="button" aria-expanded={reporting} onClick={()=>setReporting(!reporting)}>Denunciar anúncio</button>:<Link href={login}>Denunciar anúncio</Link>}
+   {reporting&&<form onSubmit={report}><Field label="Motivo"><Textarea required minLength={5} maxLength={500} value={reason} onChange={e=>setReason(e.target.value)}/></Field><Button type="submit">Enviar denúncia</Button></form>}</>}
+  feedback={<>{notice&&<State>{notice}</State>}{err&&<State kind="error">{err}</State>}</>}
+  related={related.length>0&&related.map(a=><MarketCard key={a.id} ad={a} islands={islands}/>)}/>;
 }
 export function FunctionalAdForm({islands,editId,diaspora}:{islands:Island[];editId?:string;diaspora:boolean}){
  const router=useRouter();const [d,setD]=useState<MarketDraft>(defaultDraft),[ad,setAd]=useState<MarketAd>(),[businesses,setBusinesses]=useState<Business[]>([]),[busy,setBusy]=useState(false),[err,setErr]=useState(""),[notice,setNotice]=useState(""),[accepted,setAccepted]=useState(false),[loading,setLoading]=useState(!!editId);

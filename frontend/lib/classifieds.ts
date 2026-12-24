@@ -42,6 +42,8 @@ export const categoryFields:Record<string,readonly {name:string;label:string;typ
   veiculos:[{name:"marca",label:"Marca"},{name:"modelo",label:"Modelo"},{name:"ano",label:"Ano",type:"number",min:1900},{name:"quilometragem",label:"Quilometragem (km)",type:"number",min:0}],
   servicos:[{name:"disponibilidade",label:"Disponibilidade"}],
 };
+/** Stored attribute names shown with the labels used in the form. */
+export function attributeFacts(attributes:Record<string,string>):[string,string][]{const labels=Object.values(categoryFields).flat();return Object.entries(attributes).filter(([,v])=>String(v).trim()).map(([k,v])=>[labels.find(f=>f.name===k)?.label??k,v]);}
 export type AdDraft={categoryId:string;subcategory:string;type:AdType;title:string;description:string;islandId:string;municipalityId:string;priceMode:PriceMode;amount:string;condition:string;attributes:Record<string,string>;contact:string};
 export const newDraft:AdDraft={categoryId:"produtos",subcategory:"",type:"Venda",title:"",description:"",islandId:"",municipalityId:"",priceMode:"fixo",amount:"",condition:"",attributes:{},contact:""};
 export function draftFields(d:AdDraft){return d.categoryId==="veiculos"&&d.subcategory==="Peças e acessórios"?[]:d.categoryId==="imobiliario"&&["Terrenos","Espaços comerciais"].includes(d.subcategory)?categoryFields.imobiliario.slice(0,1):categoryFields[d.categoryId]??[];}

@@ -8,7 +8,7 @@ import {brandOpenGraph} from "@/lib/brand";
 
 import { cache, Suspense } from "react";
 import { after } from "next/server";
-import { ProfileHeader, ListingGrid } from "@/components/ui/primitives";
+import { ListingGrid } from "@/components/ui/primitives";
 import { BusinessPhotos } from "@/components/business-photos";
 import { BusinessCard } from "@/components/business-card";
 import { FavoriteButton } from "@/components/favorite-button";
@@ -17,7 +17,7 @@ import { ShareProfile } from "@/components/share-profile";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getRelatedBusinesses, getApprovedBusiness, businessCategory, businessLocation, type Business } from "@/lib/business";
-import { profileLines, safeWebLink, whatsappLink } from "@/lib/profile";
+import { primaryContact, profileLines, safeWebLink, whatsappLink } from "@/lib/profile";
 
 const load = cache(async (id: string) => getApprovedBusiness(Number(id)));
 type Props = { params: Promise<{ id: string }> };
@@ -27,8 +27,8 @@ async function RelatedContent({business,signedIn}:{business:Business;signedIn:bo
   const acts=activitiesEnabled?await fetchActivities({businessId:String(business.id),size:"12"}).catch(()=>null):null;
   const activityIslands=acts?.items.length?(await getCatalog().catch(()=>null))?.islands??[]:[];
   return <>
-    {!!acts?.items.length&&<section className="container profile-related"><h2>Aulas e Atividades</h2><ActivityCards items={acts.items} islands={activityIslands}/></section>}
-    {nearby.length > 0 && <section className="container profile-related"><div className="profile-section-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/negocios#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} signedIn={signedIn}/>)}</ListingGrid></section>}
+    {!!acts?.items.length&&<section className="page-width page-related"><h2>Aulas e Atividades</h2><ActivityCards items={acts.items} islands={activityIslands}/></section>}
+    {nearby.length > 0 && <section className="page-width page-related"><div className="page-related-title"><h2>Explore negócios semelhantes</h2><Link className="text-link" href="/negocios#directory">Ver diretório ↗</Link></div><ListingGrid className="business-grid">{nearby.map(item => <BusinessCard business={item} key={item.id} signedIn={signedIn}/>)}</ListingGrid></section>}
   </>;
 }
 
@@ -55,52 +55,48 @@ export default async function BusinessPage({ params }: Props) {
   const socials = [["Facebook", safeWebLink(business.facebook)], ["Instagram", safeWebLink(business.instagram)], ["LinkedIn", safeWebLink(business.linkedin)]].filter(([,url]) => Boolean(url));
   const phone = business.phone?.replace(/[^0-9+]/g, "");
   const hasDescription=!!business.description?.trim();
-  const hasMain=hasDescription||services.length>0||hasPhotos||hours.length>0;
+  const hasMain=hasDescription||services.length>0||hasPhotos;
   const map = hasLocation && business.mapVisibility!=="NONE" && business.mapVisibility!=="AREA" ? `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(location + ", Cabo Verde")}` : undefined;
-  return <article className="business-profile">
-    <div className="container profile-breadcrumb"><Link href="/negocios#directory">← Explorar negócios</Link><span aria-hidden="true">/</span><span>{business.categoryName || "Negócio local"}</span></div>
-    <div className="profile-card-shell">
-    <div className="profile-top">
-      {images.some(i=>i.type==="COVER"||i.type==="GALLERY")&&<BusinessPhotos name={business.name} images={images} variant="cover" />}
-      <div className={`profile-identity${images.some(i=>i.type==="COVER"||i.type==="GALLERY")?"":" profile-no-cover"}`}>
-        <BusinessPhotos name={business.name} images={images} variant="logo" />
-        <ProfileHeader className="profile-name" name={business.name} category={businessCategory(business) || "Negócio local"} tagline={business.tagline} location={hasLocation ? location : undefined}/>
-        <div className="profile-primary-actions">
-          {whatsapp ? <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="profile-solid">WhatsApp ↗</a> :
-            phone ? <a href={`tel:${phone}`} className="profile-solid">Ligar para o negócio</a> : <a href="#contact" className="profile-solid">Contacto</a>}
-          <ShareProfile name={business.name} />
-          <FavoriteButton businessId={business.id} signedIn={!!session}/>
+  const contact = primaryContact(business) ?? (business.email ? { kind: "email" as const, href: `mailto:${business.email}` } : undefined);
+  const contactLabel = contact && { whatsapp: "Enviar WhatsApp", phone: "Ligar agora", email: "Enviar e-mail" }[contact.kind];
+  const contactLink = contact && { href: contact.href, ...(contact.kind === "whatsapp" ? { target: "_blank", rel: "noopener noreferrer" } : {}) };
+  const hasPhoto = images.some(i => i.type === "COVER" || i.type === "GALLERY");
+  const onKonektaMap = mapEnabled && (business.mapVisibility === "PUBLIC" || business.mapVisibility === "AREA");
+  return <article className="business-page">
+    <header className={`business-band${hasPhoto ? "" : " business-band-no-photo"}`}><div className="page-width">
+      <div className="business-band-text">
+        <nav className="page-crumbs" aria-label="Localização na página"><Link href="/negocios#directory">← Explorar negócios</Link><span aria-hidden="true">/</span><span>{business.subcategoryName || business.categoryName || "Negócio local"}</span></nav>
+        <div className="business-band-name">{images.some(i => i.type === "LOGO") && <BusinessPhotos name={business.name} images={images} variant="logo"/>}<h1>{business.name}</h1></div>
+        {business.tagline?.trim() && <p className="business-band-tagline">{business.tagline}</p>}
+        {hasLocation && <p className="business-band-place">{location}</p>}
+        <div className="business-band-actions">
+          {contactLink && <a className="page-gold" {...contactLink}>{contactLabel}</a>}
+          <FavoriteButton businessId={business.id} signedIn={!!session}/><ShareProfile name={business.name}/>
         </div>
       </div>
-    </div>
-    <div className={`profile-content${!hasMain?" profile-contact-only":""}`}>
-      {hasMain&&<div className="profile-main">
-        {hasDescription&&<section className="profile-section" id="about">
-          <h2>Sobre {business.name}</h2>
-          <p className="profile-description">{business.description}</p>
-        </section>}
-        {services.length > 0 && <section className="profile-section" id="services">
-          <h2>Produtos e serviços</h2><ul className="profile-services">{services.map((service,i) => <li key={i}><span aria-hidden="true">✓</span>{service}</li>)}</ul>
-        </section>}
-        {hasPhotos && <section className="profile-section" id="photos"><div className="profile-section-title"><h2>Galeria de fotografias</h2><span>{images.filter(i => i.type === "GALLERY").length} fotografias</span></div>
-          <BusinessPhotos name={business.name} images={images} variant="gallery" />
-        </section>}
-        {hours.length > 0 && <section className="profile-section" id="hours"><h2>Horário de funcionamento</h2><ul className="profile-hours">{hours.map((line,i) => <li key={i}>{line}</li>)}</ul></section>}
+      {hasPhoto && <BusinessPhotos name={business.name} images={images} variant="cover"/>}
+    </div></header>
+    <div className={`page-width business-body${hasMain ? "" : " business-body-single"}`}>
+      {hasMain && <div className="business-main">
+        {hasDescription && <section id="about"><h2>Sobre o negócio</h2><p className="page-description">{business.description}</p></section>}
+        {services.length > 0 && <section id="services"><h2>O que pode pedir</h2><ul className="business-services">{services.map((service, i) => <li key={i}>{service}</li>)}</ul></section>}
+        {hasPhotos && <section id="photos"><h2>Fotografias</h2><BusinessPhotos name={business.name} images={images} variant="gallery"/></section>}
       </div>}
-      <aside className="profile-sidebar">
-        <section className="profile-contact" id="contact">
-          <h2>Entre em contacto</h2>
-          {phone && <div className="profile-contact-item"><span>Telefone</span><a href={`tel:${phone}`}>{business.phone}</a></div>}
-          {business.email && <div className="profile-contact-item"><span>E-mail</span><a href={`mailto:${business.email}`}>{business.email}</a></div>}
-          {website && <div className="profile-contact-item"><span>Site</span><a href={website} target="_blank" rel="noopener noreferrer">Visitar site ↗</a></div>}
-          {whatsapp && <a className="profile-solid profile-contact-button" href={whatsapp} target="_blank" rel="noopener noreferrer">Enviar mensagem por WhatsApp ↗</a>}
-          {socials.length > 0 && <div className="profile-socials">{socials.map(([label,url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</div>}
-          {hasLocation && <div className="profile-location-card"><h3>{business.mapVisibility==="AREA"?"Área de serviço":"Localização"}</h3><p>{location}</p>{mapEnabled&&(business.mapVisibility==="PUBLIC"||business.mapVisibility==="AREA")&&<Link className="profile-outline" href={"/mapa?"+new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId??"",city:business.municipalityId??"",q:business.name})}>Ver no mapa do konekta.cv ↗</Link>}{map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</div>}
-        </section>
+      <aside className="page-panel" id="contact">
+        {(phone || whatsapp || business.email || website || socials.length > 0) && <section><h2>Contactos</h2>
+          {phone && <a className="business-phone" href={`tel:${phone}`}>{business.phone}</a>}
+          {whatsapp && <a href={whatsapp} target="_blank" rel="noopener noreferrer">WhatsApp: {business.whatsapp}</a>}
+          {business.email && <a href={`mailto:${business.email}`}>{business.email}</a>}
+          {website && <a href={website} target="_blank" rel="noopener noreferrer">Visitar site ↗</a>}
+          {socials.length > 0 && <p className="business-socials">{socials.map(([label,url]) => <a key={label} href={url} target="_blank" rel="noopener noreferrer">{label} ↗</a>)}</p>}
+        </section>}
+        {hours.length > 0 && <section id="hours"><h2>Horário de funcionamento</h2><ul className="business-hours">{hours.map((line, i) => <li key={i}>{line}</li>)}</ul></section>}
+        {hasLocation && <section><h2>{business.mapVisibility === "AREA" ? "Área de serviço" : "Onde fica"}</h2><p>{location}</p>
+          {onKonektaMap && <Link className="profile-outline" href={"/mapa?" + new URLSearchParams({layers:"negocios",context:"domestic",region:business.islandId ?? "",city:business.municipalityId ?? "",q:business.name})}>Ver no mapa do konekta.cv ↗</Link>}
+          {map && <a className="profile-outline" href={map} target="_blank" rel="noopener noreferrer">Ver localização no mapa ↗</a>}</section>}
       </aside>
     </div>
-    </div>
     <Suspense fallback={null}><RelatedContent business={business} signedIn={!!session}/></Suspense>
+    {contactLink && <div className="page-contact-bar"><a className="profile-solid" {...contactLink}>{contactLabel}</a></div>}
   </article>;
 }
-

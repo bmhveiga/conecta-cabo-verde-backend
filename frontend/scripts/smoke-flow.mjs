@@ -171,7 +171,7 @@ assert.equal(publicPhoto.headers.get("content-type"), "image/jpeg");
 assert.ok((await publicPhoto.arrayBuffer()).byteLength > 0);
 assert.ok(businessPage.includes("Plateau, Praia, Santiago"));
 assert.ok(businessPage.includes("Cafés e padarias"));
-for (const value of ["Fresh coffee in Praia", "Coffee tasting", "Fresh pastries", "Horário de funcionamento", "https://wa.me/2389000000", "https://example.com/", "Instagram", "profile-identity"]) assert.ok(businessPage.includes(value), value);
+for (const value of ["Fresh coffee in Praia", "Coffee tasting", "Fresh pastries", "Horário de funcionamento", "https://wa.me/2389000000", "https://example.com/", "Instagram", "business-band-name"]) assert.ok(businessPage.includes(value), value);
 await request(path, { method: "PUT", cookie: owner, body: { ...fields, name: listingName + " edited", categoryId: "retail", subcategoryId: "groceries", islandId: "sal", municipalityId: "sal", address: null } });
 // Content changes leave the public directory until an administrator approves them again.
 assert.ok(!(await request("/")).text.includes(listingName));
