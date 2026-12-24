@@ -57,7 +57,8 @@ try {
   // The SSR controls can appear before Next.js has attached event handlers.
   await page.waitForLoadState("networkidle");
   const height=width<768?844:900;
-  await page.addStyleTag({content:"html{scroll-behavior:auto!important}"});
+  // The development server's own corner button can cover the footer; it does not exist in the built site.
+  await page.addStyleTag({content:"html{scroll-behavior:auto!important}nextjs-portal{display:none!important}"});
   const measure=await page.evaluate(()=>{
    const rect=selector=>document.querySelector(selector).getBoundingClientRect();
    const banner=rect(".inicio-banner"),panel=rect(".inicio-panel"),cards=[...document.querySelectorAll("#directory .inicio-card")].map(e=>e.getBoundingClientRect());
