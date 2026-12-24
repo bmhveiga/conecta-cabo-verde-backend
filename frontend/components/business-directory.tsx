@@ -9,11 +9,11 @@ import { GeographySelector } from "./geography-selector";
 import { BusinessCard } from "./business-card";
 import { Button, ListingGrid, SearchInput, State } from "./ui/primitives";
 
-export function BusinessDirectory({ businesses, catalog, error = false, diasporaEnabled = false, mapEnabled = false, signedIn = false }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; diasporaEnabled?: boolean; mapEnabled?: boolean; signedIn?: boolean;
+export function BusinessDirectory({ businesses, catalog, error = false, diasporaEnabled = false, mapEnabled = false, signedIn = false, region = "" }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; diasporaEnabled?: boolean; mapEnabled?: boolean; signedIn?: boolean; /** Island chosen on the homepage. */ region?: string;
 }) {
   const [query, setQuery] = useState("");
-  const [filters, setFilters] = useState<Classification>(emptyClassification);
+  const [filters, setFilters] = useState<Classification>({ ...emptyClassification, islandId: catalog.islands.some(island => island.id === region) ? region : "" });
   const results = useMemo(() => filterBusinesses(businesses, filters, query), [businesses, filters, query]);
   const islands = catalog.islands.filter(island => island.inhabited && island.municipalities.length > 0);
   const count = (id: string) => businesses.filter(b => b.islandId === id).length;
