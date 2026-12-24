@@ -44,11 +44,19 @@ export async function getApprovedBusinesses(): Promise<Business[]> {
 
 export async function getApprovedBusiness(id: number): Promise<Business | undefined> {
   if (!Number.isSafeInteger(id) || id < 1) return undefined;
-  const businesses = await getApprovedBusinesses();
-  return businesses.find((business) => business.id === id);
+  const response = await fetch(`${apiUrl}/api/businesses/public/${id}`, { cache: "no-store", signal: AbortSignal.timeout(7000) });
+  if (response.status === 404) return undefined;
+  if (!response.ok) throw new Error("Não foi possível carregar o negócio");
+  return response.json() as Promise<Business>;
 }
 
 
+
+export async function getRelatedBusinesses(id: number): Promise<Business[]> {
+  const response = await fetch(`${apiUrl}/api/businesses/public/${id}/related`, {cache:"no-store",signal:AbortSignal.timeout(7000)});
+  if (!response.ok) return [];
+  return response.json() as Promise<Business[]>;
+}
 
 // Include the specific address, municipality and island without repeating existing address parts.
 export function businessLocation(business: Business): string {

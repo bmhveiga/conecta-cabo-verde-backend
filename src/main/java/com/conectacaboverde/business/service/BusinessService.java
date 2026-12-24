@@ -52,6 +52,22 @@ public class BusinessService {
     }
 
     @Transactional(readOnly = true)
+    public BusinessResponseDTO getApprovedBusiness(Long id) {
+        return businessRepository.findById(id)
+                .filter(b -> b.getStatus() == BusinessStatus.APPROVED && !b.getOwner().isSuspended())
+                .map(this::toPublicResponse)
+                .orElseThrow(() -> new BusinessNotFoundException("Negócio não encontrado"));
+    }
+
+    @Transactional(readOnly = true)
+    public List<BusinessResponseDTO> getRelatedBusinesses(Long id) {
+        var b = getApprovedBusiness(id);
+        return businessRepository.findRelated(id, BusinessStatus.APPROVED, b.getSubcategoryId(),
+                b.getCategoryId(), b.getMunicipalityId(), b.getIslandId(),
+                org.springframework.data.domain.PageRequest.of(0, 3)).stream().map(this::toPublicResponse).toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<BusinessResponseDTO> getPendingBusinesses() {
         return businessRepository.findByStatus(BusinessStatus.PENDING).stream().map(this::toResponse).toList();
     }

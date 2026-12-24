@@ -1,0 +1,73 @@
+/* Development 13.1 — compact content, generous separation, photo-first discovery. */
+:root{--listing-gap:clamp(12px,1.3vw,22px)}
+.conecta-home,.discovery-home,.global-search-page,.personal-page,.map-page{background:#fff}
+.home-section{padding-top:clamp(32px,3vw,48px)}
+.home-section-heading{margin-bottom:clamp(18px,1.7vw,26px);gap:14px}
+.home-category-grid{row-gap:16px}
+.home-category{gap:8px}
+.home-module-strip{padding-block:16px}
+.home-islands{padding-bottom:48px}
+.home-vision{padding-block:30px}
+.header-search{border-radius:24px;background:white;border-color:#dce5df;box-shadow:0 2px 8px #17392c09}
+.header-search button{border-radius:22px;margin:3px;height:calc(100% - 6px)}
+.home-filter-panel,.activity-filters,.classified-page .classified-form-grid.market-primary-filters{padding:14px 16px;border-radius:14px;box-shadow:none;background:#fff;border-color:#e2e8e3}
+.home-filter-panel{margin-bottom:22px}
+.home-filter-panel input,.home-filter-panel select,.activity-filters input,.activity-filters select,.classified-form-grid input,.classified-form-grid select{border-radius:9px}
+.home-filter-panel .filter-footer{margin-top:10px}
+.business-card,.shelf-card,.activity-grid .activity-card,.classified-page .classified-card:not(.classified-list .classified-card){border:0;box-shadow:none;background:transparent;padding:0;overflow:visible;border-radius:12px;min-height:0}
+.business-card:hover,.shelf-card:hover,.activity-grid .activity-card:hover,.classified-page .classified-card:hover{box-shadow:none}
+.business-card-link{display:block;color:inherit;text-decoration:none;min-width:0;border-radius:12px}
+.business-card-link:hover h3,.shelf-card:hover h3,.activity-card:hover h3,.classified-card:hover h3{text-decoration:underline;text-underline-offset:3px}
+.business-card .business-card-media{margin:0 0 11px;border-radius:12px;overflow:hidden}
+.business-card .card-cover,.shelf-photo,.activity-grid .activity-card>img,.activity-grid .activity-card>.activity-placeholder{aspect-ratio:5/3;border-radius:12px}
+.business-card-info{display:grid;gap:4px;padding:0 2px 3px}
+.business-card .card-category{color:var(--cv-muted);font-weight:550;font-size:12px;margin:0}
+.business-card .card-location{font-size:13px;margin:0;color:var(--cv-muted)}
+.business-card h3,.shelf-body h3,.activity-grid .activity-card h3,.classified-page .classified-card h3{font-size:15px;font-weight:750;line-height:1.32;margin:0}
+.business-card .media-placeholder{background:#edf3ef;color:#4c7462}
+.shelf-body{padding:11px 2px 3px}
+.shelf-body p{margin:5px 0;font-size:13px}
+.activity-grid .activity-card>img,.activity-grid .activity-card>.activity-placeholder{width:100%;margin:0 0 7px;height:auto}
+.activity-grid .activity-card small{font-size:13px}
+.classified-page .classified-card-link>img{border-radius:12px}
+.classified-page .classified-card-body{padding:11px 2px;gap:5px}
+.activity-toolbar{margin:20px 0}
+.activity-advanced,.market-advanced{border-color:#e2e8e3}
+.business-profile{--profile-width:800px;background:#f8faf8;padding-block:24px 52px}
+.profile-card-shell{border-radius:16px;box-shadow:0 6px 24px #142f2410}
+.profile-card-shell .profile-cover{height:clamp(130px,16vw,170px);border-radius:15px 15px 0 0}
+.profile-card-shell .profile-identity{padding:18px 22px 16px}
+.profile-card-shell .profile-no-cover .profile-emblem{margin-top:0}
+.profile-card-shell .profile-content{grid-template-columns:minmax(0,1fr) minmax(205px,240px);padding:16px 22px 22px;border-top:1px solid #edf0ed;gap:20px}
+.profile-card-shell .profile-contact-only{grid-template-columns:1fr}
+.profile-card-shell .profile-contact{background:white;border:0;border-radius:0;padding:0}
+.profile-card-shell .profile-sidebar{position:static;min-width:0}
+.profile-card-shell .profile-section h2,.profile-card-shell .profile-contact h2{font-size:17px}
+.profile-card-shell .profile-name h1{font-size:clamp(22px,2vw,28px)}
+.business-preview{position:fixed;inset:0;margin:auto;padding:0;width:min(440px,calc(100% - 24px));max-width:none;max-height:calc(100dvh - 32px);border:0;border-radius:18px;box-shadow:0 24px 80px #0b292d40;background:#fff;color:var(--cv-ink);overflow:auto}
+.business-preview::backdrop{background:#102d35a6}
+body:has(.business-preview[open]){overflow:hidden}
+.business-preview-inner{position:relative}
+.business-preview-close{position:absolute;top:10px;right:10px;z-index:1;width:36px;height:36px;border:1px solid #e0e6e1;background:#fff;border-radius:50%;font-size:25px;line-height:1;cursor:pointer;color:var(--cv-ink);display:grid;place-items:center}
+.business-preview-photo{width:100%;height:170px;object-fit:cover;display:block}
+.business-preview-body{padding:22px;display:grid;gap:17px}
+.business-preview-inner:not(:has(.business-preview-photo)) .business-preview-body{padding-top:44px}
+.business-preview-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.business-preview-identity>img{width:48px;height:48px;object-fit:contain;border:1px solid #edf0ed;border-radius:10px}
+.business-preview-identity>div{min-width:0}
+.business-preview h2{font-size:23px;line-height:1.2;margin:4px 0;overflow-wrap:anywhere}
+.business-preview-description{white-space:pre-line;overflow-wrap:anywhere;line-height:1.55;margin:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.business-preview-actions{display:flex;flex-wrap:wrap;gap:8px}
+.business-preview-actions a,.business-preview-actions button{font-size:13px;min-height:38px;padding:8px 12px;border-radius:9px}
+.business-preview-full{border-top:1px solid #e5ebe6;padding-top:15px;color:var(--cv-primary);font-size:14px;font-weight:750;text-decoration:none}
+@media(max-width:760px){
+ .home-section{padding-top:32px}
+ .home-section-heading{margin-bottom:18px}
+ .home-module-strip{padding-block:12px}
+ .profile-card-shell .profile-content{grid-template-columns:minmax(0,1fr);padding:16px}
+ .profile-card-shell .profile-identity{padding:15px 16px}
+ .profile-card-shell .profile-contact{padding-top:4px}
+ .business-card h3,.shelf-body h3,.activity-grid .activity-card h3,.classified-page .classified-card h3{font-size:14px}
+ .business-preview-body{padding:18px}
+ .home-islands{padding-bottom:32px}
+}

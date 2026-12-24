@@ -181,12 +181,15 @@ class ExistingFlowTests {
                 .andExpect(jsonPath("$[0].id").value(id));
         mvc.perform(get("/api/businesses")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == " + id + ")]").isEmpty());
+        mvc.perform(get("/api/businesses/public/"+id)).andExpect(status().isNotFound());
         mvc.perform(put("/api/businesses/" + id + "/approve").header("Authorization", owner))
                 .andExpect(status().isForbidden());
         mvc.perform(get("/api/businesses/pending").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[?(@.id == " + id + ")]").isNotEmpty());
         mvc.perform(put("/api/businesses/" + id + "/approve").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("APPROVED"));
+        mvc.perform(get("/api/businesses/public/"+id)).andExpect(status().isOk()).andExpect(jsonPath("$.id").value(id));
+        mvc.perform(get("/api/businesses/public/"+id+"/related")).andExpect(status().isOk());
         mvc.perform(get("/api/businesses")).andExpect(status().isOk())
                 .andExpect(jsonPath("$[?(@.id == " + id + ")]").isNotEmpty());
         mvc.perform(put("/api/businesses/" + id).header("Authorization", owner)
@@ -200,6 +203,7 @@ class ExistingFlowTests {
                 .andExpect(jsonPath("$.subcategoryName").value("Bolos e pastelaria caseira"));
         mvc.perform(put("/api/businesses/" + id + "/reject").header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("REJECTED"));
+        mvc.perform(get("/api/businesses/public/"+id)).andExpect(status().isNotFound());
         mvc.perform(delete("/api/businesses/" + id).header("Authorization", owner)).andExpect(status().isOk());
         mvc.perform(get("/api/users/" + userId).header("Authorization", admin))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.email").value(email))

@@ -7,6 +7,7 @@ import "./globals.css";
 import "./atividades/activities.css";
 import "../styles/redesign.css";
 import "../styles/brand.css";
+import "../styles/refinement.css";
 import { BrandLogo } from "@/components/brand-logo";
 import { brand, brandOpenGraph, siteOrigin } from "@/lib/brand";
 import { getSession } from "@/lib/session";
@@ -33,10 +34,7 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const session = await getSession();
-  const modules = (await serverModules());
-  const mapEnabled=(await serverMap()), searchEnabled=await serverSearch(), diasporaEnabled=await serverDiaspora();
-  const state=await platformState(),businessEnabled=await serverBusiness();
+  const [session,modules,mapEnabled,searchEnabled,diasporaEnabled,state,businessEnabled,mode]=await Promise.all([getSession(),serverModules(),serverMap(),serverSearch(),serverDiaspora(),platformState(),serverBusiness(),serverMode()]);
   return (
     <html lang="pt"><body>
       <a href="#main-content" className="skip-link">Saltar para o conteúdo</a>
@@ -51,14 +49,14 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <nav className="account-navigation" aria-label="Conta e gestão">
 
 
-            <CreateMenu businessEnabled={businessEnabled} marketFunctional={(await serverMode())==="functional"} modules={modules} role={session?.role ?? null}/>
+            <CreateMenu businessEnabled={businessEnabled} marketFunctional={mode==="functional"} modules={modules} role={session?.role ?? null}/>
             {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(session?.role??"")) && <><Link href="/admin">Administração</Link>{session?.role!=="MODERATOR"&&<Link href="/admin/users">Utilizadores</Link>}</>}
             {session ? <Link href="/area-pessoal">Área pessoal</Link> : <Link href="/login">Entrar</Link>}
             {session && <SignOut />}
           </nav>
         </div>
         <div className="header-module-row"><div className="header-module-inner">
-          <ModuleNavigation businessEnabled={businessEnabled} modules={modules} marketFunctional={(await serverMode())==="functional"}/>
+          <ModuleNavigation businessEnabled={businessEnabled} modules={modules} marketFunctional={mode==="functional"}/>
           {(mapEnabled||diasporaEnabled)&&<nav className="header-discovery" aria-label="Descoberta geográfica">
             {mapEnabled&&<Link href="/mapa">⌖ Mapa</Link>}{diasporaEnabled&&<Link href="/diaspora">Diáspora</Link>}
           </nav>}
@@ -66,7 +64,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       </header>
       {process.env.NEXT_PUBLIC_DEMO_MODE === "true" && <div className="demo-banner">Demonstração local · Dados de exemplo</div>}
       {state.content.announcement&&<div className="demo-banner" role="status">{state.content.announcement}</div>}
-      <ModuleSecondaryNavigation businessEnabled={businessEnabled} mapEnabled={mapEnabled} diasporaEnabled={(await serverDiaspora())} modules={modules} role={session?.role ?? null}/>
+      <ModuleSecondaryNavigation businessEnabled={businessEnabled} mapEnabled={mapEnabled} diasporaEnabled={diasporaEnabled} modules={modules} role={session?.role ?? null}/>
       <main id="main-content">{children}</main>
       <footer className="site-footer"><div className="container footer-inner">
         <Link href="/" aria-label="Página inicial de konekta.cv" className="brand-footer"><BrandLogo dark decorative/></Link>

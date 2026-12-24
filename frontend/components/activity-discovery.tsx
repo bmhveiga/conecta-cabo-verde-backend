@@ -2,10 +2,10 @@
 import Link from "next/link";
 import {useState} from "react";
 import type {Island} from "@/lib/catalog";
-import {activityPlace,activityPrice,days,dateAdd,localToday,monday,formats,levels,prices,type Activity,type ActivityCategory,type ActivityResults} from "@/lib/activities";
+import {activityPlace,days,dateAdd,localToday,monday,formats,levels,prices,type Activity,type ActivityCategory,type ActivityResults} from "@/lib/activities";
 import {GeographySelector} from "./geography-selector";
 import {emptyGeography,validateGeography} from "@/lib/geography";
-export function ActivityCards({items,islands}:{items:Activity[];islands:Island[]}){return <div className="activity-grid">{items.map(a=><Link className="activity-card" key={a.id} href={"/atividades/"+a.id}>{a.thumbnails[0]?<img src={a.thumbnails[0]} alt="" loading="lazy"/>:<div className="activity-placeholder" aria-hidden="true">✦</div>}<h3>{a.data.title}</h3><small>{a.data.instructor}</small><small>{activityPlace(a.data,islands)}</small><strong>{activityPrice(a.data)}</strong><p>{a.sessions[0]?days[new Date(a.sessions[0].date+"T12:00:00Z").getUTCDay()===0?6:new Date(a.sessions[0].date+"T12:00:00Z").getUTCDay()-1]+" · "+a.sessions[0].startTime.slice(0,5):"Consultar horário"}{a.example?" · Exemplo":""}</p></Link>)}</div>}
+export function ActivityCards({items,islands}:{items:Activity[];islands:Island[]}){return <div className="activity-grid">{items.map(a=><Link className="activity-card" key={a.id} href={"/atividades/"+a.id}>{a.thumbnails[0]?<img src={a.thumbnails[0]} alt="" loading="lazy"/>:<div className="activity-placeholder" aria-hidden="true">✦</div>}<h3>{a.data.title}</h3><small>{a.data.instructor}</small><small>{activityPlace(a.data,islands)}</small><small>{a.data.subcategory}{a.example?" · Exemplo":""}</small></Link>)}</div>}
 export function ActivityDiscovery({result,categories,islands,initial,diaspora}:{result:ActivityResults;categories:ActivityCategory[];islands:Island[];initial:Record<string,string>;diaspora:boolean}){
  const [geo,setGeo]=useState(validateGeography({...emptyGeography(initial.context==="diaspora"?"diaspora":"domestic"),country:initial.country||"CV",region:initial.region||"",city:initial.city||""},islands));
  const [geoEnabled,setGeoEnabled]=useState(!!(initial.context||initial.country||initial.region||initial.city));const [category,setCategory]=useState(initial.categoryId||"");const agenda=initial.view==="agenda";const week=initial.from||monday(localToday());const today=localToday();

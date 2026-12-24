@@ -107,5 +107,5 @@ function Favorites(){
   useEffect(()=>{void load();},[load]);
   async function remove(id:number){setBusy(id);setError("");try{await api(`/api/backend/me/favorites/businesses/${id}`,"DELETE");setItems(prev=>prev.filter(item=>item.id!==id));}catch(err){setError(errorMessage(err));}finally{setBusy(undefined);}}
   return <><h2>Favoritos</h2>{error&&<State kind="error">{error} <Button variant="text" onClick={load}>Tentar novamente</Button></State>}
-    {loading?<State kind="loading">A carregar favoritos…</State>:items.length?<div className="personal-favorites">{items.map(b=><div key={b.id}><BusinessCard business={b}/><Button variant="secondary" disabled={busy!==undefined} onClick={()=>void remove(b.id)}>{busy===b.id?"A remover…":"Remover dos favoritos"}</Button></div>)}</div>:!error&&<State>Ainda não guardou negócios. <Link href="/negocios">Explorar negócios e serviços</Link></State>}</>;
+    {loading?<State kind="loading">A carregar favoritos…</State>:items.length?<div className="personal-favorites">{items.map(b=><div key={b.id}><BusinessCard business={b} signedIn/><Button variant="secondary" disabled={busy!==undefined} onClick={()=>void remove(b.id)}>{busy===b.id?"A remover…":"Remover dos favoritos"}</Button></div>)}</div>:!error&&<State>Ainda não guardou negócios. <Link href="/negocios">Explorar negócios e serviços</Link></State>}</>;
 }

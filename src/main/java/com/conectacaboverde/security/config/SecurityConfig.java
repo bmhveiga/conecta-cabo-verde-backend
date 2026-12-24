@@ -34,7 +34,7 @@ public class SecurityConfig {
                         .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/users/login").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/businesses", "/api/catalog", "/api/search", "/api/businesses/*/images", "/api/businesses/*/images/*", "/api/businesses/*/images/*/thumbnail").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/businesses", "/api/businesses/public/*", "/api/businesses/public/*/related", "/api/catalog", "/api/search", "/api/businesses/*/images", "/api/businesses/*/images/*", "/api/businesses/*/images/*/thumbnail").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/mercado/listings", "/api/mercado/listings/*", "/api/mercado/listings/*/images/*", "/api/mercado/listings/*/images/*/thumbnail").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/atividades/catalog","/api/atividades/listings","/api/atividades/listings/*","/api/atividades/listings/*/images/*","/api/atividades/listings/*/images/*/thumbnail").permitAll()
                         .requestMatchers(HttpMethod.GET,"/api/platform/public","/api/platform/banner").permitAll()

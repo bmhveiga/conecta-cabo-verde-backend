@@ -11,11 +11,11 @@ export const activityRoot="/api/backend/atividades";
 export const days=["Segunda-feira","Terça-feira","Quarta-feira","Quinta-feira","Sexta-feira","Sábado","Domingo"];
 export const levels=["Todos","Iniciação","Intermédio","Avançado"];
 export const formats=["Presencial","Online","Híbrido"];
-export const prices:Record<string,string>={gratis:"Gratuito",sessao:"Por sessão",semanal:"Semanal",mensal:"Mensal",conjunto:"Conjunto de sessões",consultar:"Sob consulta"};
+export const prices:Record<string,string>={"nao-indicado":"Não indicar preço",gratis:"Gratuito",sessao:"Por sessão",semanal:"Semanal",mensal:"Mensal",conjunto:"Conjunto de sessões",consultar:"Sob consulta"};
 export const status:Record<string,string>={DRAFT:"Rascunho",PENDING:"Em análise",PUBLISHED:"Publicado",PAUSED:"Pausado",REJECTED:"Rejeitado",ARCHIVED:"Arquivado"};
 export function activityGeo(d:ActivityDraft):Geography{return {context:d.country==="CV"?"domestic":"diaspora",country:d.country,region:d.region,city:d.city};}
 export function activityPlace(d:ActivityDraft,islands:Island[]){return d.format==="Online"?"Online":[d.locality,...geographyLabels(activityGeo(d),islands).reverse()].filter(Boolean).join(" · ");}
-export function activityPrice(d:ActivityDraft){return d.amount===null?prices[d.priceMode]:new Intl.NumberFormat("pt-PT").format(d.amount)+" "+d.currency+" · "+prices[d.priceMode];}
+export function activityPrice(d:ActivityDraft){return d.amount===null?(d.priceMode==="nao-indicado"?"":prices[d.priceMode]):new Intl.NumberFormat("pt-PT").format(d.amount)+" "+d.currency+" · "+prices[d.priceMode];}
 export async function fetchActivities(params:Record<string,string>={}):Promise<ActivityResults>{
  const r=await fetch((process.env.BACKEND_API_URL??"http://localhost:8081")+"/api/atividades/listings?"+new URLSearchParams(params),{cache:"no-store",signal:AbortSignal.timeout(7000)});if(!r.ok)throw Error("Atividades indisponíveis.");return r.json();
 }

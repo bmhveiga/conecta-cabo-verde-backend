@@ -9,7 +9,7 @@ import static com.conectacaboverde.admin.AdminAccess.bad;
 public final class Recurrence {
  private Recurrence(){}
  public static void validate(List<Rule> rules,List<ExceptionDate> exceptions){
-  if(rules==null||rules.isEmpty()||rules.size()>28||exceptions==null||exceptions.size()>180)throw bad("Adicione entre 1 e 28 horários e até 180 exceções.");
+  if(rules==null||rules.size()>28||exceptions==null||exceptions.size()>180)throw bad("Adicione até 28 horários e 180 exceções.");
   var ids=new HashMap<String,Rule>();
   for(var r:rules){
    if(r==null||r.id()==null||!r.id().matches("[a-zA-Z0-9-]{1,40}")||ids.putIfAbsent(r.id(),r)!=null||r.weekday()<1||r.weekday()>7||r.startTime()==null||r.endTime()==null||!r.startTime().isBefore(r.endTime())||r.startDate()!=null&&r.endDate()!=null&&r.startDate().isAfter(r.endDate())||r.capacity()!=null&&(r.capacity()<1||r.capacity()>10000))throw bad("Horário inválido.");

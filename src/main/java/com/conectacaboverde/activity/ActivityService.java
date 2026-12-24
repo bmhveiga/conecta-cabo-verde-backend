@@ -43,9 +43,9 @@ public class ActivityService {
   a.title=required(d.title(),120);a.summary=optional(d.summary(),240);a.description=required(d.description(),4000);a.instructor=required(d.instructor(),120);
   a.categoryId=required(d.categoryId(),60);var cat=categories.findById(a.categoryId).filter(c->!c.archived).orElseThrow(()->bad("Categoria inválida."));a.subcategory=required(d.subcategory(),120);if(!cat.subcategories.contains(a.subcategory))throw bad("Subcategoria inválida.");
   a.businessId=d.businessId();if(a.businessId!=null&&businesses.findById(a.businessId).filter(b->b.getOwner().getId().equals(u.getId())&&b.getStatus()==BusinessStatus.APPROVED).isEmpty())throw forbidden();
-  a.level=choice(d.level(),"Todos","Iniciação","Intermédio","Avançado");a.audience=optional(d.audience(),120);a.language=required(d.language(),80);a.materials=optional(d.materials(),600);a.instructions=optional(d.instructions(),600);a.minimumAge=d.minimumAge();if(a.minimumAge!=null&&(a.minimumAge<0||a.minimumAge>100))throw bad("Idade inválida.");
-  a.format=choice(d.format(),"Presencial","Online","Híbrido");a.groupType=choice(d.groupType(),"Individual","Em grupo");a.priceMode=choice(d.priceMode(),"gratis","sessao","semanal","mensal","conjunto","consultar");a.amount=d.amount();
-  boolean paid=!Set.of("gratis","consultar").contains(a.priceMode);if(paid&&(a.amount==null||a.amount<=0||a.amount>1000000000L)||!paid&&a.amount!=null)throw bad("Preço inválido.");
+  a.level=choice(d.level()==null||d.level().isBlank()?"Todos":d.level(),"Todos","Iniciação","Intermédio","Avançado");a.audience=optional(d.audience(),120);a.language=required(d.language(),80);a.materials=optional(d.materials(),600);a.instructions=optional(d.instructions(),600);a.minimumAge=d.minimumAge();if(a.minimumAge!=null&&(a.minimumAge<0||a.minimumAge>100))throw bad("Idade inválida.");
+  a.format=choice(d.format(),"Presencial","Online","Híbrido");a.groupType=choice(d.groupType(),"Individual","Em grupo");a.priceMode=choice(d.priceMode()==null||d.priceMode().isBlank()?"nao-indicado":d.priceMode(),"gratis","sessao","semanal","mensal","conjunto","consultar","nao-indicado");a.amount=d.amount();
+  boolean paid=!Set.of("gratis","consultar","nao-indicado").contains(a.priceMode);if(paid&&(a.amount==null||a.amount<=0||a.amount>1000000000L)||!paid&&a.amount!=null)throw bad("Preço inválido.");
   a.country=optional(d.country(),2);a.region=optional(d.region(),100);a.city=optional(d.city(),100);a.locality=optional(d.locality(),150);
   if(!a.format.equals("Online")||!a.country.isBlank()){if("CV".equals(a.country)){if(municipalities.findById(a.city).filter(m->m.getIsland().getId().equals(a.region)).isEmpty())throw bad("Ilha e município inválidos.");}else if(!diaspora.getOrDefault(a.country,Map.of()).getOrDefault(a.region,List.of()).contains(a.city))throw bad("Localidade inválida.");}else{a.region="";a.city="";a.locality="";}
   a.currency=choice(d.currency(),"CVE","EUR","USD","GBP","CAD","BRL","CHF");if("CV".equals(a.country)&&!a.currency.equals("CVE"))throw bad("Use CVE em Cabo Verde.");
@@ -55,8 +55,8 @@ public class ActivityService {
    if(Set.of("Website","Redes sociais","Inscrição").contains(k)){try{var uri=java.net.URI.create(v);if(!Set.of("http","https").contains(uri.getScheme())||uri.getHost()==null||uri.getUserInfo()!=null)throw new IllegalArgumentException();}catch(Exception ex){throw bad("Ligação web inválida.");}}
    a.contacts.put(k,v);
   }
-  var exceptions=d.exceptions()==null?List.<ExceptionDate>of():d.exceptions();Recurrence.validate(d.rules(),exceptions);
-  a.rules.clear();d.rules().forEach(r->a.rules.add(new Activity.Rule(r)));a.exceptions.clear();exceptions.forEach(e->a.exceptions.add(new Activity.ExceptionDate(e)));
+  var exceptions=d.exceptions()==null?List.<ExceptionDate>of():d.exceptions();var schedules=d.rules()==null?List.<Rule>of():d.rules();Recurrence.validate(schedules,exceptions);
+  a.rules.clear();schedules.forEach(r->a.rules.add(new Activity.Rule(r)));a.exceptions.clear();exceptions.forEach(e->a.exceptions.add(new Activity.ExceptionDate(e)));
   a.searchText=normalize(String.join(" ",a.title,a.summary,a.description,a.instructor,cat.name,a.subcategory,a.region,a.city,a.locality));if(a.searchText.length()>5000)a.searchText=a.searchText.substring(0,5000);a.updatedAt=Instant.now();
  }
  private List<Rule> rules(Activity a){return a.rules.stream().map(r->new Rule(r.ruleId,r.weekday,r.startTime,r.endTime,r.startDate,r.endDate,r.capacity,r.paused)).toList();}

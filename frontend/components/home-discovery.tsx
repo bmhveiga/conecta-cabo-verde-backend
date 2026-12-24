@@ -1,17 +1,17 @@
 import Link from "next/link";
 import {fetchMarket,marketPrice,marketPlace} from "@/lib/market";
-import {fetchActivities,activityPlace,activityPrice} from "@/lib/activities";
+import {fetchActivities,activityPlace} from "@/lib/activities";
 import {featuredFirst,type PublicPlatform} from "@/lib/platform-server";
 import type {Island} from "@/lib/catalog";
 import type {PreviewModule} from "@/lib/modules";
 
-type DiscoveryItem={id:number;href:string;title:string;image?:string;description:string;price:string;example:boolean;detail?:string};
+type DiscoveryItem={id:number;href:string;title:string;image?:string;description:string;price?:string;example:boolean;detail?:string};
 function Shelf({title,href,items}:{title:string;href:string;items:DiscoveryItem[]|null}){
  return <section className="home-section discovery-shelf">
   <div className="home-section-heading"><h2>{title}</h2><Link className="home-text-link" href={href}>Ver todos →</Link></div>
   {items===null?<p className="ui-state" role="status">Não foi possível carregar esta área. <Link href={href}>Tentar novamente</Link></p>:items.length===0?<p className="ui-state">Ainda não há publicações nesta área.</p>:<div className="shelf-grid">{items.map(a=><Link className="shelf-card" href={a.href} key={a.id}>
     <div className="shelf-photo">{a.image?<img src={a.image} alt="" loading="lazy"/>:<span>Sem fotografia</span>}{a.example&&<small>Exemplo</small>}</div>
-    <div className="shelf-body"><h3>{a.title}</h3><p>{a.description}</p><strong>{a.price}</strong>{a.detail&&<p>{a.detail}</p>}</div>
+    <div className="shelf-body"><h3>{a.title}</h3><p>{a.description}</p>{a.price&&<strong>{a.price}</strong>}{a.detail&&<p>{a.detail}</p>}</div>
   </Link>)}</div>}
  </section>;
 }
@@ -19,7 +19,7 @@ export async function HomeDiscovery({islands,market,activities,state}:{islands:I
  const [marketData,activityData]=await Promise.all([market?fetchMarket({size:"12"}).catch(()=>null):null,activities?fetchActivities({size:"12"}).catch(()=>null):null]);
  return <>
  {market&&<Shelf href="/mercado" title="Novidades no Mercado" items={marketData?featuredFirst(marketData.items,state.featured,"market").slice(0,6).map(a=>({id:a.id,href:"/mercado/"+a.id,title:a.title,image:a.thumbnails[0],description:marketPlace(a,islands),price:marketPrice(a),example:a.example})):null}/>}
- {activities&&<Shelf href="/atividades" title="Aulas e atividades para descobrir" items={activityData?featuredFirst(activityData.items,state.featured,"activity").slice(0,6).map(a=>({id:a.id,href:"/atividades/"+a.id,title:a.data.title,image:a.thumbnails[0],description:activityPlace(a.data,islands),price:activityPrice(a.data),example:a.example,detail:a.sessions[0]?a.sessions[0].date+" · "+a.sessions[0].startTime.slice(0,5):"Consultar horário"})):null}/>}
+ {activities&&<Shelf href="/atividades" title="Aulas e atividades para descobrir" items={activityData?featuredFirst(activityData.items,state.featured,"activity").slice(0,6).map(a=>({id:a.id,href:"/atividades/"+a.id,title:a.data.title,image:a.thumbnails[0],description:activityPlace(a.data,islands),example:a.example,detail:a.data.subcategory})):null}/>}
  </>;
 }
 const moduleVisuals = {

@@ -42,7 +42,7 @@ try {
   assert.ok(measure.metrics.every(m=>Math.abs(m.width-measure.metrics[0].width)<2),"equal statistic tracks");
   assert.ok(["1","normal"].includes(measure.zoom)&&["1","normal"].includes(measure.bodyZoom),"no CSS zoom");
   if(width>=1280){
-   assert.ok(measure.height<=280&&measure.categoryBottom<=780,"compact hero and categories fit initial view "+JSON.stringify(measure));
+   assert.ok(measure.height<=280&&measure.categoryBottom<=830,"compact hero and categories fit initial view "+JSON.stringify(measure));
    assert.ok(measure.statsRight<=measure.locationLeft,"geography follows the metrics without overlap");
    assert.equal(measure.columns,width>=1600?7:6);
   }
@@ -67,16 +67,41 @@ try {
   await page.locator(".header-search button").click();await page.waitForURL("**/pesquisa?q=capoeira");
   await check("/negocios",".home-business-grid","directory");
   const featured=rows.find(row=>row.images?.some(image=>image.type==="COVER"))??rows[0];
+  await page.waitForLoadState("networkidle");
+  const cardLink=page.locator(".business-card-link").first();
+  await cardLink.scrollIntoViewIfNeeded();
+  const before=await page.evaluate(()=>scrollY);
+  const start=Date.now();await cardLink.click();
+  const preview=page.locator(".business-preview[open]");
+  await preview.waitFor();
+  console.log("Preview click to visible (ms):",Date.now()-start,"width",width);
+  assert.ok(await preview.getByRole("heading").isVisible());
+  assert.ok(await preview.getByRole("link",{name:"Abrir página completa →"}).isVisible());
+  if([390,1440].includes(width))await page.screenshot({path:folder+"/business-preview-"+width+".png"});
+  await page.keyboard.press("Escape");
+  await preview.waitFor({state:"hidden"});
+  assert.ok(await cardLink.evaluate(el=>document.activeElement===el),"focus restored");
+  assert.ok(Math.abs(await page.evaluate(()=>scrollY)-before)<=2,"scroll restored");
+  await cardLink.click();
+  const full=preview.getByRole("link",{name:"Abrir página completa →"});
+  const fullPath=await full.getAttribute("href");
+  const transition=Date.now();await full.click();
+  await page.waitForURL("**"+fullPath);
+  await page.locator(".profile-card-shell").waitFor();
+  console.log("Full profile transition (ms):",Date.now()-transition,"width",width);
+  const apiStart=Date.now();const detail=await page.request.get(base+"/api/backend/businesses/public/"+featured.id);
+  assert.equal(detail.status(),200);assert.equal((await detail.json()).id,featured.id);
+  console.log("Targeted public business API (ms):",Date.now()-apiStart);
   await check("/businesses/"+featured.id,".profile-card-shell","profile");
   const profile=await page.evaluate(()=>{
-   const card=document.querySelector(".profile-card-shell"),r=card.getBoundingClientRect(),cover=card.querySelector(".profile-cover").getBoundingClientRect(),body=card.querySelector(".profile-content").getBoundingClientRect();
-   return {left:r.left,right:r.right,width:r.width,coverHeight:cover.height,bodyLeft:body.left,bodyRight:body.right,
+   const card=document.querySelector(".profile-card-shell"),r=card.getBoundingClientRect(),cover=card.querySelector(".profile-cover")?.getBoundingClientRect(),body=card.querySelector(".profile-content").getBoundingClientRect();
+   return {left:r.left,right:r.right,width:r.width,coverHeight:cover?.height??0,bodyLeft:body.left,bodyRight:body.right,
     background:getComputedStyle(card).backgroundColor,profileColumns:getComputedStyle(card.querySelector(".profile-content")).gridTemplateColumns.split(" ").length};
   });
-  assert.ok(profile.width<=1041&&profile.left>=10&&Math.abs(profile.left-(width-profile.right))<2,"centered card "+JSON.stringify(profile));
-  assert.ok(profile.coverHeight<=206&&profile.bodyLeft>=profile.left&&profile.bodyRight<=profile.right,"compact cover and contained details");
+  assert.ok(profile.width<=801&&profile.left>=10&&Math.abs(profile.left-(width-profile.right))<2,"centered card "+JSON.stringify(profile));
+  assert.ok(profile.coverHeight<=171&&profile.bodyLeft>=profile.left&&profile.bodyRight<=profile.right,"compact cover and contained details");
   assert.equal(profile.background,"rgb(255, 255, 255)");
-  assert.equal(profile.profileColumns,width>760?2:1);
+  assert.ok(width>760?[1,2].includes(profile.profileColumns):profile.profileColumns===1);
   await page.waitForLoadState("networkidle");
   if(await page.getByRole("button",{name:"Ampliar imagem de capa"}).count()){
    await page.getByRole("button",{name:"Ampliar imagem de capa"}).click();
@@ -87,6 +112,7 @@ try {
   await check("/mercado",".classified-card","market");
   await check("/mercado/"+ad.id,".classified-detail-grid","market-detail");
   await check("/atividades",".activity-card","activities");
+  assert.equal(await page.locator(".activity-card>strong").count(),0,"no price on discovery cards");
   await check("/atividades?view=agenda",".activity-week","agenda");
   await check("/atividades/"+activity.id,".activity-detail","activity-detail");
   await check("/pesquisa?q=capoeira",".global-search-page","search");

@@ -177,3 +177,6 @@ Veja [UX_REDESIGN.md](docs/UX_REDESIGN.md) para a direção visual, nova experi�
 The public brand is **konekta.cv**. Brand assets, colors and guidance are documented in
 [Brand guidelines](docs/BRAND_GUIDELINES.md). Internal names and existing data remain
 unchanged. Configure `SITE_URL` only after verifying the deployment origin.
+
+### Development 13.1 — UX refinement
+Business cards open a quick preview, with direct contact and a link to the compact full profile. Existing deep links remain valid. The public endpoints `GET /api/businesses/public/{id}` and `GET /api/businesses/public/{id}/related` return approved visible businesses and up to three related records; the primary profile no longer loads the whole directory. Analytics run after the response and supplementary sections stream separately. No schema changes are needed: activities can save `priceMode: "nao-indicado"` with a null amount and an empty rules array (excluded from date-filtered agenda results). Existing prices and schedules remain intact.

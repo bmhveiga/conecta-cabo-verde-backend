@@ -31,3 +31,9 @@ Consulte [UX_REDESIGN.md](UX_REDESIGN.md). O catálogo /design inclui três conc
 Development 13: see [BRAND_GUIDELINES.md](BRAND_GUIDELINES.md) for konekta.cv's current
 visual identity, vector/raster assets, color tokens, typography, and accessibility.
 The compact Concept D layout is unchanged.
+
+## Development 13.1 — compact discovery and quick business preview
+- Native zoom; keep six to seven desktop discovery cards, two on phones. Increase section and heading spacing rather than enlarging cards.
+- Photo-led cards use rounded media, minimal borders and concise metadata. A normal click on a directory card opens the native accessible dialog immediately from its public listing data; modified clicks and direct URLs still navigate to the full profile. Escape, close and backdrop restore focus and browsing position.
+- The full business profile is centered at up to 800px. A cover and optional information sections only appear when data exists.
+- Activity discovery cards do not display prices or times. An activity may have an undisclosed price and zero weekly recurrence rules; scheduled sessions remain in the weekly agenda.

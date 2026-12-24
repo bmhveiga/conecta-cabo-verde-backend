@@ -56,3 +56,5 @@ SVG and PNG assets and selected contrast ratios. Connected smoke verifies metada
 logo/icon/social assets, manifest, and default admin name. Browser checks verify
 branded page titles and loaded header/footer/admin logos while preserving the full
 responsive layout matrix, feature switches and business workflows.
+
+Development 13.1: the existing connected Chromium test checks the quick preview, keyboard dismissal, focus/scroll restoration, full-page navigation, compact profile width and absence of price in activity cards. It logs click-to-preview, full-profile transition and targeted API timing at each viewport. These timings reflect the CI/demo environment, not a production SLA. Backend tests cover pending/rejected public detail, related listings and flexible activities remaining discoverable outside agenda filters.

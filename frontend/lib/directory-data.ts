@@ -8,8 +8,9 @@ export async function loadDirectory() {
   let businesses: Business[] = [];
   let catalog: Catalog = {categories: [], islands: []};
   let error = false;
+  const sessionPromise=getSession();
   try { [businesses,catalog]=await Promise.all([getApprovedBusinesses(),getCatalog()]); }
   catch {businesses=[];error=true;}
-  const session=await getSession();
+  const session=await sessionPromise;
   return {businesses,catalog,error,listHref:accountDestination(session?.role??null),session};
 }

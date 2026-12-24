@@ -45,6 +45,12 @@ class ActivityTests {
   mvc.perform(get("/api/atividades/favorites").header("Authorization",b)).andExpect(jsonPath("$.length()").value(1));
   mvc.perform(post(pub+"/reports").header("Authorization",b).contentType(MediaType.APPLICATION_JSON).content("{\"reason\":\"Teste de denúncia\"}")).andExpect(status().isNoContent());
   mvc.perform(get("/api/admin/activities/reports").header("Authorization",b)).andExpect(status().isForbidden());
+  var flexible=(com.fasterxml.jackson.databind.node.ObjectNode)json.readTree(draft);
+  flexible.put("priceMode","nao-indicado");flexible.putArray("rules");
+  mvc.perform(put(mine).header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content(flexible.toString())).andExpect(status().isOk()).andExpect(jsonPath("$.sessions").isEmpty()).andExpect(jsonPath("$.data.priceMode").value("nao-indicado"));
+  mvc.perform(put("/api/admin/activities/"+id+"/status").header("Authorization",admin).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"approve\",\"reason\":\"Teste flexível\"}")).andExpect(status().isOk());
+  mvc.perform(get("/api/atividades/listings").param("q","pilates teste verificavel")).andExpect(jsonPath("$.total").value(1));
+  mvc.perform(get("/api/atividades/listings").param("q","pilates teste verificavel").param("weekday","1")).andExpect(jsonPath("$.total").value(0));
   mvc.perform(put(mine+"/action").header("Authorization",a).contentType(MediaType.APPLICATION_JSON).content("{\"action\":\"pause\"}")).andExpect(status().isOk());
   mvc.perform(get(pub)).andExpect(status().isNotFound());
   String ceo=login("demo.super@example.test","DemoSuper123!");

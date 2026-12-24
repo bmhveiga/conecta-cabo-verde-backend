@@ -17,10 +17,12 @@ public class BusinessController {
 
     private final BusinessService businessService;
     private final UserRepository userRepository;
+    private final com.conectacaboverde.admin.PlatformConfig config;
 
-    public BusinessController(BusinessService businessService, UserRepository userRepository) {
+    public BusinessController(BusinessService businessService, UserRepository userRepository, com.conectacaboverde.admin.PlatformConfig config) {
         this.businessService = businessService;
         this.userRepository = userRepository;
+        this.config = config;
     }
 
     @PostMapping
@@ -49,6 +51,18 @@ public class BusinessController {
     @GetMapping
     public List<BusinessResponseDTO> getApprovedBusinesses() {
         return businessService.getApprovedBusinesses();
+    }
+
+    @GetMapping("/public/{id}")
+    public BusinessResponseDTO getApprovedBusiness(@PathVariable Long id) {
+        if (!config.businessEnabled()) throw com.conectacaboverde.admin.AdminAccess.missing();
+        return businessService.getApprovedBusiness(id);
+    }
+
+    @GetMapping("/public/{id}/related")
+    public List<BusinessResponseDTO> getRelatedBusinesses(@PathVariable Long id) {
+        if (!config.businessEnabled()) throw com.conectacaboverde.admin.AdminAccess.missing();
+        return businessService.getRelatedBusinesses(id);
     }
 
     @GetMapping("/admin")
