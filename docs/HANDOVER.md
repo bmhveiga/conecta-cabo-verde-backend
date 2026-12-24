@@ -1,6 +1,6 @@
 # Handover — 2026-12-24
 
-Start from `main` once the pull request from `feature/home-page` is merged; until then use `feature/home-page`, which contains all accepted work. Test evidence and limitations are in [PROJECT_STATUS](PROJECT_STATUS.md). No production release exists.
+Start from `main`, which contains all accepted work. Test evidence and limitations are in [PROJECT_STATUS](PROJECT_STATUS.md). No production release exists.
 
 ## Read in this order
 
@@ -21,7 +21,7 @@ git pull --ff-only
 .\START-DEMO.cmd
 ```
 
-Before the merge, use `git switch feature/home-page` instead. `START-DEMO-FAST.cmd` opens pages faster but does not follow code changes; run only one of the two at a time.
+`START-DEMO-FAST.cmd` opens pages faster but does not follow code changes; run only one of the two at a time.
 
 Open http://127.0.0.1:3000. Java 21 and Node 22+; if dependencies change run npm ci --prefix frontend. See DEPLOYMENT for ports, database and media. Demo login examples are documented in the existing README and administration guide. Use demo only, never online.
 

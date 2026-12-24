@@ -67,8 +67,12 @@ Replaces the earlier homepage. Components live in `frontend/components/home/`, s
 
 - Banner and area panel (`banner.tsx`): choosing an area changes the banner without leaving the page; choosing it again returns to the welcome state. Hidden copies of every state keep one height. All area texts are in `lib/home-areas.ts`: approved wording, no lists of example products or jobs. The administrator's banner title, text, image and link control the welcome state.
 - General search (`area-search.tsx`): the bar knows nothing about the areas. Each area is one definition in `lib/home-search.ts` (name, extra filter, categories, search, results address); adding an area means adding one definition there and its categories in `lib/home-search-server.ts`. It uses `/api/search` and the public Mercado and activity endpoints, and is hidden when global search is off.
-- The search service stores and returns some business category names in English. `businessCategories` matches them with the directory to show Portuguese names; `/pesquisa` itself still shows the stored names.
+- Business category buttons use the counts and Portuguese names returned by the search service (see [SEARCH](SEARCH.md)).
 - Full results keep the choices: `/pesquisa` for businesses and Tudo, `/mercado?q&categoryId&region&max&currency`, `/atividades?q&categoryId&format&geoCountry&geoRegion`. The island button opens `/negocios?region=`.
 - Rows (`rows.tsx`): up to 12 businesses (with the pop-up), 6 ads and 6 activities; six across, one sideways row below 900px. No day or time on activity cards.
 - Islands and vision (`end.tsx`): real counts, placed by island id. No fixed heights.
 - Fixed banner and reveal (`shell.tsx`): `position: sticky` only. No ancestor may hide overflow. Heights come from a ResizeObserver, links and keyboard focus are brought out from behind the sliding content, and reduced motion turns the effect off. The shared footer joins the last block only on this page.
+
+## Error pages
+
+A page that fails to load shows `ErrorNotice` (`components/error-notice.tsx`) through `app/error.tsx`; the search page has its own text. The header, menu and footer stay, and **Tentar novamente** fetches the page again. `app/global-error.tsx` is the last resort when the layout itself fails, so it does not depend on the shared styles.

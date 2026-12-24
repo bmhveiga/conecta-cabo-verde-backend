@@ -1,6 +1,6 @@
 # Authoritative project checkpoint — 2026-12-24
 
-The latest accepted work is on `feature/home-page`. It contains every earlier accepted branch, including `feature/trust-fixes` and `feature/new-page-design`, and is proposed for `main` in one pull request; the founder merges it. After the merge, `main` is the baseline and new branches start from it. CI runs on `main`, on pull requests and on the listed feature branches. Merging is not a deployment.
+`main` is the baseline: all accepted work was merged on 2026-12-24 with [pull request 2](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/2) (`30f2f28`), and [its tests passed](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51671727249). New branches start from `main`. CI runs on `main`, on pull requests and on the listed feature branches. Merging is not a deployment.
 
 For current per-feature implementation and limitations, see [FEATURES.md](FEATURES.md). Functional means demo/code, not public deployment.
 
@@ -19,6 +19,10 @@ Branch `feature/home-page`, based on `feature/new-page-design` (`3a08670`), acce
 ## Phone menu
 
 Up to 850px, Mapa and Diáspora now share one sideways-scrolling row with the areas instead of being stacked over them, and the current one is scrolled into view (`module-navigation.tsx`, `redesign.css`). Wider screens are unchanged. `redesign-browser.mjs` checks the row at every width. Local Windows results on 2026-12-24: 58 frontend unit tests, production build, route checks, Mercado and activity flows, and the layout, search, diaspora, map and personal browser checks passed using installed Google Chrome. Backend unchanged. The founder approved the merge into `main` on 2026-12-24.
+
+## Pending merge: small fixes
+
+Branch `feature/small-fixes`, from `main`. The business search returns Portuguese category names and finds businesses by them, without changing stored data ([SEARCH](SEARCH.md)). Pages that fail to load show a general error page ([DESIGN_SYSTEM](DESIGN_SYSTEM.md)). Local Windows results on 2026-12-24: 33 backend and 58 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout, search, diaspora, map and personal browser checks passed using installed Google Chrome.
 
 ## Current checkpoint
 
