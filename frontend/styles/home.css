@@ -1,0 +1,76 @@
+/* Homepage only. Every rule starts with .inicio, so other pages, the header, menu and footer keep their look. */
+.inicio{position:relative;background:#fff;color:var(--cv-ink);font-size:16px;line-height:1.5}
+.inicio-width{box-sizing:border-box;width:100%;max-width:1360px;margin-inline:auto;padding-inline:40px}
+.inicio :is(h1,h2,h3,p){margin:0}
+.inicio :is(a,button,select,input):focus-visible{outline:3px solid var(--cv-accent);outline-offset:2px}
+.inicio h2{font-size:26px;line-height:1.2;font-weight:700;letter-spacing:-.6px;color:var(--cv-brand-emerald)}
+.inicio-gold,.inicio-outline{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-height:46px;padding:8px 20px;border-radius:var(--cv-radius);font-size:15px;font-weight:700;text-align:center;text-decoration:none;transition:background .15s}
+.inicio-gold{background:var(--cv-brand-gold);color:var(--cv-brand-emerald)}
+.inicio-gold:hover{background:#ffdf94}
+.inicio-outline{border:1px solid #a9ccc3;background:#124843b8;color:#fff}
+.inicio-outline:hover{background:#1c5a53}
+
+/* Banner */
+.inicio-slide{position:relative;z-index:1;background:#fff}
+.inicio-banner{position:relative;z-index:0;overflow:hidden;background:var(--cv-brand-emerald);color:#fff}
+.inicio-photos{position:absolute;inset:0 0 0 36%}
+.inicio-photos::after{content:"";position:absolute;inset:0 40% 0 -3px;background:linear-gradient(90deg,var(--cv-brand-emerald) 3%,#12484300)}
+.inicio-photo-set{position:absolute;inset:0;display:flex;opacity:0;transition:opacity .35s}
+.inicio-photo-set[data-shown]{opacity:1}
+.inicio-photo-set img{display:block;flex:1 1 0;width:0;min-width:0;height:100%;object-fit:cover}
+/* Lower on short screens, so the area panel shows without scrolling. */
+.inicio-copy{position:relative;display:grid;min-height:clamp(350px,calc(100vh - 220px),460px);padding-block:24px 66px}
+.inicio-state{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.inicio-ghost{visibility:hidden}
+.inicio-kicker{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:700}
+.inicio-kicker span{width:13px;height:13px;border-radius:50%;background:#f0be5e}
+.inicio .inicio-kicker{margin-bottom:10px}
+.inicio-title{max-width:660px;font-size:clamp(40px,4.3vw,60px);line-height:1.04;font-weight:700;letter-spacing:-1.6px;overflow-wrap:anywhere}
+.inicio-title em{font-style:normal;color:var(--cv-brand-gold)}
+.inicio .inicio-lead{max-width:480px;margin:14px 0 20px;font-size:17px}
+.inicio-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.inicio-soon{padding:6px 10px;border-radius:6px;background:#124843d1;font-size:14px}
+.inicio-links{display:flex;flex-wrap:wrap;gap:0 20px;margin-top:4px}
+.inicio-links a{display:flex;align-items:center;min-height:44px;color:#fff;font-size:15px;font-weight:700;text-decoration:none}
+.inicio-links a:hover{color:var(--cv-brand-gold);text-decoration:underline}
+.inicio-caption{position:absolute;right:16px;bottom:58px;padding:5px 10px;border-radius:6px;background:#172e33b8;font-size:13px}
+/* The panel overlaps the banner; everything below it has a solid background. */
+.inicio-content{--overlap:46px;position:relative;z-index:1;margin-top:calc(-1*var(--overlap));background:linear-gradient(transparent var(--overlap),#fff var(--overlap))}
+.inicio-content:not(:has(.inicio-panel)){--overlap:0px}
+.inicio-panel{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);border-radius:var(--cv-radius-card);background:#fff;box-shadow:0 14px 34px #1248432e;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+.inicio-panel button{display:flex;flex-direction:column;gap:3px;min-width:0;min-height:88px;padding:14px 12px 14px 16px;border:0;border-left:1px solid #e3eae6;background:#fff;color:var(--cv-brand-emerald);font:400 13px/1.35 var(--cv-font-body);text-align:left;cursor:pointer;box-shadow:inset 0 -4px 0 transparent;transition:background .15s,box-shadow .15s}
+.inicio-panel button:first-child{border-left-color:transparent}
+.inicio-panel button:hover{background:#f1f7f4;box-shadow:inset 0 -4px 0 #9cc4b7}
+.inicio-panel button[aria-pressed=true]{background:#fdf6e3;box-shadow:inset 0 -4px 0 #e3b341}
+.inicio .inicio-panel button:focus-visible{outline-offset:-4px}
+.inicio-panel strong{font-size:15px;line-height:1.25;letter-spacing:-.2px}
+.inicio-panel span{color:var(--cv-muted)}
+.inicio-panel small{color:#7a5a12;font-size:12px;font-weight:700}
+
+/* Numbers */
+.inicio-numbers{margin-top:22px;background:#edf3f0;color:#46565b}
+.inicio-numbers>div{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 20px;padding-block:9px}
+.inicio-numbers p{display:flex;align-items:baseline;gap:8px;font-size:14px}
+.inicio-numbers strong{font-size:23px;line-height:1.2;color:var(--cv-brand-emerald)}
+
+@media(max-width:1099px){
+  .inicio-width{padding-inline:28px}
+  .inicio-panel{grid-auto-columns:178px}
+}
+@media(max-width:699px){
+  .inicio-width{padding-inline:20px}
+  .inicio h2{font-size:23px}
+  .inicio-banner{display:flex;flex-direction:column}
+  .inicio-copy{order:0;min-height:0;padding-block:22px 18px}
+  .inicio-title{font-size:clamp(26px,8.4vw,40px);letter-spacing:-1.2px}
+  .inicio .inicio-lead{margin:12px 0 18px;font-size:16px}
+  .inicio-gold,.inicio-outline{padding-inline:15px}
+  .inicio-photos{position:relative;inset:auto;order:1;height:180px}
+  .inicio-photos::after{display:none}
+  .inicio-photo-set img:nth-child(n+2){display:none}
+  .inicio-caption{bottom:34px}
+  .inicio-content{--overlap:26px}
+  .inicio-numbers p{flex-direction:column;align-items:flex-start;gap:0;line-height:1.35}
+  .inicio-numbers .inicio-reach{flex:1 1 100%;align-items:center}
+}
+@media(prefers-reduced-motion:reduce){.inicio *{transition:none!important}}

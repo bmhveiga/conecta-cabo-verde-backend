@@ -6,9 +6,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import type { PreviewModule } from "@/lib/modules";
-
-/** Holds content that may arrive late, so that React retries this component and not the element around it. */
-export function LateContent({ children }: { children: ReactNode }) { return <>{children}</>; }
+import { LateContent } from "./home/late-content";
 
 export function HomeShell({ className, children }: { className: string; children: ReactNode }) {
   return <div className={className}><LateContent>{children}</LateContent></div>;
@@ -42,13 +40,6 @@ const moduleVisuals = {
  eventos:{label:"Eventos",href:"/eventos",description:"O que acontece nas ilhas",image:"eventos/festival"},
 };
 const modulePhoto=(id:keyof typeof moduleVisuals)=>"/images/previews/"+moduleVisuals[id].image+".jpg";
-export function HomeModuleStrip({modules,marketFunctional,businessEnabled,businessImage}:{modules:PreviewModule[];marketFunctional:boolean;businessEnabled:boolean;businessImage?:string}){
- const ids:(keyof typeof moduleVisuals)[]=[...(businessEnabled?["negocios" as const]:[]),...modules.map(m=>m.id)];
- if(!ids.length)return null;
- return <nav className="home-module-band" aria-label="Explore as áreas do konekta.cv"><div className="home-width home-module-strip">
- {ids.map(id=>{const m=moduleVisuals[id],preview=id!=="negocios"&&id!=="atividades"&&!(id==="mercado"&&marketFunctional);return <Link key={id} className="home-module-link" href={m.href}><img src={id==="negocios"&&businessImage?businessImage:modulePhoto(id)} alt="" loading="lazy"/><span><strong>{m.label}</strong><small>{preview?"Prévia · ":""}{m.description}</small></span></Link>;})}
- </div></nav>;
-}
 export function ExploreAreas({modules,marketFunctional}:{modules:PreviewModule[];marketFunctional:boolean}){
  const upcoming=modules.filter(m=>m.id!=="atividades"&&!(m.id==="mercado"&&marketFunctional));
  if(!upcoming.length)return null;

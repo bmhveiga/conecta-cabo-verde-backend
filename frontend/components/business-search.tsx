@@ -8,10 +8,10 @@ import { CatalogFields } from "./catalog-fields";
 import { SearchInput, Button, State, ListingGrid } from "./ui/primitives";
 import { imageUrl } from "@/lib/media";
 import { BusinessCard } from "./business-card";
-import { LateContent } from "./home-sections";
+import { LateContent } from "./home/late-content";
 
-export function BusinessSearch({ businesses, catalog, error = false, listHref, diasporaEnabled = false, mapEnabled = false, content = {}, discoverySections, moduleNavigation, globalSearchEnabled = true, signedIn = false }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>; discoverySections?:ReactNode; moduleNavigation?:ReactNode; globalSearchEnabled?:boolean; signedIn?:boolean;
+export function BusinessSearch({ businesses, catalog, error = false, diasporaEnabled = false, mapEnabled = false, discoverySections, signedIn = false }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean; discoverySections?:ReactNode; signedIn?:boolean;
 }) {
   const [query, setQuery] = useState("");
   const [expanded,setExpanded]=useState(false);
@@ -34,28 +34,6 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
   }
 
   return <div className="discovery-home">
-      <section className="home-hero" aria-labelledby="home-heading">
-        <div className="home-hero-content">
-          <p className="home-kicker"><span className="home-sun" aria-hidden="true" /> Cabo Verde · Ilhas e diáspora</p>
-          <h1 id="home-heading">{content.bannerTitle || <>Descubra. Conecte-se.<br /><em>Faça parte.</em></>}</h1>
-          <p className="home-hero-copy">{content.bannerText || "Encontre quem cria, ensina, produz e presta serviços. O talento das nossas ilhas, mais perto de si."}</p>
-          <div className="home-hero-actions"><a href="#directory" className="home-hero-primary">Explorar negócios →</a><Link href={listHref} className="home-hero-secondary">Registar negócio</Link></div>
-          <div className="home-hero-links">{content.bannerLink&&<Link href={content.bannerLink}>Saiba mais ↗</Link>}{!globalSearchEnabled&&<a href="#directory">Pesquisar negócios →</a>}<a href="#islands">Explorar ilhas{diasporaEnabled ? " e diáspora" : ""} →</a>{mapEnabled&&<Link href="/mapa">Ver mapa ↗</Link>}<a href="#vision">A nossa visão ↓</a></div>
-        </div>
-        <div className="home-hero-image">
-          <img src={content.bannerImage || "/images/cabo-verde-hero.webp"} alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
-          <div className="home-image-caption"><small>Cabo Verde · Imagem ilustrativa</small></div>
-        </div>
-      </section>
-    <div className="home-impact-band"><div className={`home-width home-impact${error ? " home-impact-unavailable" : ""}`}>
-        {!error && <div className="home-stats" aria-label="Cobertura atual do diretório">
-          <div><strong>{businesses.length}</strong><span>negócios registados</span></div>
-          <div><strong>{islands.length}</strong><span>ilhas habitadas</span></div>
-          <div><strong>{catalog.categories.length}</strong><span>categorias</span></div>
-        </div>}
-        <p>{diasporaEnabled ? "Nas ilhas e na diáspora" : "Nas ilhas de Cabo Verde"}</p>
-      </div></div>
-      <LateContent>{moduleNavigation}</LateContent>
       <div className="home-width">
       {(!error && categories.length > 0) ? <section className="home-section home-categories" id="categories" aria-labelledby="category-heading">
         <div className="home-section-heading"><h2 id="category-heading">Encontre profissionais por categoria</h2><a className="home-text-link" href="#directory" onClick={event => {event.preventDefault();discover(emptyClassification);}}>Ver todas as categorias →</a></div>
