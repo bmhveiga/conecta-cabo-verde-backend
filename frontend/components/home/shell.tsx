@@ -41,27 +41,37 @@ export function HomeShell({ children, end }: { children: ReactNode; end: ReactNo
       reveal(element);
     }
     const arrive = () => { const element = target(location.hash); if (element) requestAnimationFrame(() => reveal(element)); };
+    // The footer belongs to the site layout, but on this page the content slides over it too.
+    const focusFooter = (event: globalThis.FocusEvent) => {
+      if (slide.current && (event.target as Element).matches(":focus-visible") && slide.current.getBoundingClientRect().bottom > (event.target as Element).getBoundingClientRect().top) scrollTo({ top: root.scrollHeight });
+    };
+    footer?.addEventListener("focusin", focusFooter);
     document.addEventListener("click", follow);
     addEventListener("hashchange", arrive);
     measure();
     arrive();
     return () => {
-      sizes.disconnect(); removeEventListener("resize", measure); document.removeEventListener("click", follow); removeEventListener("hashchange", arrive);
+      sizes.disconnect(); footer?.removeEventListener("focusin", focusFooter); removeEventListener("resize", measure); document.removeEventListener("click", follow); removeEventListener("hashchange", arrive);
       root.style.removeProperty("--home-end"); root.style.removeProperty("--home-footer");
     };
   }, []);
 
-  function focusBanner(event: FocusEvent) {
-    const banner = event.target.closest(".inicio-banner"), content = slide.current?.querySelector(".inicio-content");
-    if (banner && content && event.target.getBoundingClientRect().bottom > content.getBoundingClientRect().top) scrollTo({ top: 0 });
+  // Only for the keyboard: moving the page during a mouse click would lose the click.
+  function focusSlide({ target }: FocusEvent) {
+    if (!slide.current || !target.matches(":focus-visible")) return;
+    const content = slide.current.querySelector(".inicio-content");
+    if (target.closest(".inicio-banner")) {
+      if (content && target.getBoundingClientRect().bottom > content.getBoundingClientRect().top) scrollTo({ top: slide.current.getBoundingClientRect().top + scrollY });
+    } else if (target.closest(".inicio-panel,.inicio-chips,.inicio-cards")) target.scrollIntoView({ block: "nearest", inline: "nearest" });
   }
-  function focusEnd(event: FocusEvent) {
-    const box = event.target.getBoundingClientRect();
-    if (slide.current && (slide.current.getBoundingClientRect().bottom > box.top || box.bottom > innerHeight)) reveal(event.target);
+  function focusEnd({ target }: FocusEvent) {
+    if (!slide.current || !target.matches(":focus-visible")) return;
+    const box = target.getBoundingClientRect();
+    if (slide.current.getBoundingClientRect().bottom > box.top || box.bottom > innerHeight) reveal(target);
   }
 
-  return <div className="conecta-home inicio">
-    <div className="inicio-slide" ref={slide} onFocus={focusBanner}><LateContent>{children}</LateContent></div>
+  return <div className="inicio">
+    <div className="inicio-slide" ref={slide} onFocus={focusSlide}><LateContent>{children}</LateContent></div>
     <div className="inicio-end" ref={last} onFocus={focusEnd}><LateContent>{end}</LateContent></div>
   </div>;
 }

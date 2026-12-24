@@ -12,7 +12,7 @@ function BannerCopy({ state, live = false }: { state: BannerState; live?: boolea
     <Title className="inicio-title" id={live ? "home-heading" : undefined}>{state.title}{state.highlight && <><br/><em>{state.highlight}</em></>}</Title>
     <p className="inicio-lead">{state.text}</p>
     <div className="inicio-actions">
-      {state.main && <Link className="inicio-gold" href={state.main.href}>{state.main.label}</Link>}
+      {state.main && (state.main.href.startsWith("#") ? <a className="inicio-gold" href={state.main.href}>{state.main.label}</a> : <Link className="inicio-gold" href={state.main.href}>{state.main.label}</Link>)}
       {state.second && <Link className="inicio-outline" href={state.second.href}>{state.second.label}</Link>}
       {state.preview && <span className="inicio-soon">Ainda em preparação</span>}
     </div>
