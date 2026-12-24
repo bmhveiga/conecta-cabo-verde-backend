@@ -1,5 +1,5 @@
 import type { AdType, PriceMode } from "./classifieds";
-import { geographyLabels } from "./geography";
+import { geographyLabels } from "./geography.ts";
 import type { Island } from "./catalog";
 export type MarketDraft={title:string;description:string;categoryId:string;subcategory:string;type:AdType;condition:string;priceMode:PriceMode;amount:number|null;currency:string;country:string;region:string;city:string;contact:string;contactValue:string;businessId:number|null;attributes:Record<string,string>};
 export type MarketAd=MarketDraft&{id:number;advertiser:string;status:string;images:string[];thumbnails:string[];createdAt:string;publishedAt:string|null;expiresAt:string|null;example:boolean};
