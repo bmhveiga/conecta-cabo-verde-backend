@@ -257,6 +257,11 @@ try {
   }
   await check("/pesquisa?q=capoeira",".global-search-page","search");
   await check("/mapa",".map-workspace","map");
+  // Mapa and Diáspora sit in one line with the areas, never over them, and the current one is scrolled into view.
+  const inRow=()=>page.evaluate(()=>{const row=document.querySelector(".header-module-inner"),links=[...row.querySelectorAll("nav a")].map(e=>e.getBoundingClientRect()),here=row.querySelector('nav [aria-current="page"]').getBoundingClientRect(),list=row.querySelector(".module-navigation");
+   const middle=r=>r.top+r.height/2;return {line:links.every(r=>Math.abs(middle(r)-middle(links[0]))<=3),apart:innerWidth>850?list.getBoundingClientRect().right<=links.at(-2).left:links.every((r,i)=>!i||r.left>=links[i-1].right-1),shown:here.left>=-1&&here.right<=innerWidth+1};});
+  await page.waitForFunction(()=>{const r=document.querySelector('.header-module-inner nav [aria-current="page"]').getBoundingClientRect();return r.right<=innerWidth+1;});
+  assert.deepEqual(await inRow(),{line:true,apart:true,shown:true},"menu row "+width);
   if([390,1440].includes(width)){
    await check("/design",".concept-frame","concepts");
    for(const text of ["A · Minimalista premium","B · Mercado moderno","C · Comunidade e estilo de vida","Direção escolhida · konekta.cv"])await page.getByRole("button",{name:text,exact:true}).click();

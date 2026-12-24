@@ -57,10 +57,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           </nav>
         </div>
         <div className="header-module-row"><div className="header-module-inner">
-          <ModuleNavigation businessEnabled={businessEnabled} modules={modules} marketFunctional={mode==="functional"}/>
-          {(mapEnabled||diasporaEnabled)&&<nav className="header-discovery" aria-label="Descoberta geográfica">
-            {mapEnabled&&<Link href="/mapa">⌖ Mapa</Link>}{diasporaEnabled&&<Link href="/diaspora">Diáspora</Link>}
-          </nav>}
+          <ModuleNavigation businessEnabled={businessEnabled} modules={modules} marketFunctional={mode==="functional"} mapEnabled={mapEnabled} diasporaEnabled={diasporaEnabled}/>
         </div></div>
       </header>
       {state.content.announcement&&<div className="demo-banner" role="status">{state.content.announcement}</div>}
