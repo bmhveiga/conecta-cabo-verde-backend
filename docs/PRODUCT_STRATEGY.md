@@ -1,0 +1,8 @@
+# Product strategy — founder working direction
+Konekta helps Cabo Verde residents and diaspora discover independent professionals, informal workers, home producers, artisans, instructors and microbusinesses. Permanent digital presence is distinct from temporary classifieds and recurring classes. Portuguese interface, mobile-friendly, compact, accessible and low-friction. One account; capabilities adapt to activity.
+
+Initial launch focus: directory, Mercado, Aulas e Atividades, search, map, personal/professional areas and real geographic discovery only. Do not expose fictional diaspora examples or unreleased modules in production. Experiences, digital courses, community and events deferred. Community purpose remains undecided.
+
+Growth hypotheses: direct outreach to entrepreneurs, educational Instagram content, organic sharing of professional profiles, possible initial offer to 150 businesses (not a finalized price or commitment). Private beta with 10–20 genuine users is a recommendation, not a fixed target. Validate local needs before expanding.
+
+Kria Negócio is private management for microentrepreneurs, not a conventional enterprise ERP. Start simple and validate adoption by profession. Future optional paid subscription, promotions/sponsorships and course revenue share are exploratory; no approved prices or payment provider. Mercado remains free publication/contact without checkout or commission. Keep public and private data separate. Founder analytics should measure eligible users, active adoption and retention by tool and profession, with aggregate privacy safeguards. Do not expose private founder brand concepts publicly.

@@ -1,0 +1,2 @@
+# Claude Code — konekta.cv
+Read AGENTS.md, docs/HANDOVER.md and docs/PROJECT_STATUS.md first. Then read the domain documentation relevant to the task. Current status overrides historical descriptions; verify against code. Ask before changing product scope, pricing, production infrastructure or architecture. Work in feature branches, test, document and report exact results. Never expose private founder strategy, demo credentials or user data in public UI. Do not merge or deploy without approval.

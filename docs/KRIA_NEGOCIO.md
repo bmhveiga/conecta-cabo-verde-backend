@@ -1,0 +1,6 @@
+# Kria Negócio
+Current: preview at /owner?view=kria, authenticated owner's business selector, six planned tools. Public listing CRUD remains in /owner. No private ERP data exists yet.
+
+Proposed sequence (approval required): 01 finances/cashbook; 02 clients; 03 jobs/orders and unpaid amounts; 04 agenda/tasks; 05 products/services and costing; 06 optional stock if demand; 07 reports/exports; 08 optional Pro subscription. Keep scope appropriate to informal workers, cleaners, home bakers, artisans and independent service providers.
+
+Cashbook candidate: dated income/expense, positive decimal amounts initially CVE, category, optional note, opening balance, period totals and net cash movement (not accounting profit). Business-scoped authorization on every read/write, additive migration, isolated demo data, validation, export and regression tests. Define deletion/retention and owner access independently of public approval status before implementation. No banking integration, tax compliance claims, invoicing or payments implied. Never expose financial records through public APIs/search/map or ordinary moderation tools. Future Kria Administração is a separate concept for platform operator, not implemented as a new ERP.

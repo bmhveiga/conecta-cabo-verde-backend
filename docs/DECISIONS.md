@@ -1,0 +1,11 @@
+# Decision register
+- Public brand is konekta.cv; retain existing repository/package identifiers unless a migration is explicitly requested.
+- Modular monolith, Java Spring Boot + Next.js, shared identity; separate domain entities and workflows, no premature microservices.
+- Directory is permanent presence; Mercado temporary classifieds; recurring activities separate from experiences and online courses.
+- Public discovery and private business management separated. Kria preview is not functional ERP.
+- Independent feature visibility; unavailable modules hidden in production, no fake public content; server authorization independent of flags.
+- Domestic island/municipality separate from diaspora country/region/city. Explicit consent for precise map location; area pins not actual addresses.
+- Compact native zoom, Manrope, Concept D refined, circular category/module shortcuts and square listing media; centered detail cards. No global CSS zoom.
+- Founder administration separate from ordinary accounts; least privilege, audit and aggregate analytics. No blanket access to future private ERP records.
+- Preserve data, use additive migrations, no force pushes or unauthorized merges/deployments. Production security and operations gates remain.
+- Deferred: experiences, digital school, events, community; future initiatives in FUTURE_INITIATIVES.md are exploratory. Pricing and release dates undecided.
