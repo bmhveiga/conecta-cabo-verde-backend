@@ -109,7 +109,9 @@ try {
   const featured=rows.find(row=>row.images?.some(image=>image.type==="COVER"))??rows[0];
   await page.waitForLoadState("networkidle");
   assert.equal(await page.locator(".business-card").count(),rows.length,"every business is listed");
-  assert.ok(await page.locator(".business-list-page :is(.directory-band .ui-control,.directory-chips button,.directory-category-fields .ui-control)").evaluateAll(els=>els.every(el=>el.getBoundingClientRect().height>=44)),"44px controls");
+  assert.ok(await page.locator(".directory-filters-row .ui-control:visible").evaluateAll(els=>els.length===3&&els.every(el=>el.getBoundingClientRect().height>=44)),"three 44px filters at first");
+  const firstCard=await page.locator(".business-card").first().boundingBox();
+  assert.ok(firstCard.y+firstCard.height<=(width<700?844:590),"a whole business card in the first view "+JSON.stringify(firstCard));
   const cardLink=page.locator(".business-card-link").nth(2);
   await cardLink.scrollIntoViewIfNeeded();
   const cardTop=()=>cardLink.evaluate(el=>el.getBoundingClientRect().top);
@@ -119,20 +121,25 @@ try {
   await preview.waitFor();
   console.log("Preview click to visible (ms):",Date.now()-start,"width",width);
   assert.ok(await preview.getByRole("heading").isVisible());
-  assert.equal(await preview.getByRole("link",{name:"Ver página"}).count(),1);
-  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"no overflow beside the preview");
+  assert.equal(await preview.getByRole("link",{name:"Ver página completa"}).count(),1);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"no overflow behind the preview");
   const box=await preview.boundingBox();
-  if(width<700)assert.ok(box.x===0&&box.y===0&&box.width===width&&box.height===844,"phone preview fills the screen "+JSON.stringify(box));
-  else {
-   assert.ok(box.x>width/2&&Math.abs(await cardTop()-before)<=2,"side preview does not move the chosen card");
-   assert.equal(await cardLink.getAttribute("aria-expanded"),"true");
-   const other=page.locator(".business-card-link").nth(1),name=await other.locator("h3").textContent();
-   await other.click();await preview.getByRole("heading",{name}).waitFor();
-   await preview.getByRole("button",{name:"Fechar pré-visualização"}).click();
-   await preview.waitFor({state:"hidden"});
-   assert.ok(await other.evaluate(el=>document.activeElement===el),"close button restores focus");
-   before=await cardTop();await cardLink.click();await preview.waitFor();
+  const view=await page.evaluate(()=>({width:document.documentElement.clientWidth,height:innerHeight}));
+  assert.ok(box.x>=0&&box.y>=0&&box.x+box.width<=view.width&&box.y+box.height<=view.height,"preview is fully on screen "+JSON.stringify(box));
+  assert.ok(Math.abs(box.x+box.width/2-view.width/2)<=8&&Math.abs(box.y+box.height/2-view.height/2)<=2,"preview is centred "+JSON.stringify({box,view}));
+  assert.ok(Math.abs(await cardTop()-before)<=2,"the page does not move behind the preview");
+  if(width>=700){
+   await page.setViewportSize({width,height:590});
+   assert.ok(await preview.evaluate(el=>el.scrollHeight<=el.clientHeight+1&&el.getBoundingClientRect().bottom<=innerHeight),"preview fits a short window without scrolling");
+   await page.setViewportSize({width,height:width<768?844:900});
   }
+  await preview.getByRole("button",{name:"Fechar pré-visualização"}).click();
+  await preview.waitFor({state:"hidden"});
+  assert.ok(await cardLink.evaluate(el=>document.activeElement===el),"close button restores focus");
+  before=await cardTop();await cardLink.click();await preview.waitFor();
+  await page.mouse.click(4,4);
+  await preview.waitFor({state:"hidden"});
+  before=await cardTop();await cardLink.click();await preview.waitFor();
   if([390,1440].includes(width))await page.screenshot({path:folder+"/business-preview-"+width+".png"});
   await page.keyboard.press("Escape");
   await preview.waitFor({state:"hidden"});
@@ -142,14 +149,12 @@ try {
    const [tab]=await Promise.all([page.context().waitForEvent("page"),cardLink.click({modifiers:["ControlOrMeta"]})]);
    await tab.waitForURL("**"+await cardLink.getAttribute("href"));await tab.close();
    assert.equal(await preview.count(),0,"Ctrl-click opens the full page only");
-   await cardLink.click();await preview.waitFor();
    await page.getByLabel("Pesquisar profissionais, serviços ou localidades").fill("zzzz");
    await page.getByText("Nada encontrado.").waitFor();
-   assert.equal(await preview.count(),0,"a filtered-out business closes its preview");
    await page.getByRole("button",{name:"Limpar filtros"}).click();
-   assert.equal(await preview.count(),0);
-   await page.locator('.directory-chips [data-category-id="homemade-food"]').click();
-   assert.equal(await page.locator('select[name="categoryId"]').inputValue(),"homemade-food");
+   assert.equal(await page.locator('select[name="subcategoryId"]').isVisible(),false,"subcategory waits for a category");
+   assert.equal(await page.locator('select[name="municipalityId"]').isVisible(),false,"municipality waits for an island");
+   await page.locator('select[name="categoryId"]').selectOption("homemade-food");
    assert.equal(await page.locator(".business-card").count(),expected);
    await page.locator('select[name="subcategoryId"]').selectOption("homemade-cakes");
    assert.equal(await page.locator(".business-card").count(),rows.filter(row=>row.subcategoryId==="homemade-cakes").length);
@@ -160,7 +165,7 @@ try {
    await page.getByRole("button",{name:"Limpar filtros"}).click();
   }
   await cardLink.click();
-  const full=preview.getByRole("link",{name:"Ver página"});
+  const full=preview.getByRole("link",{name:"Ver página completa"});
   const fullPath=await full.getAttribute("href");
   const transition=Date.now();await full.click();
   await page.waitForURL("**"+fullPath);

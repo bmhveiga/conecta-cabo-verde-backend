@@ -8,9 +8,9 @@ import { whatsappLink, safeWebLink } from "@/lib/profile";
 import { Card, MediaImage, Placeholder } from "./ui/primitives";
 import { FavoriteButton } from "./favorite-button";
 
-export function BusinessCard({ business, example = false, signedIn = false, onPreview, selected = false }: {
-  business: Business; example?: boolean; signedIn?: boolean; selected?: boolean;
-  /** Lets the page show the preview itself instead of the pop-up. */
+export function BusinessCard({ business, example = false, signedIn = false, onPreview }: {
+  business: Business; example?: boolean; signedIn?: boolean;
+  /** Lets the business list open its own pop-up instead of this one. */
   onPreview?: (card: HTMLElement) => void;
 }) {
   const cover = business.images?.find(i => i.type === "COVER");
@@ -44,7 +44,7 @@ export function BusinessCard({ business, example = false, signedIn = false, onPr
   const whatsapp = whatsappLink(business.whatsapp);
   const website = safeWebLink(business.website);
   return <Card className="business-card">
-    {example ? content : <Link ref={opener} href={href} prefetch={false} className="business-card-link" aria-label={`Ver ${business.name}`} aria-haspopup="dialog" aria-expanded={onPreview ? selected : undefined} onClick={preview}>{content}</Link>}
+    {example ? content : <Link ref={opener} href={href} prefetch={false} className="business-card-link" aria-label={`Ver ${business.name}`} aria-haspopup="dialog" onClick={preview}>{content}</Link>}
     {!example && !onPreview && <dialog ref={dialog} className="business-preview" aria-labelledby={heading}
       onClose={()=>{setOpened(false);opener.current?.focus({preventScroll:true});}}
       onClick={event=>{if(event.target===event.currentTarget)dialog.current?.close();}}>
