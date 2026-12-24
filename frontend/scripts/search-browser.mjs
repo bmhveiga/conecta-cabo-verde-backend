@@ -48,6 +48,13 @@ try{
   await page.getByText("Nenhum resultado encontrado").waitFor();
   assert.deepEqual(errors,[]);
   await page.close();
+  // The API is unavailable in this check, so a business page shows the general error page inside the normal layout.
+  const failed=await browser.newPage({viewport:{width,height:844}});
+  assert.equal((await failed.goto(base+"/businesses/1",{waitUntil:"networkidle"})).status(),500);
+  await failed.getByRole("heading",{name:"Ocorreu um erro"}).waitFor();
+  assert.ok(await failed.getByRole("button",{name:"Tentar novamente"}).isVisible()&&await failed.locator(".site-header").isVisible());
+  assert.ok(await failed.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),"error page fits "+width);
+  await failed.close();
   console.log("Global search, filters, autocomplete, keyboard, URL/back and map passed:",width);
  }
 }finally{await browser?.close();if(child.exitCode===null)child.kill("SIGTERM");await exited;}

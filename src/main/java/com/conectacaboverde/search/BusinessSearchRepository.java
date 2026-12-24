@@ -13,12 +13,12 @@ import org.springframework.data.repository.query.Param;
 public interface BusinessSearchRepository extends Repository<Business, Long> {
     interface Row {
         Long getId(); String getTitle(); String getDescription(); String getTagline(); String getServices();
-        String getCategory(); String getSubcategory(); String getRegion(); String getRegionName();
+        String getCategoryId(); String getCategory(); String getSubcategoryId(); String getSubcategory(); String getRegion(); String getRegionName();
         String getCity(); String getCityName(); LocalDateTime getCreatedAt(); MapVisibility getMapVisibility();
     }
     @Query("""
         select b.id as id, b.name as title, b.description as description, b.tagline as tagline, b.services as services,
-        c.name as category, s.name as subcategory, i.id as region, i.name as regionName,
+        c.id as categoryId, c.name as category, s.id as subcategoryId, s.name as subcategory, i.id as region, i.name as regionName,
         m.id as city, m.name as cityName, b.createdAt as createdAt, b.mapVisibility as mapVisibility
         from Business b left join b.subcategory s left join s.category c
         left join b.municipality m left join m.island i

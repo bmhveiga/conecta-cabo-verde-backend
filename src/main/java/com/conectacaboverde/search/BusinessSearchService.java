@@ -1,6 +1,7 @@
 package com.conectacaboverde.search;
 
 import com.conectacaboverde.business.entity.MapVisibility;
+import com.conectacaboverde.catalog.service.CatalogLabels;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.concurrent.Semaphore;
@@ -44,16 +45,18 @@ public class BusinessSearchService {
                 var rows = repository.scan(after, region, city, PageRequest.of(0, CHUNK));
                 for (var row : rows) {
                     after = row.getId();
-                    String cat = row.getCategory() == null ? "Outros" : row.getCategory();
+                    // Some built-in names are stored in English: show the Portuguese one, and still find either.
+                    String cat = row.getCategory() == null ? "Outros" : CatalogLabels.displayName(row.getCategoryId(), row.getCategory());
+                    String sub = row.getSubcategory() == null ? "" : CatalogLabels.displayName(row.getSubcategoryId(), row.getSubcategory());
                     String place = String.join(", ", java.util.stream.Stream.of(row.getCityName(), row.getRegionName()).filter(Objects::nonNull).distinct().toList());
-                    int score = SearchRanking.score(query, row.getTitle(), join(cat, row.getSubcategory()), join(row.getDescription(), row.getTagline(), row.getServices()), place);
+                    int score = SearchRanking.score(query, row.getTitle(), join(cat, sub, row.getCategory(), row.getSubcategory()), join(row.getDescription(), row.getTagline(), row.getServices()), place);
                     if (score < 0) continue;
                     categories.merge(cat, 1L, Long::sum);
-                    if (!category.isEmpty() && !category.equals(cat)) continue;
+                    if (!category.isEmpty() && !category.equals(cat) && !category.equals(row.getCategory())) continue;
                     total++;
                     boolean example = demo && text(row.getTitle()).endsWith("(exemplo)");
                     var hit = new Hit("business:" + row.getId(), row.getTitle(), shorter(row.getTagline() != null && !row.getTagline().isBlank() ? row.getTagline() : row.getDescription()),
-                            cat, text(row.getSubcategory()), text(row.getRegion()), text(row.getCity()), place,
+                            cat, sub, text(row.getRegion()), text(row.getCity()), place,
                             "/businesses/" + row.getId(), null, row.getCreatedAt(), score,
                             !text(row.getCity()).isEmpty() && (row.getMapVisibility() == MapVisibility.PUBLIC || row.getMapVisibility() == MapVisibility.AREA || (example && row.getMapVisibility() == null)), example);
                     top.add(hit);

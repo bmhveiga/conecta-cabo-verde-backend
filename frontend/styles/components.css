@@ -55,3 +55,7 @@
 @media(prefers-reduced-motion:reduce){:where(.ui-state[data-kind="loading"])::before{animation:none}}
 :where(.ui-card.module-preview-card){padding:0}
 :where(.home-hero,.home-vision,.module-preview-hero,.site-footer) :focus-visible{outline-color:var(--cv-gold)}
+
+.error-notice-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.error-notice-actions .button{min-height:44px;padding:0 18px;border:0;font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.error-notice-actions a{font-size:14px;min-height:44px;display:inline-flex;align-items:center;color:var(--cv-primary);font-weight:650}

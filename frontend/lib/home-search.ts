@@ -6,7 +6,7 @@ import { marketPrice, type MarketResults } from "./market.ts";
 import { shortPlace } from "./home-cards.ts";
 import { withParams, MAX_HITS, type AreaDefinition, type Option } from "./area-search.ts";
 
-export type HomeSearchData = { islands: Island[]; negocios?: { categories: Option[]; labels: Record<string, string> }; mercado?: Option[]; atividades?: Option[] };
+export type HomeSearchData = { islands: Island[]; negocios?: Option[]; mercado?: Option[]; atividades?: Option[] };
 
 async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
   const response = await fetch(url, { signal });
@@ -15,7 +15,7 @@ async function getJson<T>(url: string, signal: AbortSignal): Promise<T> {
 }
 const size = String(MAX_HITS);
 
-function businesses({ categories, labels }: NonNullable<HomeSearchData["negocios"]>, islands: Island[]): AreaDefinition {
+function businesses(categories: Option[], islands: Island[]): AreaDefinition {
   // A municipality belongs to an island, and the search needs both.
   const place = (where: string, extra: string) => { const [island, city] = extra.split("/"); return { region: city ? island : where, city: city ?? "" }; };
   const params = (c: { text: string; where: string; extra: string; category: string }) => {
@@ -28,7 +28,7 @@ function businesses({ categories, labels }: NonNullable<HomeSearchData["negocios
     async search(choices, signal) {
       const data = await getJson<SearchResponse>(withParams("/api/search", params(choices)), signal);
       if (data.unavailable && !data.total) throw new Error("Diretório indisponível");
-      return { total: data.total, items: data.items.map(h => ({ key: h.id, title: h.title, detail: labels[h.subcategory ?? ""] ?? labels[h.category] ?? (h.subcategory || h.category), place: h.place, image: h.image, href: h.href, example: h.example })) };
+      return { total: data.total, items: data.items.map(h => ({ key: h.id, title: h.title, detail: h.subcategory || h.category, place: h.place, image: h.image, href: h.href, example: h.example })) };
     },
     href: choices => withParams("/pesquisa", params(choices)),
   };

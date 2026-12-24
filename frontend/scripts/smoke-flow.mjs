@@ -73,6 +73,8 @@ assert.ok(previewSearch.items.some(h=>h.module==="mercado"));
 assert.ok(previewSearch.items.some(h=>h.module==="escola-digital"&&h.online&&!h.mapEligible));
 assert.ok(previewSearch.items.some(h=>h.module==="eventos"));
 assert.ok((await request("/pesquisa?q=costura")).text.includes("Pesquisa global"));
+const educationSearch=(await request("/pesquisa?q=educa%C3%A7%C3%A3o&module=negocios")).text;
+assert.ok(educationSearch.includes("Educação e formação")&&!educationSearch.includes("Education"),"search finds and shows Portuguese category names");
 assert.ok(directory.includes('href="/pesquisa"'));
 const mapPage=(await request("/mapa")).text;
 assert.match(mapPage,/O mapa do konekta\.cv/);
