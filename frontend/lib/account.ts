@@ -37,12 +37,3 @@ export function creationActions(previews: readonly PreviewModule[], role: Role |
     ...previews.map(module => ({label:previewActions[module.id][0], href:previewActions[module.id][1], preview:module.id!=="atividades"})),
   ];
 }
-export function personalSections(businessCount: number) {
-  return [
-    {id:"perfil",label:"O meu perfil"},
-    {id:"favoritos",label:"Favoritos"},
-    ...(businessCount > 0 ? [{id:"negocios",label:"Os meus negócios"}] : []),
-    {id:"notificacoes",label:"Notificações"},
-    {id:"definicoes",label:"Definições"},
-  ];
-}

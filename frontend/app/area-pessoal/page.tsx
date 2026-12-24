@@ -1,14 +1,17 @@
-import { serverMode,serverActivities } from "@/lib/platform-server";
-
 import { redirect } from "next/navigation";
-import { getSession } from "@/lib/session";
+import { PersonalArea } from "@/components/personal/personal-area";
+import { authHref } from "@/lib/account";
 import { getCatalog } from "@/lib/catalog";
-import { PersonalArea } from "@/components/personal-area";
-export const metadata = {title:"Área pessoal | konekta.cv",robots:{index:false,follow:false}};
-export default async function Page({searchParams}:{searchParams:Promise<{tab?:string}>}) {
-  if(!await getSession()) redirect("/login?next=%2Farea-pessoal");
-  let islands;
-  try { islands=(await getCatalog()).islands; } catch { islands=undefined; }
-  const tab=(await searchParams).tab;
-  return <PersonalArea activitiesEnabled={await serverActivities()} islands={islands} marketEnabled={(await serverMode())==="functional"} initialTab={tab==="atividades"&&await serverActivities()?"atividades":tab==="favoritos"?"favoritos":tab==="anuncios"&&(await serverMode())==="functional"?"anuncios":"perfil"}/>;
+import { readView, viewHref, type TypeId } from "@/lib/personal";
+import { serverActivities, serverBusiness, serverMode, serverModules } from "@/lib/platform-server";
+import { getSession } from "@/lib/session";
+
+export const metadata = { title: "Área pessoal | konekta.cv", robots: { index: false, follow: false } };
+export default async function Page({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const [session, query, businesses, mode, classes, modules, islands] = await Promise.all([
+    getSession(), searchParams, serverBusiness(), serverMode(), serverActivities(), serverModules(), getCatalog().then(catalog => catalog.islands, () => undefined),
+  ]);
+  const enabled: TypeId[] = [...(businesses ? ["negocios" as const] : []), ...(mode === "functional" ? ["anuncios" as const] : []), ...(classes ? ["aulas" as const] : [])];
+  if (!session) redirect(authHref("login", viewHref({ tab: readView(query.tab, undefined, enabled).tab })));
+  return <PersonalArea islands={islands} enabled={enabled} previews={modules.map(module => module.id)} staff={["ADMIN", "SUPER_ADMIN", "MODERATOR"].includes(session.role ?? "")}/>;
 }

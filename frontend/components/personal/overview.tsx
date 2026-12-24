@@ -4,7 +4,8 @@ import { stateSummary, type Item, type SavedItem, type TypeId } from "@/lib/pers
 import { ActionButton, Failed, Panel, Thumb, type Go, type Run } from "./parts";
 import type { Group } from "./published";
 
-const ATTENTION = 4;
+/** Keeps the whole page in view on a small laptop. */
+const ATTENTION = 3;
 export function Overview({ published, saved, run, busy, go, kria, canCreate }: { published: Group<Item>[]; saved: Group<SavedItem>[]; run: Run; busy?: string; go: Go; kria: boolean; canCreate: (id: TypeId) => boolean }) {
   const all = [...published, ...saved];
   const items = published.flatMap(group => group.items), kept = saved.flatMap(group => group.items);
@@ -14,14 +15,13 @@ export function Overview({ published, saved, run, busy, go, kria, canCreate }: {
   if (!items.length && !kept.length && !failed.length && !failedSaved.length) return <Start enabled={enabled} canCreate={canCreate}/>;
   const businesses = published.find(group => group.type.id === "negocios")?.items ?? [];
   return <div className="pa-stack">
-    <Panel title={attention.length ? "A precisar de si" : failed.length ? "O que precisa de si" : "Está tudo em dia"}>
+    <Panel title={attention.length ? "A precisar de si" : failed.length ? "O que precisa de si" : "Está tudo em dia"} aside={attention.length > ATTENTION && <button type="button" className="pa-link" onClick={() => go({ tab: "publico" })}>Ver todos ({attention.length})</button>}>
       {failed.length > 0 && <Failed names={failed.map(group => group.type.many)} onRetry={() => failed.forEach(group => group.retry())}/>}
       {attention.slice(0, ATTENTION).map(item => <div className="pa-row pa-attention" data-urgent={item.attention!.urgent} key={item.key}>
         <Thumb image={item.image} title={item.title}/>
         <div className="pa-row-text"><strong>{item.title}</strong><span>{item.attention!.why}</span></div>
         <ActionButton item={item} action={item.attention!.action} run={run} busy={busy === item.key} className="pa-button pa-primary"/>
       </div>)}
-      {attention.length > ATTENTION && <div className="pa-row"><button type="button" className="pa-link" onClick={() => go({ tab: "publico" })}>Ver todos os {attention.length}</button></div>}
       {!attention.length && !failed.length && <p className="pa-row">Nada precisa da sua atenção. Avisamos aqui quando for preciso.</p>}
     </Panel>
     <div className="pa-two">

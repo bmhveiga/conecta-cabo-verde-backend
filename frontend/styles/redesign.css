@@ -150,13 +150,7 @@ button{font-family:inherit}
 .map-page .map-header{padding-top:13px;padding-bottom:9px}
 .map-workspace{height:clamp(440px,calc(100dvh - 330px),740px)}
 .map-toolbar,.map-extra-filters,.map-layer-bar{border-radius:8px;box-shadow:var(--panel-shadow)}
-.personal-heading{background:var(--cv-navy);color:white;padding:18px 20px;border-radius:12px}
-.personal-heading p{color:#cfe1dc}
-.personal-heading .eyebrow{color:var(--cv-gold);font-weight:600}
 .personal-grid{gap:14px}
-.personal-nav,.personal-content{border-radius:12px;box-shadow:var(--panel-shadow)}
-.personal-content{padding:18px}
-.personal-nav [aria-current]{background:#eef4ee;border-left:3px solid var(--cv-primary)}
 body .admin-workspace{background:var(--cv-canvas)}
 body .admin-sidebar{background:var(--cv-navy)}
 body .admin-metric{border-radius:12px;box-shadow:var(--panel-shadow);border-top:3px solid var(--cv-primary)}
