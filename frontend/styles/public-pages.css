@@ -1,0 +1,71 @@
+/* Approved Part 1 pages. Every rule is scoped to its page: the homepage, header, menu and footer must not change. */
+
+/* Business list */
+.business-list-page{background:var(--cv-page);color:var(--cv-ink)}
+.directory-band{background:var(--cv-brand-emerald);color:#fff}
+.directory-band .home-width{padding-block:28px 32px}
+.directory-band h1{margin:0;font-size:clamp(28px,2.6vw,36px);line-height:1.15;font-weight:700;letter-spacing:-.022em}
+.directory-search{margin-top:18px;display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px;align-items:end}
+.directory-query,.directory-band .ui-field{display:grid;gap:6px;min-width:0;font-size:14px;line-height:1.4;font-weight:700}
+.directory-band .geo-selector{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.directory-band .ui-control{min-height:52px;padding-inline:14px;border:0;border-radius:var(--cv-radius);font-size:16px;font-weight:400}
+.directory-band .ui-control:disabled{opacity:1;background:#e3ebe7;color:var(--cv-muted)}
+.directory-band .ui-control:focus-visible{outline:3px solid var(--cv-accent);outline-offset:2px}
+.business-list-page .directory{padding:24px 0 0;scroll-margin-top:12px}
+.directory-layout{display:grid;grid-template-columns:minmax(0,1fr);align-items:start;gap:28px}
+.directory-results{min-width:0}
+.directory-chips{display:flex;flex-wrap:wrap;gap:8px}
+.directory-chips button{min-height:44px;padding:0 16px;border:1px solid var(--cv-control-line);border-radius:22px;background:var(--cv-surface);color:var(--cv-ink);font:700 14px var(--cv-font-body);cursor:pointer;white-space:nowrap}
+.directory-chips button span{margin-left:4px;font-weight:400;color:var(--cv-muted)}
+.directory-chips button:hover{background:#eef4f1;border-color:var(--cv-primary)}
+.directory-chips button[aria-pressed="true"]{background:var(--cv-primary);border-color:var(--cv-primary);color:#fff}
+.directory-chips button[aria-pressed="true"] span{color:#fff}
+.directory-category-fields{margin-top:16px;max-width:620px}
+.directory-category-fields .ui-control{min-height:44px;border-radius:var(--cv-radius)}
+.directory-count{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;min-height:44px;margin:12px 0 8px}
+.directory-count p{margin:0;color:var(--cv-muted);font-weight:700}
+.directory-count .clear-filters{min-height:44px}
+.business-list-page .business-card-link:focus-visible,.directory-chips button:focus-visible,.directory-preview :is(a,button):focus-visible{outline:3px solid var(--cv-accent);outline-offset:3px}
+.business-list-page .business-card-link[aria-expanded="true"] .business-card-media{outline:3px solid var(--cv-primary);outline-offset:3px}
+.directory-preview{box-sizing:border-box;padding:0;border:1px solid var(--cv-line);border-radius:var(--cv-radius-card);background:var(--cv-surface);color:var(--cv-ink);overflow:auto;overscroll-behavior:contain;font-size:15px;line-height:1.55}
+.directory-preview-media{position:relative}
+.directory-preview-media>img{display:block;width:100%;max-width:506px;margin-inline:auto;aspect-ratio:4/3;object-fit:cover}
+.directory-preview-no-photo{height:60px}
+.directory-preview-close{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:#fff;color:var(--cv-ink);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 8px rgba(18,72,67,.18)}
+.directory-preview-body{padding:20px 22px 22px;display:grid;gap:14px}
+.directory-preview-no-photo+.directory-preview-body{padding-top:0}
+.directory-preview-identity{display:flex;align-items:center;gap:12px;min-width:0}
+.directory-preview-identity>img{width:48px;height:48px;object-fit:contain;flex:none}
+.directory-preview-identity>div{min-width:0}
+.directory-preview h2{margin:0;font-size:23px;line-height:1.2;letter-spacing:-.017em;overflow-wrap:anywhere}
+.directory-preview-identity p{margin:4px 0 0;color:var(--cv-muted);font-size:14px}
+.directory-preview-about{margin:0;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden}
+.directory-preview-services{margin:0;padding:0;list-style:none;display:grid;gap:5px;font-weight:700}
+.directory-preview-services li{display:flex;gap:10px;overflow-wrap:anywhere}
+.directory-preview-services li::before{content:"";flex:none;width:8px;height:8px;margin-top:8px;border-radius:50%;background:var(--cv-accent)}
+.directory-preview-actions{display:flex;flex-wrap:wrap;gap:10px}
+.directory-preview-actions>*{flex:1 1 90px}
+.directory-preview-actions>.profile-solid{flex-basis:100%}
+.directory-preview-actions+.directory-preview-actions{margin-top:-4px;border-top:1px solid var(--cv-line);padding-top:14px}
+.directory-preview-actions :is(.profile-solid,.profile-outline){width:100%;min-height:46px;padding:8px;border-radius:var(--cv-radius);font-size:14px;text-align:center}
+.directory-preview-actions .profile-outline{border-color:var(--cv-control-line)}
+
+@media(min-width:700px){
+  .directory-layout-open{grid-template-columns:minmax(0,1fr) clamp(300px,30vw,380px)}
+  /* The same card size as the full grid, in fewer columns. */
+  .directory-layout-open .home-business-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr))}
+  .directory-preview{position:sticky;inset:auto;top:16px;margin:0;width:100%;max-width:none;max-height:calc(100dvh - 32px);box-shadow:0 12px 32px rgba(18,72,67,.12)}
+}
+@media(max-width:899px){.directory-search{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:699px){
+  .directory-band .home-width{padding-block:20px 22px}
+  .business-list-page .directory{padding-top:16px}
+  .directory-chips{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--layout-pad));padding:4px var(--layout-pad);scrollbar-width:none}
+  .directory-category-fields{margin-top:12px}
+  .directory-category-fields .catalog-pair{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .directory-preview{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;border:0;border-radius:0}
+  .directory-preview-close{position:fixed}
+  .directory-preview-body{max-width:506px;margin-inline:auto}
+  body:has(.directory-preview[open]){overflow:hidden}
+}
+@media(prefers-reduced-motion:no-preference){.directory-chips button{transition:background .15s,border-color .15s}}

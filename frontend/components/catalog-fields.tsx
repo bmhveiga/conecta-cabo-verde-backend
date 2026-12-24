@@ -17,14 +17,15 @@ function SelectField({ name, label, options, value, placeholder, required, disab
   </Field>;
 }
 
-export function CatalogFields({ catalog, values, onChange, required = false, disabled = false }: {
+type FieldsProps = {
   catalog: Catalog; values: Classification; onChange: (values: Classification) => void;
   required?: boolean; disabled?: boolean;
-}) {
+};
+
+export function CategoryFields({ catalog, values, onChange, required = false, disabled = false }: FieldsProps) {
   const category = catalog.categories.find(c => c.id === values.categoryId);
   const update = (key: keyof Classification, id: string) => onChange(changeClassification(values, key, id));
-  return <>
-    <div className="catalog-pair">
+  return <div className="catalog-pair">
       <SelectField name="categoryId" label="Categoria" options={prioritizeCategories(catalog.categories)} value={values.categoryId}
         required={required} disabled={disabled} placeholder={required ? "Selecionar categoria" : "Todas as categorias"}
         onChange={id => update("categoryId", id)} />
@@ -32,7 +33,12 @@ export function CatalogFields({ catalog, values, onChange, required = false, dis
         required={required} disabled={disabled || !category}
         placeholder={!category ? "Escolha primeiro uma categoria" : required ? "Selecionar subcategoria" : "Todas as subcategorias"}
         onChange={id => update("subcategoryId", id)} />
-    </div>
+    </div>;
+}
+
+export function CatalogFields({ catalog, values, onChange, required = false, disabled = false }: FieldsProps) {
+  return <>
+    <CategoryFields catalog={catalog} values={values} onChange={onChange} required={required} disabled={disabled}/>
     <div className="catalog-pair">
       <GeographySelector value={{context:"domestic",country:"CV",region:values.islandId,city:values.municipalityId}} islands={catalog.islands}
         onChange={geo=>onChange({...values,islandId:geo.region,municipalityId:geo.city})} required={required} disabled={disabled} clear={false}/>

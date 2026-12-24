@@ -9,11 +9,11 @@ import { SearchInput, Button, State, ListingGrid } from "./ui/primitives";
 import { imageUrl } from "@/lib/media";
 import { BusinessCard } from "./business-card";
 
-export function BusinessSearch({ businesses, catalog, error = false, listHref, directoryOnly = false, diasporaEnabled = false, mapEnabled = false, content = {}, discoverySections, moduleNavigation, globalSearchEnabled = true, signedIn = false }: {
-  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; directoryOnly?: boolean; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>; discoverySections?:ReactNode; moduleNavigation?:ReactNode; globalSearchEnabled?:boolean; signedIn?:boolean;
+export function BusinessSearch({ businesses, catalog, error = false, listHref, diasporaEnabled = false, mapEnabled = false, content = {}, discoverySections, moduleNavigation, globalSearchEnabled = true, signedIn = false }: {
+  businesses: Business[]; catalog: Catalog; error?: boolean; listHref: string; diasporaEnabled?: boolean;mapEnabled?:boolean; content?:Record<string,string>; discoverySections?:ReactNode; moduleNavigation?:ReactNode; globalSearchEnabled?:boolean; signedIn?:boolean;
 }) {
   const [query, setQuery] = useState("");
-  const [expanded,setExpanded]=useState(directoryOnly);
+  const [expanded,setExpanded]=useState(false);
   const [filters, setFilters] = useState<Classification>(emptyClassification);
   const results = useMemo(() => filterBusinesses(businesses, filters, query), [businesses, filters, query]);
   const filtered=!!query||Object.values(filters).some(Boolean);
@@ -33,7 +33,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
   }
 
   return <div className="discovery-home">
-      {directoryOnly ? <section className="directory-module-hero"><div className="home-width"><p className="home-kicker">Negócios e serviços</p><h1>Encontre o talento das nossas ilhas.</h1><p>Descubra profissionais, artesãos e pequenos negócios em Cabo Verde.</p></div></section> : <section className="home-hero" aria-labelledby="home-heading">
+      <section className="home-hero" aria-labelledby="home-heading">
         <div className="home-hero-content">
           <p className="home-kicker"><span className="home-sun" aria-hidden="true" /> Cabo Verde · Ilhas e diáspora</p>
           <h1 id="home-heading">{content.bannerTitle || <>Descubra. Conecte-se.<br /><em>Faça parte.</em></>}</h1>
@@ -45,7 +45,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
           <img src={content.bannerImage || "/images/cabo-verde-hero.webp"} alt="Ilustração inspirada nas comunidades costeiras e paisagens atlânticas de Cabo Verde" fetchPriority="high" />
           <div className="home-image-caption"><small>Cabo Verde · Imagem ilustrativa</small></div>
         </div>
-      </section>}
+      </section>
     <div className="home-impact-band"><div className={`home-width home-impact${error ? " home-impact-unavailable" : ""}`}>
         {!error && <div className="home-stats" aria-label="Cobertura atual do diretório">
           <div><strong>{businesses.length}</strong><span>negócios registados</span></div>
@@ -81,7 +81,7 @@ export function BusinessSearch({ businesses, catalog, error = false, listHref, d
             </div>
           </div>
           {results.length ? <ListingGrid className="business-grid home-business-grid">{shown.map(business => <BusinessCard key={business.id} business={business} signedIn={signedIn} />)}</ListingGrid> : <State className="empty-state">Ainda não há negócios nesta pesquisa. Altere os filtros ou convide um profissional a registar-se.</State>}
-          {!directoryOnly&&!filtered&&results.length>12&&<button type="button" className="home-category-more" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}>{expanded?"Mostrar menos negócios":"Mostrar todos os negócios ("+results.length+")"}</button>}
+          {!filtered&&results.length>12&&<button type="button" className="home-category-more" onClick={()=>setExpanded(v=>!v)} aria-expanded={expanded}>{expanded?"Mostrar menos negócios":"Mostrar todos os negócios ("+results.length+")"}</button>}
         </>}
       </section>
       {discoverySections}

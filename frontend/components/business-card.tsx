@@ -8,7 +8,11 @@ import { whatsappLink, safeWebLink } from "@/lib/profile";
 import { Card, MediaImage, Placeholder } from "./ui/primitives";
 import { FavoriteButton } from "./favorite-button";
 
-export function BusinessCard({ business, example = false, signedIn = false }: { business: Business; example?: boolean; signedIn?: boolean }) {
+export function BusinessCard({ business, example = false, signedIn = false, onPreview, selected = false }: {
+  business: Business; example?: boolean; signedIn?: boolean; selected?: boolean;
+  /** Lets the page show the preview itself instead of the pop-up. */
+  onPreview?: (card: HTMLElement) => void;
+}) {
   const cover = business.images?.find(i => i.type === "COVER");
   const logo = business.images?.find(i => i.type === "LOGO");
   const photo = cover ?? business.images?.find(i => i.type === "GALLERY");
@@ -20,7 +24,9 @@ export function BusinessCard({ business, example = false, signedIn = false }: { 
   const heading = useId();
   const [opened, setOpened] = useState(false);
   function preview(event: MouseEvent<HTMLAnchorElement>) {
-    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0 || !dialog.current?.showModal) return;
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button !== 0) return;
+    if (onPreview) { event.preventDefault(); onPreview(event.currentTarget); return; }
+    if (!dialog.current?.showModal) return;
     event.preventDefault();
     setOpened(true);
     dialog.current.showModal();
@@ -38,8 +44,8 @@ export function BusinessCard({ business, example = false, signedIn = false }: { 
   const whatsapp = whatsappLink(business.whatsapp);
   const website = safeWebLink(business.website);
   return <Card className="business-card">
-    {example ? content : <Link ref={opener} href={href} prefetch={false} className="business-card-link" aria-label={`Ver ${business.name}`} aria-haspopup="dialog" onClick={preview}>{content}</Link>}
-    {!example && <dialog ref={dialog} className="business-preview" aria-labelledby={heading}
+    {example ? content : <Link ref={opener} href={href} prefetch={false} className="business-card-link" aria-label={`Ver ${business.name}`} aria-haspopup="dialog" aria-expanded={onPreview ? selected : undefined} onClick={preview}>{content}</Link>}
+    {!example && !onPreview && <dialog ref={dialog} className="business-preview" aria-labelledby={heading}
       onClose={()=>{setOpened(false);opener.current?.focus({preventScroll:true});}}
       onClick={event=>{if(event.target===event.currentTarget)dialog.current?.close();}}>
       {opened && <div className="business-preview-inner">

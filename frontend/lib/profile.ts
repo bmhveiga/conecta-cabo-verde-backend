@@ -14,6 +14,14 @@ export function whatsappLink(value?: string | null): string | undefined {
   if (digits.length >= 7 && digits.length <= 15) return `https://wa.me/${digits}`;
 }
 
+/** The one main contact button: WhatsApp when it exists, otherwise phone. */
+export function primaryContact(business: Pick<Business, "whatsapp" | "phone">): { kind: "whatsapp" | "phone"; href: string } | undefined {
+  const whatsapp = whatsappLink(business.whatsapp);
+  if (whatsapp) return { kind: "whatsapp", href: whatsapp };
+  const phone = business.phone?.replace(/[^0-9+]/g, "");
+  if (phone) return { kind: "phone", href: `tel:${phone}` };
+}
+
 export function profileLines(value?: string | null): string[] {
   return (value ?? "").split(/\r?\n/).map(line => line.trim()).filter(Boolean);
 }

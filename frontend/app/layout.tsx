@@ -8,6 +8,7 @@ import "./atividades/activities.css";
 import "../styles/redesign.css";
 import "../styles/brand.css";
 import "../styles/refinement.css";
+import "../styles/public-pages.css";
 import { BrandLogo } from "@/components/brand-logo";
 import { brand, brandOpenGraph, siteOrigin } from "@/lib/brand";
 import { getSession } from "@/lib/session";

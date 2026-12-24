@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { profileLines, relatedBusinesses, safeWebLink, whatsappLink } from "../lib/profile.ts";
+import { primaryContact, profileLines, relatedBusinesses, safeWebLink, whatsappLink } from "../lib/profile.ts";
 
 test("only HTTP(S) links and international WhatsApp numbers are displayed", () => {
   assert.equal(safeWebLink("https://example.com"), "https://example.com/");
@@ -19,4 +19,9 @@ test("related listings use actual category and location and exclude pending or u
     {...current,id:6,name:"Unrelated",categoryId:"other",subcategoryId:"other",municipalityId:"mindelo",islandId:"sao-vicente"}];
   assert.deepEqual(relatedBusinesses(current, all).map(b=>b.id), [2,5,4]);
   assert.deepEqual(relatedBusinesses({...current,categoryId:null,subcategoryId:null,municipalityId:null,islandId:null}, all), []);
+});
+test("the main contact is WhatsApp when valid, otherwise phone", () => {
+  assert.deepEqual(primaryContact({ whatsapp: "+238 900 00 00", phone: "900 11 11" }), { kind: "whatsapp", href: "https://wa.me/2389000000" });
+  assert.deepEqual(primaryContact({ whatsapp: "9000000", phone: "+238 900 11 11" }), { kind: "phone", href: "tel:+2389001111" });
+  assert.equal(primaryContact({ whatsapp: null, phone: " " }), undefined);
 });

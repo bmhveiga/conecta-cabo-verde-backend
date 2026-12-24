@@ -48,3 +48,11 @@ The compact Concept D layout is unchanged.
 ## Área profissional / Kria Negócio
 
 The owner workspace uses a compact sidebar, the actual listing status counts, searchable rows and separate on-demand forms for public listing information and images. The Kria preview is available at /owner?view=kria, with business selection from the authenticated owner's list. No financial or client data is collected by the preview. Ordinary accounts do not get a mandatory ERP dashboard. The existing business APIs and permissions remain authoritative.
+
+## Approved public pages (2026-12-24, branch feature/new-page-design)
+
+The homepage, header, menu and footer are the approved reference and do not change. New page styles live in `frontend/styles/public-pages.css`, scoped to each page. `--cv-page` is the only new token.
+
+- Business list (`/negocios`, `BusinessDirectory`): emerald search band, category chips, all previous filters and the homepage card style. A normal click opens a preview beside the list from 700px, or a full-screen modal below that. Escape and the close button restore focus and position; modified clicks and direct links open the full page. WhatsApp is the main contact when valid, otherwise phone (`primaryContact` in `lib/profile.ts`).
+- The homepage and other card groups keep the pop-up preview described under Development 13.1.
+- Business page and Mercado ad: not started.
