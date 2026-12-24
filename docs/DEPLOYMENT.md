@@ -3,6 +3,8 @@
 ## Windows demo (persistent, fictional data)
 Java 21 JDK, Node 22+, Git. From repository root (contains pom.xml), close older backend and frontend server windows. Run `START-DEMO.cmd`. It binds localhost ports 8081 and 3000, starts Spring demo profile and Next dev, then opens browser. Demo H2 persists as conecta-demo.mv.db, media in media-data/ unless configured. Keep both server windows open. Stop both before backup, branch switching or restarting. Do not delete H2 or media directories; back them up together.
 
+For a demo where links open quickly, use `START-DEMO-FAST.cmd` instead. It uses the same local data but prepares every page first (about a minute), so code changes appear only after closing both windows and running it again. Run only one of the two at a time.
+
 Manual alternatives (separate shells):
 ```sh
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=demo

@@ -6,6 +6,8 @@ Backend API for a local business discovery platform, with a Next.js frontend in 
 
 On Windows, extract this branch and double-click `START-DEMO.cmd` (Java 21 and Node.js 22+ required). The launcher starts the original Spring Boot API with an isolated local H2 demo database, starts the frontend, and opens the browser. See [frontend/README.md](frontend/README.md) for testing the user registration, owner business management, admin approval and user management flow.
 
+For a demo where links open quickly, use `START-DEMO-FAST.cmd` instead. It uses the same local data but prepares every page first (about a minute), so code changes appear only after closing both windows and running it again. Run only one of the two at a time.
+
 ## 🚀 Features
 
 - User registration and login
