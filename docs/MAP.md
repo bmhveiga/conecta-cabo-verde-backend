@@ -2,6 +2,18 @@
 
 **Current status:** later Mercado and activities modules add actual published content layers when enabled. Preview entries remain clearly labeled. See [current features](FEATURES.md), [Mercado](CLASSIFIEDS.md) and [activities](ACTIVITIES.md). Earlier phase descriptions below record Development 06.
 
+## Current design
+
+The map fills the window under the header; the normal footer is not shown on /mapa. `app/mapa/interactive-map.tsx` holds the panel, areas, filters, list and card; `components/map/explore-canvas.tsx` draws the map with Leaflet and markercluster; `lib/map-explore.ts` has the pure helpers and `styles/map.css` the look (every rule starts with `.mp-`). The business location chooser and /design keep the older `map-canvas.tsx` with its light look.
+
+- Below zoom 9.6 Cabo Verde shows one photo and count for each island; an island, or a closer view, shows each result. Results in the same place are grouped and open around it. A chosen result inside a group is lifted above its place.
+- "Tudo" is an empty choice of areas and leaves `layers` out of the address. Old addresses with every area, or `layers=none`, open as "Tudo". `exact=1` is "Só locais exatos".
+- Solid ring: public point. Dashed ring: approximate area. The list and the card say it in words.
+- Diáspora arcs are drawn only to cities with results in the current choice.
+- The list shows 30 results at a time. Up to 700px it is a sheet at the bottom, and the filters open over the map.
+
+Descriptions below record earlier phases; the layout they describe was replaced.
+
 ## Scope and navigation
 The Portuguese /mapa route integrates domestic business discovery with independent layers for Negócios e serviços, Mercado, Experiências, Escola Digital, Comunidade and Eventos. Use the Cabo Verde, Diáspora and global views, parent-dependent geographic selectors, text/category filters, viewport filtering, cluster zoom, result selection and reset. Filters are shareable URL parameters. The diaspora scope follows the existing diaspora flag independently; the preview module allowlist governs non-business layers. Entries from unreleased modules are explicitly fictional, read-only previews. There are no live international business registrations or purchases in this delivery.
 

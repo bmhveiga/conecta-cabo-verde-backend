@@ -14,6 +14,7 @@ import "../styles/account-menu.css";
 import { BrandLogo } from "@/components/brand-logo";
 import { brand, brandOpenGraph, siteOrigin } from "@/lib/brand";
 import { getSession } from "@/lib/session";
+import { SiteChrome } from "@/components/site-chrome";
 import { CreateMenu } from "@/components/create-menu";
 import { AccountMenu } from "@/components/account-menu";
 import type { TypeId } from "@/lib/personal-views";
@@ -44,7 +45,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="pt"><body>
       <a href="#main-content" className="skip-link">Saltar para o conteúdo</a>
-      <header className="site-header">
+      <SiteChrome><header className="site-header">
         <div className="container header-inner">
           <Link className="brand conecta-brand" href="/" aria-label="Página inicial de konekta.cv"><BrandLogo decorative/></Link>
           {searchEnabled&&<form className="header-search" action="/pesquisa" role="search" aria-label="Pesquisar no konekta.cv">
@@ -63,13 +64,13 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
         <div className="header-module-row"><div className="header-module-inner">
           <ModuleNavigation businessEnabled={businessEnabled} modules={modules} marketFunctional={mode==="functional"} mapEnabled={mapEnabled} diasporaEnabled={diasporaEnabled}/>
         </div></div>
-      </header>
+      </header></SiteChrome>
       {state.content.announcement&&<div className="demo-banner" role="status">{state.content.announcement}</div>}
       <main id="main-content">{children}</main>
-      <footer className="site-footer"><div className="container footer-inner">
+      <SiteChrome><footer className="site-footer"><div className="container footer-inner">
         <Link href="/" aria-label="Página inicial de konekta.cv" className="brand-footer"><BrandLogo dark decorative/></Link>
         <span>Descubra. Conecte-se. Faça parte.</span><Link href="/suporte">Suporte</Link>
-      </div></footer>
+      </div></footer></SiteChrome>
     </body></html>
   );
 }

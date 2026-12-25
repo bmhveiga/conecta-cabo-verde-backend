@@ -24,11 +24,19 @@ Up to 850px, Mapa and Diáspora now share one sideways-scrolling row with the ar
 
 Branch `feature/small-fixes`, merged on 2026-12-24 with [pull request 3](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/3) (`b561aa9`); [the tests on `main` passed](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51678139169). The business search returns Portuguese category names and finds businesses by them, without changing stored data ([SEARCH](SEARCH.md)). Pages that fail to load show a general error page ([DESIGN_SYSTEM](DESIGN_SYSTEM.md)). Local Windows results on 2026-12-24: 33 backend and 58 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout, search, diaspora, map and personal browser checks passed using installed Google Chrome.
 
-## Awaiting the founder: Área pessoal
+## Merged: Área pessoal, Para mim and name menu
 
-Branch `feature/personal-area`, from `main` (`b561aa9`), [pull request 4](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/4). Not merged. After founder feedback the five tabs became two pages: Área pessoal (Resumo, O que publico, A minha conta) and Para mim (Os meus cursos, Guardados, Onde participo). A name menu in the header replaces "Área pessoal" and "Sair". Frontend only; no dependency, backend or database change. See [PERSONAL_AREA](PERSONAL_AREA.md).
+Branch `feature/personal-area`, accepted by the founder and merged on 2026-12-24 with [pull request 4](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/4) (`69b5391`); [the tests on `main` passed](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51719992423). Not deployed, not checked on a real phone. See [PERSONAL_AREA](PERSONAL_AREA.md).
 
-[GitHub Actions run 51712994216](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51712994216) for the earlier version (`50afd20`) failed one browser check: after saving an account detail, focus could be lost when the page was slow to redraw. Focus now waits for the redraw. Local Windows results on 2026-12-24 for the new version: 66 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout (360 to 1920px), search, diaspora, map and personal (320 to 1888px) browser checks passed using installed Google Chrome. GitHub has not yet tested the new version. Backend tests were not rerun locally because the backend is unchanged. Not checked on a real phone.
+Known and unexplained: [one GitHub run](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51716349301) of this branch reported React hydration error #418 on an unnamed page. It did not return in the later runs or in about 650 local page loads, and is not fixed. `personal-browser.mjs` now names the page if it returns.
+
+## Accepted, not merged: Entrar and Criar conta
+
+Branch `feature/login-pages`, from `main` (`69b5391`). Accepted by the founder on 2026-12-25. New design for both pages, with an islands drawing. Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-24 and 25: type check, 70 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the login, personal, search, diaspora, map and layout browser checks passed using installed Google Chrome. The first layout run stopped at 1920px because the computer went to sleep; the full rerun passed. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Not checked on a real phone or with a real password manager.
+
+## Accepted, not merged: O mapa
+
+Branch `feature/map-design`, based on `feature/login-pages`. Accepted by the founder on 2026-12-25. New design for /mapa ([MAP](MAP.md)). Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-25: type check, 72 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the map, login, personal, search, diaspora and layout browser checks passed using installed Google Chrome. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Streets were checked with fake tiles only. Not checked on a real phone or with a screen reader.
 
 ## Current checkpoint
 
