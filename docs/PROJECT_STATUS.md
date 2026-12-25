@@ -26,7 +26,9 @@ Branch `feature/small-fixes`, merged on 2026-12-24 with [pull request 3](https:/
 
 ## Awaiting the founder: Área pessoal
 
-Branch `feature/personal-area`, from `main` (`b561aa9`). Five tabs replace the old list of links: Resumo, O que publico, O que guardo, Onde participo and A minha conta. Frontend only; no dependency, backend or database change. See [PERSONAL_AREA](PERSONAL_AREA.md). Local Windows results on 2026-12-24: 65 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout (360 to 1920px), search, diaspora, map and personal (320 to 1888px) browser checks passed using installed Google Chrome. Ownership is covered by the Java tests, which passed on `main`. Backend tests were not rerun because the backend is unchanged. Not checked on a real phone.
+Branch `feature/personal-area`, from `main` (`b561aa9`), [pull request 4](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/4). Not merged. After founder feedback the five tabs became two pages: Área pessoal (Resumo, O que publico, A minha conta) and Para mim (Os meus cursos, Guardados, Onde participo). A name menu in the header replaces "Área pessoal" and "Sair". Frontend only; no dependency, backend or database change. See [PERSONAL_AREA](PERSONAL_AREA.md).
+
+[GitHub Actions run 51712994216](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51712994216) for the earlier version (`50afd20`) failed one browser check: after saving an account detail, focus could be lost when the page was slow to redraw. Focus now waits for the redraw. Local Windows results on 2026-12-24 for the new version: 66 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout (360 to 1920px), search, diaspora, map and personal (320 to 1888px) browser checks passed using installed Google Chrome. GitHub has not yet tested the new version. Backend tests were not rerun locally because the backend is unchanged. Not checked on a real phone.
 
 ## Current checkpoint
 
