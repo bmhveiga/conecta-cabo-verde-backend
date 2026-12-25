@@ -20,9 +20,15 @@ Branch `feature/home-page`, based on `feature/new-page-design` (`3a08670`), acce
 
 Up to 850px, Mapa and Diáspora now share one sideways-scrolling row with the areas instead of being stacked over them, and the current one is scrolled into view (`module-navigation.tsx`, `redesign.css`). Wider screens are unchanged. `redesign-browser.mjs` checks the row at every width. Local Windows results on 2026-12-24: 58 frontend unit tests, production build, route checks, Mercado and activity flows, and the layout, search, diaspora, map and personal browser checks passed using installed Google Chrome. Backend unchanged. The founder approved the merge into `main` on 2026-12-24.
 
-## Pending merge: small fixes
+## Merged: small fixes
 
-Branch `feature/small-fixes`, from `main`. The business search returns Portuguese category names and finds businesses by them, without changing stored data ([SEARCH](SEARCH.md)). Pages that fail to load show a general error page ([DESIGN_SYSTEM](DESIGN_SYSTEM.md)). Local Windows results on 2026-12-24: 33 backend and 58 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout, search, diaspora, map and personal browser checks passed using installed Google Chrome.
+Branch `feature/small-fixes`, merged on 2026-12-24 with [pull request 3](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/3) (`b561aa9`); [the tests on `main` passed](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51678139169). The business search returns Portuguese category names and finds businesses by them, without changing stored data ([SEARCH](SEARCH.md)). Pages that fail to load show a general error page ([DESIGN_SYSTEM](DESIGN_SYSTEM.md)). Local Windows results on 2026-12-24: 33 backend and 58 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout, search, diaspora, map and personal browser checks passed using installed Google Chrome.
+
+## Awaiting the founder: Área pessoal
+
+Branch `feature/personal-area`, from `main` (`b561aa9`), [pull request 4](https://github.com/bmhveiga/conecta-cabo-verde-backend/pull/4). Not merged. After founder feedback the five tabs became two pages: Área pessoal (Resumo, O que publico, A minha conta) and Para mim (Os meus cursos, Guardados, Onde participo). A name menu in the header replaces "Área pessoal" and "Sair". Frontend only; no dependency, backend or database change. See [PERSONAL_AREA](PERSONAL_AREA.md).
+
+[GitHub Actions run 51712994216](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51712994216) for the earlier version (`50afd20`) failed one browser check: after saving an account detail, focus could be lost when the page was slow to redraw. Focus now waits for the redraw. Local Windows results on 2026-12-24 for the new version: 66 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the layout (360 to 1920px), search, diaspora, map and personal (320 to 1888px) browser checks passed using installed Google Chrome. GitHub has not yet tested the new version. Backend tests were not rerun locally because the backend is unchanged. Not checked on a real phone.
 
 ## Current checkpoint
 

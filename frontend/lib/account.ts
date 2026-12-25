@@ -10,7 +10,7 @@ export type PersonalProfile = {
 /** Only destinations supported by the current authenticated workflows. */
 export function safeReturn(value: unknown): string | undefined {
   if (typeof value !== "string") return undefined;
-  if (["/atividades/publicar", "/area-pessoal?tab=atividades", "/suporte", "/area-pessoal", "/area-pessoal?tab=favoritos", "/owner", "/mercado/publicar", "/area-pessoal?tab=anuncios"].includes(value)) return value;
+  if (["/atividades/publicar", "/area-pessoal?tab=atividades", "/suporte", "/area-pessoal", "/area-pessoal?tab=favoritos", "/owner", "/mercado/publicar", "/area-pessoal?tab=anuncios", "/area-pessoal?tab=publico", "/area-pessoal?tab=cursos", "/area-pessoal?tab=guardo", "/area-pessoal?tab=participo", "/area-pessoal?tab=conta"].includes(value)) return value;
   if (/^\/mercado\/[1-9][0-9]{0,15}$/.test(value)) return value;
   if (/^\/businesses\/[1-9][0-9]{0,15}$(?![\s\S])/.test(value)) return value;
 }
@@ -35,14 +35,5 @@ export function creationActions(previews: readonly PreviewModule[], role: Role |
   return [
     {label:"Registar negócio", href:(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(role??""))?"/admin":role?"/owner":authHref("register","/owner"), preview:false},
     ...previews.map(module => ({label:previewActions[module.id][0], href:previewActions[module.id][1], preview:module.id!=="atividades"})),
-  ];
-}
-export function personalSections(businessCount: number) {
-  return [
-    {id:"perfil",label:"O meu perfil"},
-    {id:"favoritos",label:"Favoritos"},
-    ...(businessCount > 0 ? [{id:"negocios",label:"Os meus negócios"}] : []),
-    {id:"notificacoes",label:"Notificações"},
-    {id:"definicoes",label:"Definições"},
   ];
 }

@@ -51,8 +51,6 @@
 .global-result .global-result-photo,
 .module-preview-grid .module-preview-card,.diaspora-listing,.home-explore .area-tile{border-radius:0}
 .home-business-grid .business-card:hover{box-shadow:none}
-.personal-favorites{grid-template-columns:repeat(auto-fill,minmax(min(175px,100%),1fr))}
-@media(max-width:600px){.personal-favorites{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .classified-page .classified-card-body{padding:11px 2px;gap:5px}
 .activity-toolbar{margin:20px 0}
 .activity-advanced,.market-advanced{border-color:#e2e8e3}
@@ -87,7 +85,7 @@
 .home-section .home-section-heading h2,.business-profile .profile-related h2,
 .classified-page :is(.classified-categories,.classified-results) h2,.classified-detail .ui-heading h2,
 .activity-related h2,.module-list-heading h2,.diaspora-heading h2,.diaspora-next h2,
-.personal-content h2,.dashboard-page h2,.activity-editor h2,.classified-form-page .classified-form-card h2{
+.dashboard-page h2,.activity-editor h2,.classified-form-page .classified-form-card h2{
   font-size:var(--cv-section-title);line-height:1.25;letter-spacing:-.02em
 }
 .activities-page.activity-editor,.home-width.classified-form-page{max-width:1000px}
