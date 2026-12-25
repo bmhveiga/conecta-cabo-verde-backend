@@ -1,5 +1,8 @@
-import { AccountForm } from "@/components/account-form";
+import "../../styles/login.css";
+import { AccountPage } from "@/components/login/account-page";
 import { safeReturn } from "@/lib/account";
-export default async function Page({searchParams}:{searchParams:Promise<{next?:string|string[]}>}) {
-  return <AccountForm mode="login" next={safeReturn((await searchParams).next)}/>;
+
+export const metadata = { title: "Entrar | konekta.cv" };
+export default async function Page({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+  return <AccountPage next={safeReturn((await searchParams).next)}/>;
 }
