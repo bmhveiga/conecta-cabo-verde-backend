@@ -9,6 +9,8 @@ export async function POST(request: Request) {
     const response = await fetch(`${apiUrl}/api/users/login`, {
       method: "POST", headers: { "Content-Type": "application/json" }, body, cache: "no-store"
     });
+    // A server problem is not a wrong password.
+    if (response.status >= 500) return NextResponse.json({ error: "Servidor indisponível" }, { status: 503 });
     if (!response.ok) return NextResponse.json({ error: "E-mail ou palavra-passe inválidos" }, { status: 401 });
     const data = (await response.json()) as { token: string };
     const session = sessionClaims(data.token);
