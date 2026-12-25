@@ -1,9 +1,10 @@
 "use client";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Link from "next/link";
 import { api, ApiError, errorMessage } from "@/lib/api-client";
 import type { PersonalProfile } from "@/lib/account";
 import type { Island } from "@/lib/catalog";
+import { sharePerson } from "@/lib/person";
 import { emptyGeography, geographyLabels, type Geography } from "@/lib/geography";
 import { GeographySelector } from "../geography-selector";
 import { SignOut } from "../sign-out";
@@ -16,8 +17,10 @@ const geography = (p: PersonalProfile): Geography => p.country ? { context: p.co
 
 export function Account({ profile, islands, onChange, onExpired, notify }: { profile: PersonalProfile; islands?: Island[]; onChange: (profile: PersonalProfile) => void; onExpired: () => void; notify: (text: string) => void }) {
   const [editing, setEditing] = useState<string>(), [busy, setBusy] = useState(false), [error, setError] = useState(""), [version, setVersion] = useState(0), [geo, setGeo] = useState(() => geography(profile));
-  const file = useRef<HTMLInputElement>(null), section = useRef<HTMLDivElement>(null);
-  function close(id: string) { setEditing(undefined); setError(""); requestAnimationFrame(() => section.current?.querySelector<HTMLElement>(`[data-edit=${id}]`)?.focus()); }
+  const file = useRef<HTMLInputElement>(null), section = useRef<HTMLDivElement>(null), closed = useRef<string>(undefined);
+  function close(id: string) { setEditing(undefined); setError(""); closed.current = id; }
+  // Once the line is back on screen, however long that takes, focus returns to its "Alterar".
+  useLayoutEffect(() => { if (editing || busy || !closed.current) return; section.current?.querySelector<HTMLElement>(`[data-edit=${closed.current}]`)?.focus(); closed.current = undefined; });
   async function attempt(work: () => Promise<void>) {
     setBusy(true); setError("");
     try { await work(); } catch (err) { if (err instanceof ApiError && err.status === 401) onExpired(); else setError(errorMessage(err)); } finally { setBusy(false); }
@@ -29,16 +32,17 @@ export function Account({ profile, islands, onChange, onExpired, notify }: { pro
     notify("Alteração guardada."); close(id);
   });
   const photo = (chosen?: File) => attempt(async () => {
-    if (!chosen) onChange(await api<PersonalProfile>(root + "/avatar", "DELETE"));
+    let next: PersonalProfile;
+    if (!chosen) next = await api<PersonalProfile>(root + "/avatar", "DELETE");
     else {
       if (chosen.size > 10 * 1024 * 1024) throw new ApiError(400, "Escolha uma fotografia até 10 MB.");
       const form = new FormData(); form.set("file", chosen);
       const response = await fetch(root + "/avatar", { method: "POST", body: form });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new ApiError(response.status, data.error ?? "Não foi possível enviar a fotografia.");
-      onChange(data as PersonalProfile);
+      next = data as PersonalProfile;
     }
-    setVersion(v => v + 1); notify(chosen ? "Fotografia atualizada." : "Fotografia eliminada.");
+    setVersion(v => v + 1); onChange(next); sharePerson(next, true); notify(chosen ? "Fotografia atualizada." : "Fotografia eliminada.");
   });
   const row = (id: string, label: string, value: string | null, field: ReactNode, changes: (data: FormData) => Changes) => {
     const open = editing === id;

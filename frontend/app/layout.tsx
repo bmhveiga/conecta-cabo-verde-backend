@@ -1,4 +1,4 @@
-import { serverModules,serverMode,serverMap,serverDiaspora,serverSearch,platformState,serverBusiness } from "@/lib/platform-server";
+import { serverModules,serverMode,serverMap,serverDiaspora,serverSearch,platformState,serverBusiness,serverActivities } from "@/lib/platform-server";
 import type { Metadata } from "next";
 import Link from "next/link";
 import "../styles/tokens.css";
@@ -10,11 +10,13 @@ import "../styles/brand.css";
 import "../styles/refinement.css";
 import "../styles/public-pages.css";
 import "../styles/personal.css";
+import "../styles/account-menu.css";
 import { BrandLogo } from "@/components/brand-logo";
 import { brand, brandOpenGraph, siteOrigin } from "@/lib/brand";
 import { getSession } from "@/lib/session";
 import { CreateMenu } from "@/components/create-menu";
-import { SignOut } from "@/components/sign-out";
+import { AccountMenu } from "@/components/account-menu";
+import type { TypeId } from "@/lib/personal-views";
 import { ModuleNavigation } from "@/components/module-navigation";
 
 
@@ -36,7 +38,9 @@ export const metadata: Metadata = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  const [session,modules,mapEnabled,searchEnabled,diasporaEnabled,state,businessEnabled,mode]=await Promise.all([getSession(),serverModules(),serverMap(),serverSearch(),serverDiaspora(),platformState(),serverBusiness(),serverMode()]);
+  const [session,modules,mapEnabled,searchEnabled,diasporaEnabled,state,businessEnabled,mode,classes]=await Promise.all([getSession(),serverModules(),serverMap(),serverSearch(),serverDiaspora(),platformState(),serverBusiness(),serverMode(),serverActivities()]);
+  const staff=["ADMIN","SUPER_ADMIN","MODERATOR"].includes(session?.role??"");
+  const types:TypeId[]=[...(businessEnabled?["negocios" as const]:[]),...(mode==="functional"?["anuncios" as const]:[]),...(classes?["aulas" as const]:[])];
   return (
     <html lang="pt"><body>
       <a href="#main-content" className="skip-link">Saltar para o conteúdo</a>
@@ -52,9 +56,8 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
 
 
             <CreateMenu businessEnabled={businessEnabled} marketFunctional={mode==="functional"} modules={modules} role={session?.role ?? null}/>
-            {(["ADMIN","SUPER_ADMIN","MODERATOR"].includes(session?.role??"")) && <><Link href="/admin">Administração</Link>{session?.role!=="MODERATOR"&&<Link href="/admin/users">Utilizadores</Link>}</>}
-            {session ? <Link href="/area-pessoal">Área pessoal</Link> : <Link href="/login">Entrar</Link>}
-            {session && <SignOut />}
+            {staff && <><Link href="/admin">Administração</Link>{session?.role!=="MODERATOR"&&<Link href="/admin/users">Utilizadores</Link>}</>}
+            {session ? <AccountMenu email={session.email} staff={staff} types={types} courses={modules.some(module=>module.id==="escola-digital")}/> : <Link href="/login">Entrar</Link>}
           </nav>
         </div>
         <div className="header-module-row"><div className="header-module-inner">
