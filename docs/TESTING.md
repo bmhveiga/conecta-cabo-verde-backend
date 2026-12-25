@@ -73,3 +73,5 @@ Kria foundation: connected `redesign-browser.mjs` checks owner listing rows, on-
 ## Homepage
 
 `home.test.mjs` covers the search definitions, short places and banner states. `redesign-browser.mjs` checks, at every width, the area panel and constant banner height, search and category results, square cards, the fixed banner, that #islands, #vision and the footer are uncovered, and the island link. The check hides the Next.js development button, which can cover the footer and does not exist in the built site. These replace the Concept D checks of circular categories, the module strip and the homepage filter panel. Check by hand on a real Android phone and iPhone: the browser bar changes the screen height.
+
+Entrar and Criar conta: `login.test.mjs` (messages and drawing states) and `login-browser.mjs` (signup, login, wrong password, used e-mail, server off, offline, staff, `next`, switching, keyboard, text typed before the page is ready, missing pictures, reduced motion, 320 to 1920px). Set `LOGIN_SHOTS` to a folder to keep screenshots. Real password managers are not covered.

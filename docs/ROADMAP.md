@@ -31,6 +31,7 @@ The founder may choose their order. Do not start an implementation solely becaus
 - Development 14: domain, DNS, professional email and verified origin. Domain registration deferred; brand use does not establish ownership.
 - Development 15: production infrastructure, explicit migrations, persistent database/media, secrets, backups/restores and monitoring.
 - Development 16: usability, accessibility, security, moderation, privacy and load testing; verify hidden routes/API and demo isolation.
+- **Required before real users: password recovery.** The login page only says it is in preparation. It needs backend work and the professional email from Development 14.
 - Development 17: audiovisual material and marketing.
 - Development 18: acquire real businesses and genuine initial content; remove all demo data from production.
 - Development 19: controlled soft launch.

@@ -25,6 +25,7 @@ One free account. Registration defaults to USER; the legacy BUSINESS_OWNER regis
 - Components are in `frontend/components/personal/`, styles in `styles/personal.css` (all start with `.pa-`).
 - /owner?editar={id} and /owner?imagens={id} open one of the person's own businesses. /owner retains the existing business workflows and adds links back to the personal area and approved public pages.
 - /login and /register accept an allowlisted next destination (personal area and its tabs, business management or public business detail). After successful sign-in/registration, the user returns to their activity. A visitor returning to a business may then save it.
+- /login and /register are one page (`components/login/`, `lib/login.ts`, `styles/login.css`): the address decides which form is shown, and switching keeps the text and next. `components/site-chrome.tsx` leaves the normal header and footer out of these two addresses, already on the server. The islands drawing is decoration, loads after the form from the small `lib/island-outlines.ts` (never world.json), and stores or sends nothing. If the account is created but signing in fails, the page opens Entrar with the e-mail filled in.
 - The creation menu uses the current preview allowlist. Preview entries are informational; no future publishing APIs exist. Hidden modules remain inaccessible. Module order is unchanged.
 - Personal account data (email, phone, location, biography, avatar) is private. Business contacts are managed independently on their public business listing.
 

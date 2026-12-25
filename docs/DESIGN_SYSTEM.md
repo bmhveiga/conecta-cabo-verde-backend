@@ -76,3 +76,7 @@ Replaces the earlier homepage. Components live in `frontend/components/home/`, s
 ## Error pages
 
 A page that fails to load shows `ErrorNotice` (`components/error-notice.tsx`) through `app/error.tsx`; the search page has its own text. The header, menu and footer stay, and **Tentar novamente** fetches the page again. `app/global-error.tsx` is the last resort when the layout itself fails, so it does not depend on the shared styles.
+
+## Entrar and Criar conta
+
+These two pages have no normal header, menu or footer: only the logo and "Voltar ao site". The form is on the left (536px) and the islands drawing on the right; up to 900px the drawing is a 218px strip on top, except on low sideways phones. Styles start with `.lg-`.
