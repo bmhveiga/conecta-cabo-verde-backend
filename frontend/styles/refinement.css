@@ -1,6 +1,6 @@
 /* Development 13.1 — compact content, generous separation, photo-first discovery. */
 :root{--listing-gap:clamp(12px,1.3vw,22px)}
-.conecta-home,.discovery-home,.global-search-page,.personal-page,.map-page{background:#fff}
+.conecta-home,.discovery-home,.global-search-page,.personal-page{background:#fff}
 .home-section{padding-top:clamp(32px,3vw,48px)}
 .home-section-heading{margin-bottom:clamp(18px,1.7vw,26px);gap:14px}
 /* Keep the circular shortcuts distinct from rectangular listing photos. */
@@ -78,7 +78,7 @@
 
 /* One scale for module headings, compact detail titles and section headings. */
 :is(.activities-hero,.classified-page .classified-hero,.directory-module-hero,.module-preview-hero,
-    .diaspora-hero,.global-search-title,.map-header,.personal-page,.auth-page,.dashboard-page,
+    .diaspora-hero,.global-search-title,.personal-page,.auth-page,.dashboard-page,
     .activity-editor,.home-width.classified-form-page,.admin-main) h1{
   font-size:var(--cv-page-title);line-height:1.18;letter-spacing:-.025em
 }
