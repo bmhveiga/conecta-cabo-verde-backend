@@ -62,7 +62,7 @@ for (const [index, setting, expected] of [[0, undefined, 404], [1, "true", 200],
       assert.equal(html.includes('aria-label="Localizar Telemóvel desbloqueado"'),index===3);
       const filtered=await (await fetch(base+"/mapa?context=domestic&region=santiago&city=praia&layers=mercado")).text();
       assert.equal(filtered.includes('aria-label="Localizar Bicicleta de passeio"'),index===3);
-      const none=await (await fetch(base+"/mapa?layers=none")).text();assert.match(none,/Nenhum resultado nesta seleção/);
+      const none=await (await fetch(base+"/mapa?q=semresultados")).text();assert.match(none,/Nenhum resultado nesta seleção/);
     }
     const search=await fetch(base+"/pesquisa?q=costura");
     assert.equal(search.status,index===1||index===3?200:404);
