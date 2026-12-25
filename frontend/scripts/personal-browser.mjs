@@ -84,13 +84,9 @@ try{
  // A new account: signs up, lands here and sees where to start.
  state=empty();
  await page.goto(base+"/register",{waitUntil:"networkidle"});
- await page.getByLabel("Nome completo").fill("Maria Teste");
+ await page.getByLabel("O seu nome").fill("Maria Teste");
  await page.getByLabel("E-mail").fill("maria@example.test");
  await page.getByLabel("Palavra-passe",{exact:true}).fill("Personal123!");
- await page.getByLabel("Confirmar palavra-passe").fill("Different123!");
- await page.getByRole("button",{name:"Criar conta"}).click();
- await page.getByText("As palavras-passe não coincidem.").waitFor();
- await page.getByLabel("Confirmar palavra-passe").fill("Personal123!");
  await page.getByRole("button",{name:"Criar conta"}).click();
  await page.waitForURL("**/area-pessoal");
  await page.getByRole("heading",{name:"Por onde quer começar?"}).waitFor();
