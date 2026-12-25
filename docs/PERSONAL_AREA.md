@@ -3,17 +3,22 @@
 One free account. Registration defaults to USER; the legacy BUSINESS_OWNER registration role and existing accounts are preserved for compatibility. Public registration cannot create ADMIN accounts. Business capability follows ownership, not a paid entitlement or a new role. Java checks the current authenticated user on every request. An ordinary user may register a business and only manages their own records. Business approval is unchanged.
 
 ## Interface
-- /area-pessoal has five tabs, organised by what the person is doing. The tab and filter are in the address, so Back and refresh keep the place.
+- /area-pessoal shows two pages: what the person offers ("Olá, …") and what they use ("Para mim"). A button at the right of the title leads from one to the other. The tab and filter are in the address, so Back and refresh keep the place.
 
-| Tab | Address | Older address |
-| --- | --- | --- |
-| Resumo | /area-pessoal | |
-| O que publico | ?tab=publico (filter: &ver=negocios, anuncios or aulas) | ?tab=anuncios, ?tab=atividades |
-| O que guardo | ?tab=guardo (same filter) | ?tab=favoritos |
-| Onde participo | ?tab=participo | |
-| A minha conta | ?tab=conta | |
+| Page | Tab | Address | Older address |
+| --- | --- | --- | --- |
+| Área pessoal | Resumo | /area-pessoal | |
+| | O que publico | ?tab=publico (filter: &ver=negocios, anuncios or aulas) | ?tab=anuncios, ?tab=atividades |
+| | A minha conta | ?tab=conta | |
+| Para mim | Os meus cursos | ?tab=cursos | |
+| | Guardados | ?tab=guardo (same filter) | ?tab=favoritos |
+| | Onde participo | ?tab=participo | |
 
-- Resumo lists what needs the person: rejected businesses and classes with the staff's reason, and ads that ended or end within five days. The red number counts them. Saved items are not called recent, because the API does not return when something was saved.
+- Os meus cursos only says that Escola Digital is in preparation and links to its preview. When Escola Digital is switched off the tab is hidden, the button says "Guardados" and ?tab=cursos opens Guardados.
+- Name menu (`components/account-menu.tsx`, `styles/account-menu.css`): in the header of every page it replaces "Área pessoal" and "Sair" for signed-in people. The sign-in token has no name or photo, so the browser asks /api/me once per browser tab, after the page is shown, and keeps first name, e-mail and whether there is a photo in sessionStorage until sign-out (`lib/person.ts`). The counts, and the code that calculates them, load only when the menu opens (`lib/personal-counts.ts`); a number that cannot be complete is not shown.
+- Kria is not offered to staff, because /owner sends them to Administração.
+- Resumo shows the Kria box beside O que publico only when the person has a business.
+- Resumo lists what needs the person: rejected businesses and classes with the staff's reason, and ads that ended or end within five days. The red number counts them. Saved items are not shown there.
 - O que publico is one list. Each type (name, addresses, states, allowed actions) is one definition in `frontend/lib/personal.ts`; a new type is one more definition. Only switched-on types load, and one failing service does not hide the others.
 - Rules kept from the server: a completed ad cannot be published again; a class published again returns to review; example items can only be viewed. When staff suspend an ad, `/api/mercado/mine` returns only "paused", so the person learns of the suspension when trying to publish. Showing it earlier needs a backend field.
 - A minha conta edits one detail at a time. PUT /api/me replaces the whole profile, so the page reads it again before each save.

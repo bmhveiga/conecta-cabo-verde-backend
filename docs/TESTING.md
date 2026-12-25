@@ -60,7 +60,7 @@ responsive layout matrix, feature switches and business workflows.
 Development 13.1: the existing connected Chromium test checks the quick preview, keyboard dismissal, focus/scroll restoration, full-page navigation, compact profile width and absence of price in activity cards. It logs click-to-preview, full-profile transition and targeted API timing at each viewport. These timings reflect the CI/demo environment, not a production SLA. Backend tests cover pending/rejected public detail, related listings and flexible activities remaining discoverable outside agenda filters.
 
 
-Área pessoal: `personal.test.mjs` (addresses, states, allowed actions and renewal dates for each type) and `personal-browser.mjs` (new account, renewing, confirmations, keyboard menu, old addresses, modules off, one service failing, long lists, undo, one-detail saves, expired session, 320 to 1888px).
+Área pessoal: `personal.test.mjs` (addresses, states, allowed actions and renewal dates for each type) and `personal-browser.mjs` (new account, both pages, the name menu, renewing, confirmations, keyboard menu, old addresses, modules off, one service failing, long lists, undo, one-detail saves, expired session, 320 to 1888px).
 
 Trust fixes: `TrustTests` (re-review, reason, resubmission, linked ads, e-mails, migration), `PhotoOrientationTests` (all eight EXIF orientations, damaged metadata, WebP), `review.test.mjs` (owner warning), connected `smoke-flow.mjs`, and `redesign-browser.mjs` (business form at 320–430 px in every location mode). See [TRUST](TRUST.md).
 
