@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {attentionFirst,initials,publishTypes,readView,stateSummary,viewHref} from "../lib/personal.ts";
+import {attentionFirst,initials,publishTypes,readView,stateSummary,viewHref,visibleTabs,isForMe,forMeEntry} from "../lib/personal.ts";
 
 const all=["negocios","anuncios","aulas"],now=Date.parse("2026-12-24T12:00:00Z"),islands=[],context={islands,now};
 const [business,ad,lesson]=publishTypes;
@@ -15,13 +15,24 @@ test("each tab has an address and the old addresses still open the right place",
   assert.deepEqual(readView("anuncios",undefined,all),{tab:"publico",filter:"anuncios"});
   assert.deepEqual(readView("atividades",undefined,all),{tab:"publico",filter:"aulas"});
   assert.deepEqual(readView("favoritos",undefined,all),{tab:"guardo"});
+  assert.deepEqual(readView("guardo","aulas",all,false),{tab:"guardo",filter:"aulas"});
+  assert.deepEqual(readView("participo",undefined,all,false),{tab:"participo"});
   assert.deepEqual(readView("anuncios",undefined,["negocios"]),{tab:"publico",filter:undefined});
   assert.deepEqual(readView("perfil",["x"],all),{tab:"resumo"});
   assert.equal(readView("conta","aulas",all).filter,undefined);
-  for(const view of [{tab:"resumo"},{tab:"publico",filter:"aulas"},{tab:"guardo",filter:"negocios"},{tab:"conta"}]){
+  for(const view of [{tab:"resumo"},{tab:"publico",filter:"aulas"},{tab:"guardo",filter:"negocios"},{tab:"conta"},{tab:"cursos"},{tab:"participo"}]){
     const query=new URL(viewHref(view),"http://x").searchParams;
-    assert.deepEqual({...readView(query.get("tab"),query.get("ver"),all)},view);
+    assert.deepEqual({...readView(query.get("tab"),query.get("ver"),all,true)},view);
   }
+});
+test("two pages, and no courses tab while Escola Digital is off",()=>{
+  const names=(forMe,courses)=>visibleTabs(forMe,courses).map(tab=>tab.id);
+  assert.deepEqual(names(false,true),["resumo","publico","conta"]);
+  assert.deepEqual(names(true,true),["cursos","guardo","participo"]);
+  assert.deepEqual(names(true,false),["guardo","participo"]);
+  assert.deepEqual(readView("cursos",undefined,all,false),{tab:"guardo"});
+  assert.deepEqual([forMeEntry(true),forMeEntry(false)],[{tab:"cursos",label:"Cursos e guardados"},{tab:"guardo",label:"Guardados"}]);
+  assert.ok(isForMe("guardo")&&!isForMe("conta"));
 });
 test("businesses offer what their state allows and show the staff's reason",()=>{
   assert.deepEqual(ids(makeBusiness("APPROVED")),["Editar","ver","fotografias","eliminar"]);

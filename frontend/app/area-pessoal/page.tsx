@@ -12,6 +12,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     getSession(), searchParams, serverBusiness(), serverMode(), serverActivities(), serverModules(), getCatalog().then(catalog => catalog.islands, () => undefined),
   ]);
   const enabled: TypeId[] = [...(businesses ? ["negocios" as const] : []), ...(mode === "functional" ? ["anuncios" as const] : []), ...(classes ? ["aulas" as const] : [])];
-  if (!session) redirect(authHref("login", viewHref({ tab: readView(query.tab, undefined, enabled).tab })));
-  return <PersonalArea islands={islands} enabled={enabled} previews={modules.map(module => module.id)} staff={["ADMIN", "SUPER_ADMIN", "MODERATOR"].includes(session.role ?? "")}/>;
+  const previews = modules.map(module => module.id);
+  if (!session) redirect(authHref("login", viewHref({ tab: readView(query.tab, undefined, enabled, previews.includes("escola-digital")).tab })));
+  return <PersonalArea islands={islands} enabled={enabled} previews={previews} staff={["ADMIN", "SUPER_ADMIN", "MODERATOR"].includes(session.role ?? "")}/>;
 }

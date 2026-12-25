@@ -6,9 +6,11 @@ import { api, ApiError, errorMessage } from "@/lib/api-client";
 import { authHref, type PersonalProfile } from "@/lib/account";
 import type { Business } from "@/lib/business";
 import type { Island } from "@/lib/catalog";
+import { sharePerson } from "@/lib/person";
 import type { PreviewModuleId } from "@/lib/modules";
-import { publishTypes, readView, tabs, viewHref, type Action, type Item, type SavedItem, type TypeId, type View } from "@/lib/personal";
+import { forMeEntry, isForMe, publishTypes, readView, viewHref, visibleTabs, type Action, type Item, type SavedItem, type TypeId, type View } from "@/lib/personal";
 import { Account } from "./account";
+import { Courses } from "./courses";
 import { Overview } from "./overview";
 import { Participation } from "./participation";
 import { Published, type Group } from "./published";
@@ -20,7 +22,9 @@ type Message = { text: string; error?: boolean; undo?: () => void };
 
 export function PersonalArea({ islands, enabled, previews, staff }: { islands?: Island[]; enabled: TypeId[]; previews: PreviewModuleId[]; staff: boolean }) {
   const router = useRouter(), query = useSearchParams();
-  const { tab, filter } = readView(query.get("tab"), query.get("ver"), enabled);
+  const courses = previews.includes("escola-digital");
+  const { tab, filter } = readView(query.get("tab"), query.get("ver"), enabled, courses);
+  const forMe = isForMe(tab), title = forMe ? "Para mim" : "Área pessoal", cross = forMe ? { tab: "resumo" as const, label: "O que ofereço" } : forMeEntry(courses);
   const types = publishTypes.filter(type => enabled.includes(type.id));
   const onExpired = useCallback(() => router.replace(authHref("login", "/area-pessoal" + (tab === "resumo" ? "" : "?tab=" + tab))), [router, tab]);
   const expired = useRef(onExpired);
@@ -31,9 +35,11 @@ export function PersonalArea({ islands, enabled, previews, staff }: { islands?: 
   const content = useRef<HTMLDivElement>(null), bar = useRef<HTMLDivElement>(null), nav = useRef<HTMLElement>(null);
   useEffect(() => { setNow(Date.now()); const timer = setInterval(() => setNow(Date.now()), 60000); return () => clearInterval(timer); }, []);
   useEffect(() => { setMessage(undefined); nav.current?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest", inline: "nearest" }); }, [tab]);
+  useEffect(() => { document.title = title + " | konekta.cv"; }, [title]);
   // A plain confirmation leaves by itself; errors and "Anular" stay until used or closed.
   useEffect(() => { if (!message || message.error || message.undo) return; const timer = setTimeout(() => setMessage(undefined), 6000); return () => clearTimeout(timer); }, [message]);
   const profile = get(profilePath), person = profile.data as PersonalProfile | undefined;
+  useEffect(() => { if (person) sharePerson(person); }, [person]);
 
   const businesses = get(publishTypes[0].mine).data as Business[] | undefined;
   const context = useMemo(() => ({ islands: islands ?? [], now, businesses }), [islands, now, businesses]);
@@ -54,6 +60,8 @@ export function PersonalArea({ islands, enabled, previews, staff }: { islands?: 
   function follow(event: MouseEvent, view: View) {
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    // After a mouse click the focus box must not appear, also when returning to the window.
+    if (event.detail) (event.currentTarget as HTMLElement).blur();
     if (view.tab !== tab || filter) window.history.pushState(null, "", viewHref(view));
   }
   /** Keyboard users continue from the message when the button they used has disappeared. */
@@ -94,11 +102,14 @@ export function PersonalArea({ islands, enabled, previews, staff }: { islands?: 
   const canCreate = (id: TypeId) => !(staff && id === "negocios");
   return <div className="pa-page">
     <div className="pa-head"><div className="pa-width">
-      <div className="pa-hello"><h1>{person ? "Olá, " + person.fullName.split(" ")[0] : "Área pessoal"}</h1>{staff && <Link className="pa-link" href="/admin">Administração</Link>}</div>
-      <nav ref={nav} className="pa-tabs" aria-label="Área pessoal">{tabs.map(item => {
+      <div className="pa-hello"><h1>{forMe || !person ? title : "Olá, " + person.fullName.split(" ")[0]}</h1>
+        {staff && !forMe && <Link className="pa-link" href="/admin">Administração</Link>}
+        <Link className="pa-cross" prefetch={false} href={viewHref({ tab: cross.tab })} onClick={event => follow(event, { tab: cross.tab })}>
+          {!forMe && <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2"><path d="M12 20.3 4.4 12.9a4.9 4.9 0 0 1 6.9-7l.7.7.7-.7a4.9 4.9 0 0 1 6.9 7z"/></svg>}{cross.label}</Link></div>
+      <nav ref={nav} className="pa-tabs" aria-label={title}>{visibleTabs(forMe, courses).map(item => {
         const number = numbers[item.id] ?? 0;
         return <Link key={item.id} prefetch={false} href={viewHref({ tab: item.id })} aria-current={tab === item.id ? "page" : undefined} onClick={event => follow(event, { tab: item.id })}>
-          <span className="pa-desktop">{item.label}</span><span className="pa-phone">{item.short}</span>
+          {"short" in item ? <><span className="pa-desktop">{item.label}</span><span className="pa-phone">{item.short}</span></> : item.label}
           {number > 0 && <b data-urgent={item.id === "resumo" || undefined}>{number}{item.id === "resumo" && <span className="pa-hidden"> {number === 1 ? "assunto precisa" : "assuntos precisam"} de si</span>}</b>}
         </Link>;
       })}</nav>
@@ -106,6 +117,7 @@ export function PersonalArea({ islands, enabled, previews, staff }: { islands?: 
     <div className="pa-width pa-content" ref={content} tabIndex={-1}>
       {tab === "resumo" && <Overview published={published} saved={saved} run={run} busy={busy} go={go} kria={!staff} canCreate={canCreate}/>}
       {tab === "publico" && <Published groups={published} filter={filter} onFilter={pick} run={run} busy={busy} canCreate={canCreate}/>}
+      {tab === "cursos" && <Courses/>}
       {tab === "guardo" && <Saved groups={saved} filter={filter} onFilter={pick} onRemove={remove} busy={busy}/>}
       {tab === "participo" && <Participation previews={previews}/>}
       {tab === "conta" && (person ? <Account profile={person} islands={islands} onExpired={leave} notify={text => tell({ text })} onChange={next => change(profilePath, () => next)}/>

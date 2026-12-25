@@ -2,37 +2,12 @@ import { activityPlace, activityPrice, type Activity } from "./activities.ts";
 import type { Business } from "./business";
 import type { Island } from "./catalog";
 import { endpoint as marketRoot, marketPlace, marketPrice, type MarketAd } from "./market.ts";
+import type { TypeId } from "./personal-views.ts";
+
+export * from "./personal-views.ts";
 
 const activityRoot = "/api/backend/atividades";
 const businessRoot = "/api/backend/businesses";
-
-/* Tabs and addresses */
-export const tabs = [
-  { id: "resumo", label: "Resumo", short: "Resumo" },
-  { id: "publico", label: "O que publico", short: "Publico" },
-  { id: "guardo", label: "O que guardo", short: "Guardo" },
-  { id: "participo", label: "Onde participo", short: "Participo" },
-  { id: "conta", label: "A minha conta", short: "Conta" },
-] as const;
-export type TabId = (typeof tabs)[number]["id"];
-export type TypeId = "negocios" | "anuncios" | "aulas";
-export type View = { tab: TabId; filter?: TypeId };
-
-/** Reads ?tab= and ?ver=, including the addresses used before the five tabs. A type that is switched off is not chosen. */
-export function readView(tab: unknown, filter: unknown, enabled: readonly TypeId[]): View {
-  const only = (id: unknown) => enabled.find(type => type === id);
-  if (tab === "anuncios") return { tab: "publico", filter: only("anuncios") };
-  if (tab === "atividades") return { tab: "publico", filter: only("aulas") };
-  if (tab === "favoritos") return { tab: "guardo" };
-  const known = tabs.find(item => item.id === tab)?.id ?? "resumo";
-  return known === "publico" || known === "guardo" ? { tab: known, filter: only(filter) } : { tab: known };
-}
-export function viewHref({ tab, filter }: View): string {
-  const query = new URLSearchParams();
-  if (tab !== "resumo") query.set("tab", tab);
-  if (filter) query.set("ver", filter);
-  return "/area-pessoal" + (query.size ? "?" + query : "");
-}
 
 /* What a person publishes. A new type is one more definition in `publishTypes`. */
 export type StateId = "publicado" | "analise" | "corrigir" | "pausa" | "rascunho" | "terminou" | "vendido" | "concluido";

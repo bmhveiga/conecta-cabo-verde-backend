@@ -3,7 +3,6 @@ import { PictureRow } from "./overview";
 import { Panel } from "./parts";
 
 const areas = [
-  { id: "escola-digital", name: "Escola Digital", why: "Os cursos que fizer e onde ficou.", image: "/images/previews/escola-digital/informatica.jpg" },
   { id: "experiencias", name: "Experiências", why: "As experiências que marcar.", image: "/images/previews/experiencias/fogo.jpg" },
   { id: "eventos", name: "Eventos", why: "Os eventos a que for.", image: "/images/previews/eventos/festival.jpg" },
   { id: "comunidade", name: "Comunidade", why: "As conversas em que entrar." },

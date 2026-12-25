@@ -6,7 +6,7 @@ import {resolvePreviewModules} from "../lib/modules.ts";
 import {diasporaCountries} from "../lib/geography.ts";
 test("redirects are allowlisted and preserve the context",()=>{
   for(const url of ["//evil.test","https://evil.test","/\\evil.test","/admin","/owner?next=https://evil.test","/area-pessoal/../admin","/businesses/1/../../admin","/businesses/1\n","/area-pessoal?tab=outro","/area-pessoal?tab=publico&next=//evil.test","/area-pessoal?tab=conta#x"]) assert.equal(safeReturn(url),undefined,url);
-  for(const tab of ["publico","guardo","participo","conta","anuncios","atividades","favoritos"])assert.equal(safeReturn("/area-pessoal?tab="+tab),"/area-pessoal?tab="+tab);
+  for(const tab of ["publico","cursos","guardo","participo","conta","anuncios","atividades","favoritos"])assert.equal(safeReturn("/area-pessoal?tab="+tab),"/area-pessoal?tab="+tab);
   assert.equal(accountReturn("USER"),"/area-pessoal");
   assert.equal(accountReturn("ADMIN"),"/admin");
   assert.equal(accountReturn("USER","/owner"),"/owner");
