@@ -80,3 +80,7 @@ A page that fails to load shows `ErrorNotice` (`components/error-notice.tsx`) th
 ## Entrar and Criar conta
 
 These two pages have no normal header, menu or footer: only the logo and "Voltar ao site". The form is on the left (536px) and the islands drawing on the right; up to 900px the drawing is a 218px strip on top, except on low sideways phones. Styles start with `.lg-`.
+
+## O mapa
+
+Full window under the header: deep green sea, golden islands, a white 348px panel, area buttons with icons, and one card for the chosen result. Styles start with `.mp-` and exist only on /mapa. Details: [MAP](MAP.md).

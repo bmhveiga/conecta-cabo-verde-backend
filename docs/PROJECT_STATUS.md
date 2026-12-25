@@ -30,9 +30,13 @@ Branch `feature/personal-area`, accepted by the founder and merged on 2026-12-24
 
 Known and unexplained: [one GitHub run](https://github.com/bmhveiga/conecta-cabo-verde-backend/actions/runs/51716349301) of this branch reported React hydration error #418 on an unnamed page. It did not return in the later runs or in about 650 local page loads, and is not fixed. `personal-browser.mjs` now names the page if it returns.
 
-## Awaiting the founder: Entrar and Criar conta
+## Accepted, not merged: Entrar and Criar conta
 
-Branch `feature/login-pages`, from `main` (`69b5391`). New design for both pages, with an islands drawing. Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-24 and 25: type check, 70 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the login, personal, search, diaspora, map and layout browser checks passed using installed Google Chrome. The first layout run stopped at 1920px because the computer went to sleep; the full rerun passed. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Not checked on a real phone or with a real password manager.
+Branch `feature/login-pages`, from `main` (`69b5391`). Accepted by the founder on 2026-12-25. New design for both pages, with an islands drawing. Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-24 and 25: type check, 70 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the login, personal, search, diaspora, map and layout browser checks passed using installed Google Chrome. The first layout run stopped at 1920px because the computer went to sleep; the full rerun passed. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Not checked on a real phone or with a real password manager.
+
+## Awaiting the founder: O mapa
+
+Branch `feature/map-design`, based on `feature/login-pages`. New design for /mapa ([MAP](MAP.md)). Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-25: type check, 72 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the map, login, personal, search, diaspora and layout browser checks passed using installed Google Chrome. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Streets were checked with fake tiles only. Not checked on a real phone or with a screen reader.
 
 ## Current checkpoint
 
