@@ -34,9 +34,9 @@ Known and unexplained: [one GitHub run](https://github.com/bmhveiga/conecta-cabo
 
 Branch `feature/login-pages`, from `main` (`69b5391`). Accepted by the founder on 2026-12-25. New design for both pages, with an islands drawing. Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-24 and 25: type check, 70 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the login, personal, search, diaspora, map and layout browser checks passed using installed Google Chrome. The first layout run stopped at 1920px because the computer went to sleep; the full rerun passed. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Not checked on a real phone or with a real password manager.
 
-## Awaiting the founder: O mapa
+## Accepted, not merged: O mapa
 
-Branch `feature/map-design`, based on `feature/login-pages`. New design for /mapa ([MAP](MAP.md)). Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-25: type check, 72 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the map, login, personal, search, diaspora and layout browser checks passed using installed Google Chrome. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Streets were checked with fake tiles only. Not checked on a real phone or with a screen reader.
+Branch `feature/map-design`, based on `feature/login-pages`. Accepted by the founder on 2026-12-25. New design for /mapa ([MAP](MAP.md)). Frontend only; no dependency, backend or database change. Local Windows results on 2026-12-25: type check, 72 frontend unit tests, production build, route checks, connected smoke, Mercado and activity flows, and the map, login, personal, search, diaspora and layout browser checks passed using installed Google Chrome. Not pushed, so not yet tested by GitHub. Backend tests were not rerun because the backend is unchanged. Streets were checked with fake tiles only. Not checked on a real phone or with a screen reader.
 
 ## Current checkpoint
 
