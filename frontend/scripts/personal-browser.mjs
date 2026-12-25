@@ -72,7 +72,7 @@ try{
  browser=await chromium.launch();
  const context=await browser.newContext({viewport:{width:1270,height:590}}),errors=[];
  let page=await context.newPage(),answer=true,asked=[];
- const watch=p=>{p.setDefaultTimeout(10000);p.on("pageerror",error=>errors.push(error.message));p.on("dialog",dialog=>{asked.push(dialog.message());return answer?dialog.accept():dialog.dismiss();});};
+ const watch=p=>{p.setDefaultTimeout(10000);p.on("pageerror",error=>errors.push(p.url()+" "+error.message));p.on("dialog",dialog=>{asked.push(dialog.message());return answer?dialog.accept():dialog.dismiss();});};
  watch(page);
  const shot=async name=>{if(shots)await page.screenshot({path:`${shots}/${name}.png`,fullPage:true});};
  const open=async(path,next)=>{if(next)state=next;asked=[];await page.goto(base+"/area-pessoal"+path,{waitUntil:"networkidle"});};
